@@ -140,8 +140,8 @@
             </div>
         </div>
 
-        <!-- 前後台切換按鈕 -->
-        <div class="flex items-center bg-civic-950/80 p-1 rounded-xl border border-civic-700/60">
+        <!-- 前後台切換按鈕（在民眾專屬網址 ?mode=public 時會自動隱藏） -->
+        <div id="mode-switcher-container" class="flex items-center bg-civic-950/80 p-1 rounded-xl border border-civic-700/60">
             <button id="btn-mode-admin" onclick="switchAppMode('admin')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all bg-civic-600 text-white shadow">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                 <span>後台管理系統</span>
@@ -739,7 +739,7 @@
                     <button onclick="resetPublicForm()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50">
                         再提一筆陳情
                     </button>
-                    <button onclick="goToAdminWithNewCase()" class="px-5 py-2.5 rounded-xl bg-civic-900 hover:bg-civic-800 text-white text-sm font-bold flex items-center justify-center gap-2 shadow">
+                    <button id="btn-go-admin-new-case" onclick="goToAdminWithNewCase()" class="px-5 py-2.5 rounded-xl bg-civic-900 hover:bg-civic-800 text-white text-sm font-bold flex items-center justify-center gap-2 shadow">
                         <span>前往後台查看此案件</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
@@ -771,6 +771,7 @@
 
         let state = {
             currentMode: 'admin',
+            isPublicOnly: false,
             currentAdminTab: 'dashboard',
             selectedPetitionId: '2026-101',
             currentReplyTone: 'initial', // initial | survey | closed
@@ -935,6 +936,16 @@
         // 2. 初始化與共用工具
         // ==========================================
         window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const modeParam = urlParams.get('mode');
+            if (modeParam === 'public') {
+                state.isPublicOnly = true;
+                const switcher = document.getElementById('mode-switcher-container');
+                if (switcher) switcher.classList.add('hidden');
+                const goAdminBtn = document.getElementById('btn-go-admin-new-case');
+                if (goAdminBtn) goAdminBtn.classList.add('hidden');
+                switchAppMode('public');
+            }
             lucide.createIcons();
             renderAll();
         };
