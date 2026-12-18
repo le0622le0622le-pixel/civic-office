@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>呂文松市民代表 AI 智慧辦公室 | Civic Tech Dashboard</title>
+    <title>呂文松市民代表 AI 智慧辦公室｜Civic Tech Dashboard</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js for Dashboard Visualization -->
+    <!-- Chart.js 用於看板視覺化 -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Google Fonts: Noto Sans TC & Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -26,7 +26,7 @@
                             900: '#0f2942',
                             800: '#163a5f',
                             700: '#1e4e79',
-                            600: '#0284c7', // 青藍主色
+                            600: '#0284c7',
                             500: '#0ea5e9',
                             400: '#38bdf8',
                             100: '#e0f2fe',
@@ -42,90 +42,40 @@
             background-color: #f4f7fb;
             color: #1e293b;
         }
-        /* 自訂捲軸美化 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* 玻璃擬態與陰影 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         .civic-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
             box-shadow: 0 4px 6px -1px rgba(15, 41, 66, 0.04), 0 2px 4px -2px rgba(15, 41, 66, 0.02);
         }
-        /* 動畫效果 */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
-        }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
         @keyframes pulse-border {
             0%, 100% { border-color: #0284c7; }
             50% { border-color: #7dd3fc; }
         }
-        .ai-processing-border {
-            animation: pulse-border 1.5s infinite;
-        }
-        /* 隱藏捲軸但可捲動 */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* ========================================== */
-        /* 正式 A4 公文列印專用樣式 (@media print)      */
-        /* ========================================== */
-        #print-area {
-            display: none;
-        }
+        .ai-processing-border { animation: pulse-border 1.5s infinite; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #print-area { display: none; }
         @media print {
-            @page {
-                size: A4 portrait;
-                margin: 15mm 15mm 15mm 15mm;
-            }
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
-                height: auto !important;
-                overflow: visible !important;
-            }
-            body > *:not(#print-area) {
-                display: none !important;
-            }
-            #print-area {
-                display: block !important;
-                width: 100% !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-                font-family: "DFKai-SB", "BiauKai", "PMingLiU", "Noto Serif TC", "Noto Sans TC", serif !important;
-                line-height: 1.6 !important;
-            }
-            .print-page-break {
-                page-break-before: always;
-            }
-            .no-print {
-                display: none !important;
-            }
+            @page { size: A4 portrait; margin: 15mm; }
+            body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; }
+            body > *:not(#print-area) { display: none !important; }
+            #print-area { display: block !important; width: 100% !important; background: #fff !important; color: #000 !important; font-family: "DFKai-SB", "BiauKai", "PMingLiU", "Noto Serif TC", "Noto Sans TC", serif !important; line-height: 1.6 !important; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body class="antialiased h-screen flex flex-col overflow-hidden">
 
-    <!-- 頂部全域導覽列 (Global Navbar) -->
+    <!-- 頂部全域導覽列 -->
     <header class="bg-civic-900 text-white h-16 shrink-0 flex items-center justify-between px-4 md:px-6 shadow-md z-30">
         <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-civic-400 to-civic-600 flex items-center justify-center shadow-inner">
@@ -134,13 +84,12 @@
             <div>
                 <h1 class="font-bold text-base md:text-lg tracking-wide leading-tight flex items-center gap-2">
                     呂文松市民代表 AI 智慧辦公室
-                    <span class="hidden sm:inline-block text-[10px] font-medium bg-civic-600/80 text-civic-100 px-2 py-0.5 rounded-full border border-civic-400/40">Civic Tech v3.0</span>
+                    <span class="hidden sm:inline-block text-[10px] font-medium bg-civic-600/80 text-civic-100 px-2 py-0.5 rounded-full border border-civic-400/40">Civic Tech v3.1</span>
                 </h1>
                 <p class="text-[11px] text-civic-400 hidden sm:block">苗栗市市民代表呂文松服務處・智慧政務輔助系統</p>
             </div>
         </div>
 
-        <!-- 前後台切換按鈕（在民眾專屬網址 ?mode=public 時會自動隱藏） -->
         <div id="mode-switcher-container" class="flex items-center bg-civic-950/80 p-1 rounded-xl border border-civic-700/60">
             <button id="btn-mode-admin" onclick="switchAppMode('admin')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all bg-civic-600 text-white shadow">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -153,15 +102,10 @@
         </div>
     </header>
 
-    <!-- 全域 Toast 通知容器 (取代 alert) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ========================================== -->
-    <!-- 模式 A：後台管理系統 (Admin Dashboard)      -->
-    <!-- ========================================== -->
+    <!-- 模式 A：後台管理系統 -->
     <div id="app-admin" class="flex-1 flex overflow-hidden">
-        
-        <!-- 左側側邊欄 -->
         <aside class="w-16 md:w-60 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 z-20 transition-all">
             <nav class="p-2 md:p-3 space-y-1.5 mt-2">
                 <button onclick="switchAdminTab('dashboard')" data-tab="dashboard" class="admin-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-civic-50 text-civic-700 border border-civic-200/70">
@@ -185,7 +129,6 @@
                 </button>
             </nav>
 
-            <!-- 側邊欄底部值班資訊 -->
             <div class="p-3 border-t border-slate-100 hidden md:block">
                 <div class="bg-slate-50 rounded-xl p-3 flex items-center gap-3 border border-slate-200/60">
                     <div class="w-8 h-8 rounded-full bg-civic-800 text-white flex items-center justify-center font-bold text-xs">林</div>
@@ -199,10 +142,8 @@
             </div>
         </aside>
 
-        <!-- 後台主內容區 -->
         <main class="flex-1 overflow-y-auto p-4 md:p-6 bg-[#f4f7fb]">
-
-            <!-- 1. 即時看板 (Dashboard) -->
+            <!-- 1. 即時看板 -->
             <section id="tab-dashboard" class="admin-tab-content space-y-6 animate-fade-in max-w-7xl mx-auto">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -225,7 +166,6 @@
                     </div>
                 </div>
 
-                <!-- KPI 數據卡片 -->
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
                     <div class="civic-card rounded-2xl p-4">
                         <div class="flex items-center justify-between mb-2">
@@ -269,9 +209,7 @@
                     </div>
                 </div>
 
-                <!-- 圖表視覺化區 -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                    <!-- 陳情類別分佈 -->
                     <div class="civic-card rounded-2xl p-5 flex flex-col">
                         <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
                             <i data-lucide="pie-chart" class="w-4 h-4 text-civic-600"></i> 陳情類別分佈
@@ -280,8 +218,6 @@
                             <canvas id="chart-category"></canvas>
                         </div>
                     </div>
-
-                    <!-- 各里/區域熱區統計 -->
                     <div class="civic-card rounded-2xl p-5 flex flex-col">
                         <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
                             <i data-lucide="map-pin" class="w-4 h-4 text-civic-600"></i> 各里/區域熱區統計
@@ -290,19 +226,14 @@
                             <canvas id="chart-district"></canvas>
                         </div>
                     </div>
-
-                    <!-- 案件處理進度漏斗 -->
                     <div class="civic-card rounded-2xl p-5 flex flex-col">
                         <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
                             <i data-lucide="filter" class="w-4 h-4 text-civic-600"></i> 案件處理進度分佈
                         </h3>
-                        <div id="funnel-container" class="space-y-4 my-auto">
-                            <!-- 由 JS 動態渲染 -->
-                        </div>
+                        <div id="funnel-container" class="space-y-4 my-auto"></div>
                     </div>
                 </div>
 
-                <!-- 下方：最新動態與今日重點行程 -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div class="civic-card rounded-2xl p-5">
                         <div class="flex items-center justify-between mb-4">
@@ -311,11 +242,8 @@
                             </h3>
                             <button onclick="switchAdminTab('petitions')" class="text-xs text-civic-600 hover:underline font-medium">查看全部 →</button>
                         </div>
-                        <div id="dashboard-recent-list" class="space-y-3">
-                            <!-- JS 渲染 -->
-                        </div>
+                        <div id="dashboard-recent-list" class="space-y-3"></div>
                     </div>
-
                     <div class="civic-card rounded-2xl p-5">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
@@ -323,21 +251,18 @@
                             </h3>
                             <button onclick="switchAdminTab('schedule')" class="text-xs text-civic-600 hover:underline font-medium">管理行程 →</button>
                         </div>
-                        <div id="dashboard-schedule-list" class="space-y-3">
-                            <!-- JS 渲染 -->
-                        </div>
+                        <div id="dashboard-schedule-list" class="space-y-3"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- 2. 民眾陳情處理 SOP (AI 輔助) -->
+            <!-- 2. 陳情處理 SOP -->
             <section id="tab-petitions" class="admin-tab-content hidden h-full flex flex-col max-w-7xl mx-auto animate-fade-in">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 shrink-0">
                     <div>
                         <h2 class="text-xl font-bold text-slate-800">民眾陳情處理 SOP</h2>
                         <p class="text-xs text-slate-500">AI 自動摘要分類、權責建議與親切回覆稿生成</p>
                     </div>
-                    <!-- 篩選器 -->
                     <div class="flex flex-wrap gap-2">
                         <select id="filter-status" onchange="renderPetitionList()" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-civic-500">
                             <option value="全部">所有狀態</option>
@@ -359,22 +284,15 @@
                     </div>
                 </div>
 
-                <!-- 雙欄式列表與 AI 面板 -->
                 <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0">
-                    <!-- 左側案件清單 -->
                     <div class="lg:col-span-5 civic-card rounded-2xl flex flex-col overflow-hidden h-[400px] lg:h-[calc(100vh-190px)]">
                         <div class="p-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 flex justify-between items-center">
                             <span>陳情案件列表 (<span id="petition-count">0</span>)</span>
                             <span class="text-[10px] font-normal text-slate-400">點擊案件開啟 AI 面板</span>
                         </div>
-                        <div id="petition-list" class="overflow-y-auto divide-y divide-slate-100 flex-1 p-2 space-y-1">
-                            <!-- JS 渲染 -->
-                        </div>
+                        <div id="petition-list" class="overflow-y-auto divide-y divide-slate-100 flex-1 p-2 space-y-1"></div>
                     </div>
-
-                    <!-- 右側 AI SOP 處理面板 -->
                     <div id="ai-sop-panel" class="lg:col-span-7 civic-card rounded-2xl p-5 overflow-y-auto lg:h-[calc(100vh-190px)]">
-                        <!-- JS 動態渲染詳細內容 -->
                         <div class="h-full flex flex-col items-center justify-center text-slate-400 py-12">
                             <i data-lucide="mouse-pointer-click" class="w-10 h-10 mb-2 opacity-50"></i>
                             <p class="text-sm">請從左側選擇一筆陳情案件</p>
@@ -391,7 +309,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- 左側：非結構化輸入區 -->
                     <div class="lg:col-span-5 space-y-4">
                         <div class="civic-card rounded-2xl p-5">
                             <label class="block text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
@@ -400,7 +317,6 @@
                             </label>
                             <textarea id="schedule-raw-input" rows="5" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-700 focus:outline-none focus:border-civic-500 focus:bg-white transition-all resize-none" placeholder="例如：下週二下午兩點半跟里長去中山路看水溝阻塞，記得帶手電筒，五點要趕去社區發展協會會員大會致詞，晚上七點有婚宴在皇都飯店，要包紅包"></textarea>
                             
-                            <!-- 新增：拍照與文件匯入（支援 PDF、圖片等） -->
                             <div class="mt-3 space-y-2">
                                 <label class="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                     <i data-lucide="paperclip" class="w-3.5 h-3.5 text-civic-600"></i>
@@ -426,9 +342,7 @@
                             </div>
 
                             <div class="flex items-center justify-between mt-3 gap-2">
-                                <button onclick="fillSampleScheduleText()" class="text-xs text-civic-600 hover:bg-civic-50 px-2.5 py-1.5 rounded-lg transition-colors">
-                                    填入範例訊息
-                                </button>
+                                <button onclick="fillSampleScheduleText()" class="text-xs text-civic-600 hover:bg-civic-50 px-2.5 py-1.5 rounded-lg transition-colors">填入範例訊息</button>
                                 <button id="btn-parse-schedule" onclick="runAIScheduleParser()" class="bg-civic-600 hover:bg-civic-700 text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm transition-all">
                                     <i data-lucide="sparkles" class="w-4 h-4"></i>
                                     <span>AI 智慧整理</span>
@@ -436,7 +350,6 @@
                             </div>
                         </div>
 
-                        <!-- AI 解析結果預覽區 -->
                         <div id="schedule-ai-preview" class="hidden civic-card rounded-2xl p-5 border-2 border-civic-200 bg-civic-50/30 animate-fade-in">
                             <div class="flex items-center justify-between mb-3">
                                 <h3 class="text-sm font-bold text-civic-900 flex items-center gap-1.5">
@@ -446,22 +359,17 @@
                                     <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> 全部加入行事曆
                                 </button>
                             </div>
-                            <div id="parsed-cards-container" class="space-y-3">
-                                <!-- JS 渲染 -->
-                            </div>
+                            <div id="parsed-cards-container" class="space-y-3"></div>
                         </div>
                     </div>
 
-                    <!-- 右側：本週行事曆清單 -->
                     <div class="lg:col-span-7">
                         <div class="civic-card rounded-2xl p-5">
                             <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center justify-between">
                                 <span class="flex items-center gap-2"><i data-lucide="calendar-days" class="w-5 h-5 text-civic-600"></i> 本週行程清單（依時間排序）</span>
                                 <span class="text-xs font-normal text-slate-500" id="total-schedule-count">共 0 筆</span>
                             </h3>
-                            <div id="main-schedule-list" class="space-y-3">
-                                <!-- JS 渲染 -->
-                            </div>
+                            <div id="main-schedule-list" class="space-y-3"></div>
                         </div>
                     </div>
                 </div>
@@ -472,7 +380,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-xl font-bold text-slate-800">活動照片 AI 整理與社群發文</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">勾選現場活動照片，AI 自動分類標籤、推薦最佳封面照並撰寫多平台文案</p>
+                        <p class="text-xs text-slate-500 mt-0.5">勾選現場活動照片或貼上公告，AI 自動辨識主題（活動紀實／政策補助／緊急通報）並撰寫多平台文案</p>
                     </div>
                     <button id="btn-ai-media" onclick="runAIMediaGenerator()" class="bg-civic-600 hover:bg-civic-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -480,22 +388,18 @@
                     </button>
                 </div>
 
-                <!-- 模擬照片選取區 -->
                 <div class="civic-card rounded-2xl p-5 space-y-4">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-bold text-slate-800">1. 選取活動照片（可多選）</h3>
                         <span class="text-xs text-slate-500">已選取 <strong id="selected-photo-count" class="text-civic-600">0</strong> 張預設照片</span>
                     </div>
-                    <div id="photo-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                        <!-- 由 JS 渲染 SVG/漸層示意卡片 -->
-                    </div>
+                    <div id="photo-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
-                    <!-- 新增：自行上傳活動照片與文件（PDF/DOC/圖片/拍照） -->
                     <div class="pt-3 border-t border-slate-100 space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                 <i data-lucide="paperclip" class="w-3.5 h-3.5 text-civic-600"></i>
-                                上傳活動照片或相關文件（新聞稿、流程表、PDF/圖片）
+                                上傳活動照片或相關文件（新聞稿、宣導圖、PDF/圖片）
                             </label>
                             <span class="text-[11px] text-slate-500">已上傳 <strong id="media-upload-count" class="text-civic-600">0</strong> 份</span>
                         </div>
@@ -504,7 +408,7 @@
                             <div class="flex flex-col items-center gap-1">
                                 <i data-lucide="upload-cloud" class="w-6 h-6 text-civic-600"></i>
                                 <p class="text-xs font-bold text-slate-700">點擊選擇或拖曳活動照片、PDF、DOC/DOCX 檔案至此</p>
-                                <p class="text-[10px] text-slate-400">AI 將自動整合上傳的照片與文件內容，生成更貼切的社群文案</p>
+                                <p class="text-[10px] text-slate-400">系統會自動忽略亂碼檔名（如 942374...jpg），不會誤植進貼文</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -518,40 +422,44 @@
                         <div id="media-file-preview-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 empty:hidden"></div>
                     </div>
 
-                    <!-- 新增：活動文字敘述 / 補充說明 -->
                     <div class="pt-3 border-t border-slate-100 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <label for="media-description-input" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5 text-civic-600"></i>
-                                活動文字敘述 / 補充說明（選填，AI 將融入文案）
+                                活動文字敘述 / 補充說明（AI 會自動辨識類型並調整文案語氣）
                             </label>
-                            <button type="button" onclick="fillSampleMediaDescription()" class="text-[11px] text-civic-600 hover:bg-civic-50 px-2.5 py-1 rounded-lg transition-colors font-medium">
-                                填入範例敘述
-                            </button>
+                            <button type="button" onclick="fillSampleMediaDescription()" class="text-[11px] text-civic-600 hover:bg-civic-50 px-2.5 py-1 rounded-lg transition-colors font-medium">填入範例敘述</button>
                         </div>
-                        <textarea id="media-description-input" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed focus:outline-none focus:border-civic-500 focus:bg-white transition-all resize-none" placeholder="例如：今天早上陪同里長與工務課到中苗里會勘排水溝改善工程，感謝鄉親熱情提供意見，預計下週一正式動工！"></textarea>
+
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">
+                            <p class="text-[11px] font-bold text-slate-600 flex items-center gap-1">
+                                <i data-lucide="megaphone" class="w-3.5 h-3.5 text-civic-600"></i>
+                                一鍵帶入在地公告（自動整合至 AI 臉書文案）：
+                            </p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="insertLocalAnnouncement('miaoli_city')" class="text-[11px] bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-lg font-bold shadow-sm transition-colors">🏛 苗栗市公所活動公告</button>
+                                <button type="button" onclick="insertLocalAnnouncement('miaoli_county')" class="text-[11px] bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg font-bold shadow-sm transition-colors">🏢 苗栗縣政府活動公告</button>
+                                <button type="button" onclick="insertLocalAnnouncement('flood_alert')" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2.5 py-1 rounded-lg font-bold shadow-sm transition-colors">🚨 呂文松服務公告：地區淹水通報</button>
+                                <button type="button" onclick="insertLocalAnnouncement('water_power_outage')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-lg font-bold shadow-sm transition-colors">⚠️ 停水／停電／道路施工通報</button>
+                            </div>
+                        </div>
+
+                        <textarea id="media-description-input" rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed focus:outline-none focus:border-civic-500 focus:bg-white transition-all resize-none" placeholder="請貼上補助公告、淹水通報，或輸入今天的活動敘述..."></textarea>
                     </div>
                 </div>
 
-                <!-- AI 輸出結果區 -->
                 <div id="media-ai-result" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
-                    <!-- 左側：標籤與封面推薦 -->
                     <div class="lg:col-span-5 civic-card rounded-2xl p-5 space-y-4">
                         <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                             <i data-lucide="tags" class="w-4 h-4 text-civic-600"></i> 2. AI 照片分析與封面推薦
                         </h3>
-                        <div id="media-best-cover" class="rounded-xl p-4 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80">
-                            <!-- JS 渲染 -->
-                        </div>
+                        <div id="media-best-cover" class="rounded-xl p-4 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80"></div>
                         <div>
                             <p class="text-xs font-bold text-slate-600 mb-2">自動識別標籤：</p>
-                            <div id="media-ai-tags" class="flex flex-wrap gap-1.5">
-                                <!-- JS 渲染 -->
-                            </div>
+                            <div id="media-ai-tags" class="flex flex-wrap gap-1.5"></div>
                         </div>
                     </div>
 
-                    <!-- 右側：多平台貼文文案 -->
                     <div class="lg:col-span-7 civic-card rounded-2xl p-5 flex flex-col">
                         <div class="flex items-center justify-between mb-3">
                             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -561,26 +469,21 @@
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> 一鍵複製
                             </button>
                         </div>
-                        <!-- 平台切換 Tabs -->
                         <div class="flex gap-2 mb-3 border-b border-slate-100 pb-2">
                             <button onclick="switchMediaPlatform('fb')" data-platform="fb" class="media-platform-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-600 text-white">Facebook 溫馨長文</button>
                             <button onclick="switchMediaPlatform('ig')" data-platform="ig" class="media-platform-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">IG 簡潔+Hashtag</button>
                             <button onclick="switchMediaPlatform('line')" data-platform="line" class="media-platform-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Line 群組早安/成果短訊</button>
                         </div>
-                        <textarea id="media-post-textarea" rows="8" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-700 leading-relaxed focus:outline-none focus:border-civic-500 flex-1 resize-none"></textarea>
+                        <textarea id="media-post-textarea" rows="10" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-700 leading-relaxed focus:outline-none focus:border-civic-500 flex-1 resize-none"></textarea>
                     </div>
                 </div>
             </section>
-
         </main>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 模式 B：前台 - 民眾陳情網頁 (AI 導引)       -->
-    <!-- ========================================== -->
+    <!-- 模式 B：前台民眾陳情網 -->
     <div id="app-public" class="hidden flex-1 overflow-y-auto bg-gradient-to-b from-civic-50 via-white to-slate-50 p-4 md:p-8">
         <div class="max-w-2xl mx-auto">
-            <!-- 前台歡迎橫幅 -->
             <div class="text-center mb-6">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-civic-100 text-civic-700 text-xs font-bold mb-3">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 24小時 AI 智慧陳情助手
@@ -588,7 +491,6 @@
                 <h2 class="text-2xl md:text-3xl font-bold text-civic-950">有什麼需要我們協助的嗎？</h2>
                 <p class="text-sm text-slate-600 mt-2">不用煩惱該找哪個局處！直接用口語說出您的問題，AI 會立即為您分類、定位並派案給服務團隊。</p>
                 
-                <!-- 新增：前台分頁切換（我要陳情 / 查詢進度） -->
                 <div class="inline-flex bg-white p-1 rounded-2xl border border-slate-200 shadow-sm mt-5">
                     <button id="pub-tab-submit" onclick="switchPublicSubTab('submit')" class="px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all bg-civic-600 text-white shadow-sm flex items-center gap-1.5">
                         <i data-lucide="message-square-plus" class="w-4 h-4"></i> 我要陳情
@@ -599,7 +501,6 @@
                 </div>
             </div>
 
-            <!-- 新增：前台分頁 - 查詢案件進度區塊 -->
             <div id="public-track-section" class="hidden civic-card rounded-3xl p-5 md:p-8 shadow-lg border-civic-100 animate-fade-in space-y-5">
                 <div>
                     <label class="block text-sm font-bold text-slate-800 mb-2">輸入案件編號或聯絡電話查詢</label>
@@ -616,12 +517,9 @@
                         <button type="button" onclick="document.getElementById('public-track-input').value='2026-105'; searchPublicCaseProgress();" class="text-[11px] bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-600 px-2.5 py-1 rounded-full transition-colors">2026-105 (已結案)</button>
                     </div>
                 </div>
-
-                <!-- 查詢結果容器 -->
                 <div id="public-track-result" class="space-y-4"></div>
             </div>
 
-            <!-- 步驟一：AI 口語輸入表單 -->
             <div id="public-step-input" class="civic-card rounded-3xl p-5 md:p-8 shadow-lg border-civic-100 animate-fade-in">
                 <div class="space-y-4">
                     <div>
@@ -635,11 +533,8 @@
                         </div>
                     </div>
 
-                    <!-- 模擬上傳照片 -->
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-2">現場照片或相關文件（選填，可多檔上傳或直接拍照）</label>
-                        
-                        <!-- 拖曳上傳區 -->
                         <div id="public-dropzone" onclick="document.getElementById('public-file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleFileDrop(event)" class="border-2 border-dashed border-slate-200 hover:border-civic-400 bg-slate-50 rounded-2xl p-4 cursor-pointer transition-all text-center">
                             <input type="file" id="public-file-input" multiple accept="image/jpeg,image/png,application/pdf,.doc,.docx" class="hidden" onchange="handleFilesSelected(this.files)">
                             <div class="flex flex-col items-center gap-1.5">
@@ -650,8 +545,6 @@
                                 <p class="text-[11px] text-slate-400">支援 JPG、PNG、PDF、DOC、DOCX（單檔建議 10MB 以內）</p>
                             </div>
                         </div>
-
-                        <!-- 拍照上傳按鈕（支援手機直接開啟相機） -->
                         <div class="flex items-center gap-2 mt-2.5">
                             <button type="button" onclick="document.getElementById('public-camera-input').click()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-civic-200 text-civic-700 hover:bg-civic-50 text-xs font-bold shadow-sm transition-colors">
                                 <i data-lucide="camera" class="w-4 h-4"></i>
@@ -660,8 +553,6 @@
                             <input type="file" id="public-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleFilesSelected(this.files)">
                             <span class="text-[11px] text-slate-400 hidden sm:inline">手機用戶可直接開啟後鏡頭拍攝現場</span>
                         </div>
-
-                        <!-- 已上傳附件預覽清單 -->
                         <div id="public-file-preview-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-3 empty:hidden"></div>
                     </div>
 
@@ -672,7 +563,6 @@
                 </div>
             </div>
 
-            <!-- 步驟二：AI 動態分析中 -->
             <div id="public-step-analyzing" class="hidden civic-card rounded-3xl p-8 text-center shadow-lg border-2 ai-processing-border animate-fade-in">
                 <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-civic-50 text-civic-600 flex items-center justify-center">
                     <i data-lucide="loader-2" class="w-8 h-8 animate-spin"></i>
@@ -681,13 +571,11 @@
                 <p id="public-ai-status-text" class="text-sm text-civic-600 font-medium">正在分析問題類別與關鍵字...</p>
             </div>
 
-            <!-- 步驟三：結構化確認卡 -->
             <div id="public-step-confirm" class="hidden civic-card rounded-3xl p-5 md:p-8 shadow-lg border-civic-200 animate-fade-in space-y-5">
                 <div class="flex items-center gap-2 text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl text-xs font-bold border border-emerald-200">
                     <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                     AI 已完成結構化整理！請確認以下資訊並填寫聯絡方式：
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
                         <span class="text-[11px] text-slate-500 block">自動分類類別</span>
@@ -726,7 +614,6 @@
                     </div>
                 </div>
 
-                <!-- 個資保護與蒐集同意公告區塊 -->
                 <div class="bg-civic-50/70 border border-civic-200/80 rounded-2xl p-3.5 space-y-2.5">
                     <button type="button" onclick="togglePrivacyNotice()" class="w-full flex items-center justify-between text-xs font-bold text-civic-900">
                         <span class="flex items-center gap-1.5">
@@ -758,7 +645,6 @@
                 </div>
             </div>
 
-            <!-- 步驟四：送出成功畫面 -->
             <div id="public-step-success" class="hidden civic-card rounded-3xl p-8 text-center shadow-lg border-emerald-200 animate-fade-in">
                 <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
                     <i data-lucide="check" class="w-8 h-8"></i>
@@ -766,11 +652,8 @@
                 <h3 class="text-xl font-bold text-slate-800">陳情已成功受理！</h3>
                 <p class="text-sm text-slate-600 mt-2">案件編號：<strong id="success-case-id" class="text-civic-700 text-base">#2026-XXX</strong></p>
                 <p class="text-xs text-slate-500 mt-1">本案件已即時同步至服務處後台與 AI 處理系統，助理將盡快與您聯繫。</p>
-                
                 <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6">
-                    <button onclick="resetPublicForm()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50">
-                        再提一筆陳情
-                    </button>
+                    <button onclick="resetPublicForm()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50">再提一筆陳情</button>
                     <button onclick="goToTrackWithNewCase()" class="px-5 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow">
                         <i data-lucide="search" class="w-4 h-4"></i>
                         <span>立即查詢此案件進度</span>
@@ -784,16 +667,9 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 列印專用隱藏區域 (#print-area)               -->
-    <!-- ========================================== -->
     <div id="print-area"></div>
 
-    <!-- JavaScript 核心邏輯與模擬狀態 -->
     <script>
-        // ==========================================
-        // 1. 全域狀態資料 (Mock State)
-        // ==========================================
         const RESPONSIBLE_UNITS = [
             '苗栗市公所工務課',
             '苗栗市公所清潔隊',
@@ -810,171 +686,68 @@
             isPublicOnly: false,
             currentAdminTab: 'dashboard',
             selectedPetitionId: '2026-101',
-            currentReplyTone: 'initial', // initial | survey | closed
-            currentDocType: 'handle', // handle (函請辦理) | survey (會勘通知單) | investigate (轉請查處)
+            currentReplyTone: 'initial',
+            currentDocType: 'handle',
             currentMediaPlatform: 'fb',
             lastCreatedCaseId: null,
             aiHoursSaved: 42.5,
-            
-            // 陳情案件資料庫
             petitions: [
                 {
-                    id: '2026-101',
-                    title: '中山路與中正路口路燈不亮',
-                    desc: '晚上七點下班經過該路口發現兩盞路燈完全沒亮，轉彎視線不佳，希望盡快派人檢修。',
-                    category: '路燈/道路',
-                    district: '中苗里',
-                    location: '中山路與中正路口',
-                    citizen: '陳志豪',
-                    phone: '0933-112-890',
-                    email: 'chen.zh@example.com',
-                    privacyAgreed: true,
-                    status: '新進',
-                    priority: '高',
-                    dept: '工務局 (路燈管理科)',
-                    keywords: ['路燈故障', '視線不佳', '夜間安全'],
-                    createdAt: '2026-12-18 14:20',
-                    hasPhoto: true,
-                    attachments: [
-                        { name: 'streetlamp_night.jpg', type: 'image/jpeg', size: 245760, url: 'https://placehold.co/400x300/1e293b/38bdf8?text=路燈故障現場照片' }
-                    ]
+                    id: '2026-101', title: '中山路與中正路口路燈不亮', desc: '晚上七點下班經過該路口發現兩盞路燈完全沒亮，轉彎視線不佳，希望盡快派人檢修。',
+                    category: '路燈/道路', district: '中苗里', location: '中山路與中正路口', citizen: '陳志豪', phone: '0933-112-890', email: 'chen.zh@example.com', privacyAgreed: true,
+                    status: '新進', priority: '高', dept: '工務局 (路燈管理科)', keywords: ['路燈故障', '視線不佳', '夜間安全'], createdAt: '2026-12-18 14:20', hasPhoto: true,
+                    attachments: [{ name: 'streetlamp_night.jpg', type: 'image/jpeg', size: 245760, url: 'https://placehold.co/400x300/1e293b/38bdf8?text=路燈故障現場照片' }]
                 },
                 {
-                    id: '2026-102',
-                    title: '光復路巷內夜間垃圾清運延誤',
-                    desc: '本週二與週四垃圾車都比表定時間晚了快半小時，不少長輩在寒風中等候，請協調改善。',
-                    category: '環保/清運',
-                    district: '北苗里',
-                    location: '光復路120巷口',
-                    citizen: '林秀琴',
-                    phone: '0928-445-123',
-                    status: 'AI分派中',
-                    priority: '中',
-                    dept: '環保局 (清潔隊)',
-                    keywords: ['垃圾車誤點', '長輩等候', '清運時間'],
-                    createdAt: '2026-12-18 10:05',
-                    hasPhoto: false
+                    id: '2026-102', title: '光復路巷內夜間垃圾清運延誤', desc: '本週二與週四垃圾車都比表定時間晚了快半小時，不少長輩在寒風中等候，請協調改善。',
+                    category: '環保/清運', district: '北苗里', location: '光復路120巷口', citizen: '林秀琴', phone: '0928-445-123',
+                    status: 'AI分派中', priority: '中', dept: '環保局 (清潔隊)', keywords: ['垃圾車誤點', '長輩等候', '清運時間'], createdAt: '2026-12-18 10:05', hasPhoto: false
                 },
                 {
-                    id: '2026-103',
-                    title: '國小側門紅線違停嚴重',
-                    desc: '下午四點放學時段常有家長併排停車，造成接送學童與後方公車難以通行。',
-                    category: '停車/交通',
-                    district: '福星里',
-                    location: '文山國小側門',
-                    citizen: '張雅婷',
-                    phone: '0955-778-990',
-                    status: '會勘中',
-                    priority: '高',
-                    dept: '警分局 (交通組)',
-                    keywords: ['紅線違停', '放學時段', '學童安全'],
-                    createdAt: '2026-12-17 16:40',
-                    hasPhoto: true
+                    id: '2026-103', title: '國小側門紅線違停嚴重', desc: '下午四點放學時段常有家長併排停車，造成接送學童與後方公車難以通行。',
+                    category: '停車/交通', district: '福星里', location: '文山國小側門', citizen: '張雅婷', phone: '0955-778-990',
+                    status: '會勘中', priority: '高', dept: '警分局 (交通組)', keywords: ['紅線違停', '放學時段', '學童安全'], createdAt: '2026-12-17 16:40', hasPhoto: true
                 },
                 {
-                    id: '2026-104',
-                    title: '長照據點共餐補助申請諮詢',
-                    desc: '社區發展協會想了解明年度長者共餐加菜金的申請表格與截止日期。',
-                    category: '社福/補助',
-                    district: '玉清里',
-                    location: '玉清社區活動中心',
-                    citizen: '吳理事長',
-                    phone: '0911-223-445',
-                    status: '已結案',
-                    priority: '低',
-                    dept: '社會局 (長青福利科)',
-                    keywords: ['長者共餐', '補助申請', '活動中心'],
-                    createdAt: '2026-12-16 09:15',
-                    hasPhoto: false
+                    id: '2026-104', title: '長照據點共餐補助申請諮詢', desc: '社區發展協會想了解明年度長者共餐加菜金的申請表格與截止日期。',
+                    category: '社福/補助', district: '玉清里', location: '玉清社區活動中心', citizen: '吳理事長', phone: '0911-223-445',
+                    status: '已結案', priority: '低', dept: '社會局 (長青福利科)', keywords: ['長者共餐', '補助申請', '活動中心'], createdAt: '2026-12-16 09:15', hasPhoto: false
                 },
                 {
-                    id: '2026-105',
-                    title: '公園排水溝加蓋鬆動發出噪音',
-                    desc: '車輛壓過水溝蓋時會發出很大聲響，影響旁邊一樓住戶睡眠。',
-                    category: '路燈/道路',
-                    district: '建功里',
-                    location: '府前路公園旁',
-                    citizen: '黃建國',
-                    phone: '0987-654-321',
-                    status: '已結案',
-                    priority: '中',
-                    dept: '工務局 (養護科)',
-                    keywords: ['水溝蓋鬆動', '噪音擾民'],
-                    createdAt: '2026-12-15 11:30',
-                    hasPhoto: true
+                    id: '2026-105', title: '公園排水溝加蓋鬆動發出噪音', desc: '車輛壓過水溝蓋時會發出很大聲響，影響旁邊一樓住戶睡眠。',
+                    category: '路燈/道路', district: '建功里', location: '府前路公園旁', citizen: '黃建國', phone: '0987-654-321',
+                    status: '已結案', priority: '中', dept: '工務局 (養護科)', keywords: ['水溝蓋鬆動', '噪音擾民'], createdAt: '2026-12-15 11:30', hasPhoto: true
                 }
             ],
-
-            // 行程資料庫
             schedules: [
-                {
-                    id: 'sch-1',
-                    datetime: '2026-12-19 09:30',
-                    title: '文山國小周邊通學步道會勘',
-                    category: '會勘',
-                    location: '文山國小側門',
-                    notes: '攜帶安全反光背心、交通局公文',
-                    conflict: false
-                },
-                {
-                    id: 'sch-2',
-                    datetime: '2026-12-19 14:00',
-                    title: '市議會定期會臨時動議討論',
-                    category: '會議',
-                    location: '議會三樓黨團辦公室',
-                    notes: '準備路燈汰換預算簡報',
-                    conflict: false
-                },
-                {
-                    id: 'sch-3',
-                    datetime: '2026-12-20 11:30',
-                    title: '長者共餐關懷訪視',
-                    category: '服務處接待',
-                    location: '玉清社區活動中心',
-                    notes: '帶兩箱橘子慰問志工媽媽',
-                    conflict: false
-                }
+                { id: 'sch-1', datetime: '2026-12-19 09:30', title: '文山國小周邊通學步道會勘', category: '會勘', location: '文山國小側門', notes: '攜帶安全反光背心、交通局公文', conflict: false },
+                { id: 'sch-2', datetime: '2026-12-19 14:00', title: '市議會定期會臨時動議討論', category: '會議', location: '議會三樓黨團辦公室', notes: '準備路燈汰換預算簡報', conflict: false },
+                { id: 'sch-3', datetime: '2026-12-20 11:30', title: '長者共餐關懷訪視', category: '服務處接待', location: '玉清社區活動中心', notes: '帶兩箱橘子慰問志工媽媽', conflict: false }
             ],
-
-            // 活動照片模擬資料
             photos: [
-                { id: 'p1', title: '市場拜票問暖', tag: '基層走訪', selected: true, grad: 'from-amber-400 to-orange-500', icon: 'store' },
-                { id: 'p2', title: '校園安全會勘', tag: '會勘紀實', selected: true, grad: 'from-sky-500 to-blue-600', icon: 'hard-hat' },
+                { id: 'p1', title: '市場拜票問暖', tag: '基層走訪', selected: false, grad: 'from-amber-400 to-orange-500', icon: 'store' },
+                { id: 'p2', title: '校園安全會勘', tag: '會勘紀實', selected: false, grad: 'from-sky-500 to-blue-600', icon: 'hard-hat' },
                 { id: 'p3', title: '長者共餐關懷', tag: '社福服務', selected: false, grad: 'from-emerald-400 to-teal-600', icon: 'heart-handshake' },
                 { id: 'p4', title: '週末淨灘活動', tag: '環保公益', selected: false, grad: 'from-cyan-400 to-blue-500', icon: 'waves' },
-                { id: 'p5', title: '路平工程視察', tag: '建設監督', selected: true, grad: 'from-slate-600 to-slate-800', icon: 'construction' },
+                { id: 'p5', title: '路平工程視察', tag: '建設監督', selected: false, grad: 'from-slate-600 to-slate-800', icon: 'construction' },
                 { id: 'p6', title: '親子讀書會', tag: '文教活動', selected: false, grad: 'from-rose-400 to-pink-600', icon: 'book-open' }
             ],
-
-            // 暫存 AI 解析的行程
             pendingParsedSchedules: [],
-            // 暫存行程登記匯入的附件（PDF/圖片/拍照）
             scheduleAttachments: [],
-            // 暫存活動照片與 AI 發文上傳的照片/文件
             mediaAttachments: [],
-            // 暫存前台 AI 解析的陳情
             pendingPublicCase: null,
-            // 暫存前台已上傳附件
             publicAttachments: [],
-            // 後台個資遮蔽狀態
             maskContactInfo: false,
-            // 列印時是否遮蔽個資
             maskOnPrint: true,
-            // 暫存 AI 生成的多平台文案
             generatedMediaPosts: { fb: '', ig: '', line: '' }
         };
 
-        // 圖表實例
         let categoryChart = null;
         let districtChart = null;
 
-        // ==========================================
-        // 2. 初始化與共用工具
-        // ==========================================
         window.onload = function() {
             const urlParams = new URLSearchParams(window.location.search);
-            const modeParam = urlParams.get('mode');
-            if (modeParam === 'public') {
+            if (urlParams.get('mode') === 'public') {
                 state.isPublicOnly = true;
                 const switcher = document.getElementById('mode-switcher-container');
                 if (switcher) switcher.classList.add('hidden');
@@ -982,7 +755,7 @@
                 if (goAdminBtn) goAdminBtn.classList.add('hidden');
                 switchAppMode('public');
             }
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
             renderAll();
         };
 
@@ -992,7 +765,7 @@
             renderAISOPPanel();
             renderScheduleList();
             renderPhotoGrid();
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
 
         function showToast(message, type = 'success') {
@@ -1000,17 +773,11 @@
             const toast = document.createElement('div');
             const bgColor = type === 'success' ? 'bg-civic-900' : type === 'warning' ? 'bg-amber-600' : 'bg-rose-600';
             const icon = type === 'success' ? 'check-circle' : type === 'warning' ? 'alert-triangle' : 'info';
-            
             toast.className = `${bgColor} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 animate-fade-in pointer-events-auto`;
             toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4"></i><span>${message}</span>`;
             container.appendChild(toast);
-            lucide.createIcons();
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
         function copyTextToClipboard(text, label = '內容') {
@@ -1020,34 +787,23 @@
             textarea.style.opacity = '0';
             document.body.appendChild(textarea);
             textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast(`已複製${label}到剪貼簿！`);
-            } catch (err) {
-                showToast('複製失敗，請手動選取', 'warning');
-            }
+            try { document.execCommand('copy'); showToast(`已複製${label}到剪貼簿！`); } catch (err) { showToast('複製失敗，請手動選取', 'warning'); }
             document.body.removeChild(textarea);
         }
 
-        // ==========================================
-        // 3. 模式與分頁切換
-        // ==========================================
         function switchAppMode(mode) {
             state.currentMode = mode;
             const adminEl = document.getElementById('app-admin');
             const publicEl = document.getElementById('app-public');
             const btnAdmin = document.getElementById('btn-mode-admin');
             const btnPublic = document.getElementById('btn-mode-public');
-
             if (mode === 'admin') {
-                adminEl.classList.remove('hidden');
-                publicEl.classList.add('hidden');
+                adminEl.classList.remove('hidden'); publicEl.classList.add('hidden');
                 btnAdmin.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all bg-civic-600 text-white shadow';
                 btnPublic.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all text-slate-300 hover:text-white';
                 updateDashboard();
             } else {
-                adminEl.classList.add('hidden');
-                publicEl.classList.remove('hidden');
+                adminEl.classList.add('hidden'); publicEl.classList.remove('hidden');
                 btnPublic.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all bg-civic-600 text-white shadow';
                 btnAdmin.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all text-slate-300 hover:text-white';
             }
@@ -1058,100 +814,50 @@
             state.currentAdminTab = tabId;
             document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-
             document.querySelectorAll('.admin-nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabId) {
-                    btn.className = 'admin-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-civic-50 text-civic-700 border border-civic-200/70';
-                } else {
-                    btn.className = 'admin-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 border border-transparent';
-                }
+                btn.className = btn.dataset.tab === tabId
+                    ? 'admin-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-civic-50 text-civic-700 border border-civic-200/70'
+                    : 'admin-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 border border-transparent';
             });
-
             if (tabId === 'dashboard') updateDashboard();
-            if (tabId === 'petitions') {
-                renderPetitionList();
-                renderAISOPPanel();
-            }
+            if (tabId === 'petitions') { renderPetitionList(); renderAISOPPanel(); }
             lucide.createIcons();
         }
 
-        // ==========================================
-        // 4. 即時看板 (Dashboard) 視覺化
-        // ==========================================
         function updateDashboard() {
             const total = state.petitions.length;
             const closed = state.petitions.filter(p => p.status === '已結案').length;
             const processing = total - closed;
             const newCount = state.petitions.filter(p => p.status === '新進').length;
-
             document.getElementById('kpi-total').textContent = total;
             document.getElementById('kpi-processing').textContent = processing;
             document.getElementById('kpi-closed').textContent = closed;
             document.getElementById('kpi-close-rate').textContent = `結案率 ${total ? Math.round((closed / total) * 100) : 0}%`;
             document.getElementById('kpi-ai-hours').innerHTML = `${state.aiHoursSaved.toFixed(1)} <span class="text-xs font-normal text-civic-200">hrs</span>`;
             document.getElementById('sidebar-pending-badge').textContent = newCount + state.petitions.filter(p => p.status === 'AI分派中').length;
-            
             const now = new Date();
             document.getElementById('last-updated-time').textContent = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
 
-            // 統計類別
             const catMap = { '路燈/道路': 0, '環保/清運': 0, '停車/交通': 0, '社福/補助': 0, '其他': 0 };
             const distMap = {};
-            state.petitions.forEach(p => {
-                if (catMap[p.category] !== undefined) catMap[p.category]++; else catMap['其他']++;
-                distMap[p.district] = (distMap[p.district] || 0) + 1;
-            });
+            state.petitions.forEach(p => { if (catMap[p.category] !== undefined) catMap[p.category]++; else catMap['其他']++; distMap[p.district] = (distMap[p.district] || 0) + 1; });
 
-            // 繪製類別圓餅圖
             const ctxCat = document.getElementById('chart-category').getContext('2d');
             if (categoryChart) categoryChart.destroy();
             categoryChart = new Chart(ctxCat, {
                 type: 'doughnut',
-                data: {
-                    labels: Object.keys(catMap),
-                    datasets: [{
-                        data: Object.values(catMap),
-                        backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#8b5cf6', '#94a3b8'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }
-                    },
-                    cutout: '62%'
-                }
+                data: { labels: Object.keys(catMap), datasets: [{ data: Object.values(catMap), backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#8b5cf6', '#94a3b8'], borderWidth: 2, borderColor: '#fff' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }, cutout: '62%' }
             });
 
-            // 繪製各里熱區長條圖
             const ctxDist = document.getElementById('chart-district').getContext('2d');
             if (districtChart) districtChart.destroy();
             districtChart = new Chart(ctxDist, {
                 type: 'bar',
-                data: {
-                    labels: Object.keys(distMap),
-                    datasets: [{
-                        label: '陳情件數',
-                        data: Object.values(distMap),
-                        backgroundColor: '#0ea5e9',
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
-                        x: { ticks: { font: { size: 11 } }, grid: { display: false } }
-                    }
-                }
+                data: { labels: Object.keys(distMap), datasets: [{ label: '陳情件數', data: Object.values(distMap), backgroundColor: '#0ea5e9', borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: '#f1f5f9' } }, x: { ticks: { font: { size: 11 } }, grid: { display: false } } } }
             });
 
-            // 繪製處理進度漏斗
             const statuses = [
                 { key: '新進', color: 'bg-rose-500', bg: 'bg-rose-100' },
                 { key: 'AI分派中', color: 'bg-sky-500', bg: 'bg-sky-100' },
@@ -1161,44 +867,26 @@
             document.getElementById('funnel-container').innerHTML = statuses.map(s => {
                 const count = state.petitions.filter(p => p.status === s.key).length;
                 const pct = total ? Math.round((count / total) * 100) : 0;
-                return `
-                    <div>
-                        <div class="flex justify-between text-xs font-medium mb-1">
-                            <span class="text-slate-700">${s.key}</span>
-                            <span class="text-slate-500">${count} 件 (${pct}%)</span>
-                        </div>
-                        <div class="w-full h-2.5 ${s.bg} rounded-full overflow-hidden">
-                            <div class="h-full ${s.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-                        </div>
-                    </div>
-                `;
+                return `<div><div class="flex justify-between text-xs font-medium mb-1"><span class="text-slate-700">${s.key}</span><span class="text-slate-500">${count} 件 (${pct}%)</span></div><div class="w-full h-2.5 ${s.bg} rounded-full overflow-hidden"><div class="h-full ${s.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div></div></div>`;
             }).join('');
 
-            // 最新動態
             document.getElementById('dashboard-recent-list').innerHTML = state.petitions.slice(0, 3).map(p => `
                 <div onclick="state.selectedPetitionId='${p.id}'; switchAdminTab('petitions');" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-civic-50 cursor-pointer transition-colors border border-slate-100">
                     <div class="min-w-0 pr-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">#${p.id}</span>
-                            <p class="text-xs font-bold text-slate-800 truncate">${p.title}</p>
-                        </div>
+                        <div class="flex items-center gap-2"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">#${p.id}</span><p class="text-xs font-bold text-slate-800 truncate">${p.title}</p></div>
                         <p class="text-[11px] text-slate-500 mt-0.5">${p.district}・${p.category}・${p.createdAt}</p>
                     </div>
                     <span class="text-[10px] font-bold px-2 py-1 rounded-full shrink-0 ${getStatusBadgeClass(p.status)}">${p.status}</span>
                 </div>
             `).join('');
 
-            // 行程摘要
             document.getElementById('dashboard-schedule-list').innerHTML = state.schedules.slice(0, 3).map(s => `
                 <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                     <div class="text-center bg-white border border-slate-200 rounded-lg px-2 py-1 shrink-0 min-w-[60px]">
                         <div class="text-[10px] text-slate-500">${s.datetime.split(' ')[0].slice(5)}</div>
                         <div class="text-xs font-bold text-civic-700">${s.datetime.split(' ')[1]}</div>
                     </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-800 truncate">${s.title}</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${s.location}</p>
-                    </div>
+                    <div class="min-w-0"><p class="text-xs font-bold text-slate-800 truncate">${s.title}</p><p class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${s.location}</p></div>
                 </div>
             `).join('');
             lucide.createIcons();
@@ -1214,1034 +902,243 @@
             }
         }
 
-        // ==========================================
-        // 5. 民眾陳情處理 SOP (AI 輔助)
-        // ==========================================
         function renderPetitionList() {
             const fStatus = document.getElementById('filter-status').value;
             const fPriority = document.getElementById('filter-priority').value;
-
-            const filtered = state.petitions.filter(p => {
-                return (fStatus === '全部' || p.status === fStatus) &&
-                       (fPriority === '全部' || p.priority === fPriority);
-            });
-
+            const filtered = state.petitions.filter(p => (fStatus === '全部' || p.status === fStatus) && (fPriority === '全部' || p.priority === fPriority));
             document.getElementById('petition-count').textContent = filtered.length;
             const listEl = document.getElementById('petition-list');
-            
-            if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">無符合條件的案件</div>`;
-                return;
-            }
-
+            if (filtered.length === 0) { listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">無符合條件的案件</div>`; return; }
             listEl.innerHTML = filtered.map(p => {
                 const isActive = p.id === state.selectedPetitionId;
                 const priColor = p.priority === '高' ? 'text-rose-600 bg-rose-50' : p.priority === '中' ? 'text-amber-600 bg-amber-50' : 'text-slate-500 bg-slate-100';
-                return `
-                    <div onclick="selectPetition('${p.id}')" class="p-3 rounded-xl cursor-pointer transition-all border ${isActive ? 'bg-civic-50 border-civic-300 shadow-sm' : 'bg-white border-transparent hover:bg-slate-50'}">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="text-[10px] font-bold text-slate-500">#${p.id}・${p.district}</span>
-                            <div class="flex items-center gap-1">
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${priColor}">${p.priority}優先</span>
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${getStatusBadgeClass(p.status)}">${p.status}</span>
-                            </div>
-                        </div>
-                        <h4 class="text-xs font-bold text-slate-800 line-clamp-1">${p.title}</h4>
-                        <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${p.desc}</p>
-                    </div>
-                `;
+                return `<div onclick="selectPetition('${p.id}')" class="p-3 rounded-xl cursor-pointer transition-all border ${isActive ? 'bg-civic-50 border-civic-300 shadow-sm' : 'bg-white border-transparent hover:bg-slate-50'}">
+                    <div class="flex items-center justify-between gap-2 mb-1"><span class="text-[10px] font-bold text-slate-500">#${p.id}・${p.district}</span><div class="flex items-center gap-1"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${priColor}">${p.priority}優先</span><span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${getStatusBadgeClass(p.status)}">${p.status}</span></div></div>
+                    <h4 class="text-xs font-bold text-slate-800 line-clamp-1">${p.title}</h4><p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${p.desc}</p>
+                </div>`;
             }).join('');
         }
 
-        function selectPetition(id) {
-            state.selectedPetitionId = id;
-            renderPetitionList();
-            renderAISOPPanel();
-        }
+        function selectPetition(id) { state.selectedPetitionId = id; renderPetitionList(); renderAISOPPanel(); }
 
         function getReplyDraft(p, tone) {
-            if (tone === 'initial') {
-                return `${p.citizen} 您好！感謝您向服務處反映「${p.location}${p.title}」的問題。\n\n本團隊已收到您的陳情（案號：#${p.id}），並已透過系統第一時間通報權責單位「${p.dept}」進行處理。後續若有會勘時間或進度更新，助理將立即向您回報，感謝您的熱心！`;
-            } else if (tone === 'survey') {
-                return `${p.citizen} 您好！向您回報案件 #${p.id}（${p.title}）的最新進度：\n\n代表已督促「${p.dept}」完成初步現勘評估，並已列入近期改善排程。我們會持續追蹤現場狀況，確保問題獲得妥善解決。有任何問題歡迎隨時與服務處聯繫！`;
-            } else {
-                return `${p.citizen} 您好！很開心向您通知，您反映的案件 #${p.id}（${p.location}${p.title}）已經由「${p.dept}」處理完成並正式結案！\n\n非常感謝您對社區環境的關心，我們將持續為鄉親打拚。若現場仍有任何需要加強的地方，歡迎隨時告訴我們喔！`;
-            }
+            if (tone === 'initial') return `${p.citizen} 您好！感謝您向服務處反映「${p.location}${p.title}」的問題。\n\n本團隊已收到您的陳情（案號：#${p.id}），並已透過系統第一時間通報權責單位「${p.dept}」進行處理。後續若有會勘時間或進度更新，助理將立即向您回報，感謝您的熱心！`;
+            if (tone === 'survey') return `${p.citizen} 您好！向您回報案件 #${p.id}（${p.title}）的最新進度：\n\n代表已督促「${p.dept}」完成初步現勘評估，並已列入近期改善排程。我們會持續追蹤現場狀況，確保問題獲得妥善解決。有任何問題歡迎隨時與服務處聯繫！`;
+            return `${p.citizen} 您好！很開心向您通知，您反映的案件 #${p.id}（${p.location}${p.title}）已經由「${p.dept}」處理完成並正式結案！\n\n非常感謝您對社區環境的關心，我們將持續為鄉親打拚。若現場仍有任何需要加強的地方，歡迎隨時告訴我們喔！`;
         }
 
         function renderAISOPPanel() {
             const panel = document.getElementById('ai-sop-panel');
             const p = state.petitions.find(item => item.id === state.selectedPetitionId);
             if (!p) return;
-
-            // 確保此案件已具備 AI 分類單位分析結果
-            if (!p.unitAnalysis) {
-                p.unitAnalysis = analyzeResponsibleUnit(p);
-            }
+            if (!p.unitAnalysis) p.unitAnalysis = analyzeResponsibleUnit(p);
             const ua = p.unitAnalysis;
             const officialLetterText = generateOfficialLetterText(p, state.currentDocType);
-
             const steps = ['新進', 'AI分派中', '會勘中', '已結案'];
             const currentIdx = steps.indexOf(p.status);
             const nextStatus = currentIdx < steps.length - 1 ? steps[currentIdx + 1] : null;
-            
             const displayPhone = state.maskContactInfo ? maskPhone(p.phone) : p.phone;
             const displayEmail = p.email ? (state.maskContactInfo ? maskEmail(p.email) : p.email) : '未提供';
             const attachments = p.attachments || [];
 
-            panel.innerHTML = `
-                <div class="space-y-5 animate-fade-in">
-                    <!-- 標頭 -->
-                    <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-100">
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-xs font-bold text-civic-700 bg-civic-50 px-2 py-0.5 rounded border border-civic-200">#${p.id}</span>
-                                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${getStatusBadgeClass(p.status)}">${p.status}</span>
-                                ${p.privacyAgreed ? '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3"></i>已簽署個資同意</span>' : ''}
-                                ${(p.hasPhoto || attachments.length > 0) ? '<span class="text-[11px] text-slate-500 flex items-center gap-1"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i>附 '+ (attachments.length || 1) +' 檔</span>' : ''}
-                            </div>
-                            <h3 class="text-lg font-bold text-slate-800">${p.title}</h3>
-                            <p class="text-xs text-slate-500 mt-1">地點：${p.district} ${p.location}・時間：${p.createdAt}</p>
+            panel.innerHTML = `<div class="space-y-5 animate-fade-in">
+                <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-bold text-civic-700 bg-civic-50 px-2 py-0.5 rounded border border-civic-200">#${p.id}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${getStatusBadgeClass(p.status)}">${p.status}</span>
+                            ${p.privacyAgreed ? '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3"></i>已簽署個資同意</span>' : ''}
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="printOfficialDocument('${p.id}')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 transition-all">
-                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                <span>列印公文 / 案件單</span>
-                            </button>
-                            ${nextStatus ? `
-                                <button onclick="advancePetitionStatus('${p.id}', '${nextStatus}')" class="bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 transition-all">
-                                    <span>推進至：${nextStatus}</span>
-                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                                </button>
-                            ` : `
-                                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center gap-1">
-                                    <i data-lucide="check-check" class="w-4 h-4"></i> 已完成結案
-                                </span>
-                            `}
-                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">${p.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1">地點：${p.district} ${p.location}・時間：${p.createdAt}</p>
                     </div>
-
-                    <!-- 陳情人聯絡資訊（含遮蔽/顯示切換） -->
-                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs flex-1">
-                            <div>
-                                <span class="text-[10px] text-slate-400 block">陳情人姓名</span>
-                                <strong class="text-slate-800">${p.citizen}</strong>
-                            </div>
-                            <div>
-                                <span class="text-[10px] text-slate-400 block">聯絡電話</span>
-                                <div class="flex items-center gap-1.5">
-                                    <strong class="text-slate-800">${displayPhone}</strong>
-                                    <button onclick="copyTextToClipboard('${p.phone}', '聯絡電話')" class="text-civic-600 hover:text-civic-800" title="複製電話"><i data-lucide="copy" class="w-3 h-3"></i></button>
-                                </div>
-                            </div>
-                            <div>
-                                <span class="text-[10px] text-slate-400 block">電子郵件 Email</span>
-                                <div class="flex items-center gap-1.5">
-                                    <strong class="text-slate-800 truncate">${displayEmail}</strong>
-                                    ${p.email ? `<button onclick="copyTextToClipboard('${p.email}', 'Email')" class="text-civic-600 hover:text-civic-800 shrink-0" title="複製 Email"><i data-lucide="copy" class="w-3 h-3"></i></button>` : ''}
-                                </div>
-                            </div>
-                        </div>
-                        <button onclick="state.maskContactInfo = !state.maskContactInfo; renderAISOPPanel();" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg flex items-center gap-1 self-start sm:self-center shrink-0">
-                            <i data-lucide="${state.maskContactInfo ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
-                            <span>${state.maskContactInfo ? '顯示個資' : '隱私遮蔽'}</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="printOfficialDocument('${p.id}')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 transition-all">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>列印公文 / 案件單</span>
                         </button>
+                        ${nextStatus ? `<button onclick="advancePetitionStatus('${p.id}', '${nextStatus}')" class="bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 transition-all"><span>推進至：${nextStatus}</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>` : `<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center gap-1"><i data-lucide="check-check" class="w-4 h-4"></i> 已完成結案</span>`}
                     </div>
+                </div>
 
-                    <!-- 現場照片與附件預覽 -->
-                    ${attachments.length > 0 ? `
-                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-                        <h4 class="text-xs font-bold text-slate-700 mb-2.5 flex items-center gap-1.5">
-                            <i data-lucide="paperclip" class="w-4 h-4 text-civic-600"></i> 現場照片與上傳文件 (${attachments.length})
-                        </h4>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                            ${attachments.map(att => att.type.startsWith('image/') ? `
-                                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-                                    <img src="${att.url}" alt="${att.name}" class="w-full h-24 object-cover">
-                                    <div class="p-1.5 text-[10px] text-slate-600 truncate">${att.name}</div>
-                                </div>
-                            ` : `
-                                <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center gap-2 shadow-sm">
-                                    <div class="w-8 h-8 rounded-lg bg-civic-50 text-civic-600 flex items-center justify-center shrink-0">
-                                        <i data-lucide="file-text" class="w-4 h-4"></i>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="text-[11px] font-bold text-slate-700 truncate">${att.name}</p>
-                                        <p class="text-[10px] text-slate-400">${formatFileSize(att.size)}</p>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs flex-1">
+                        <div><span class="text-[10px] text-slate-400 block">陳情人姓名</span><strong class="text-slate-800">${p.citizen}</strong></div>
+                        <div><span class="text-[10px] text-slate-400 block">聯絡電話</span><div class="flex items-center gap-1.5"><strong class="text-slate-800">${displayPhone}</strong><button onclick="copyTextToClipboard('${p.phone}', '聯絡電話')" class="text-civic-600 hover:text-civic-800"><i data-lucide="copy" class="w-3 h-3"></i></button></div></div>
+                        <div><span class="text-[10px] text-slate-400 block">電子郵件 Email</span><div class="flex items-center gap-1.5"><strong class="text-slate-800 truncate">${displayEmail}</strong></div></div>
                     </div>
-                    ` : ''}
+                    <button onclick="state.maskContactInfo = !state.maskContactInfo; renderAISOPPanel();" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg flex items-center gap-1 shrink-0">
+                        <i data-lucide="${state.maskContactInfo ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i><span>${state.maskContactInfo ? '顯示個資' : '隱私遮蔽'}</span>
+                    </button>
+                </div>
 
-                    <!-- (1) AI 摘要與分類 -->
-                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-                        <h4 class="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
-                            <i data-lucide="sparkles" class="w-4 h-4 text-civic-600"></i> 步驟 1：AI 摘要與自動標籤
-                        </h4>
-                        <p class="text-xs text-slate-600 leading-relaxed mb-3">${p.desc}</p>
-                        <div class="flex flex-wrap gap-1.5">
-                            <span class="text-[11px] bg-white border border-slate-200 px-2 py-0.5 rounded-md font-medium text-slate-700">類型：${p.category}</span>
-                            <span class="text-[11px] bg-white border border-slate-200 px-2 py-0.5 rounded-md font-medium ${p.priority==='高'?'text-rose-600':'text-amber-600'}">緊急程度：${p.priority}</span>
-                            ${p.keywords.map(k => `<span class="text-[11px] bg-civic-100 text-civic-700 px-2 py-0.5 rounded-md font-medium">#${k}</span>`).join('')}
-                        </div>
+                <div class="bg-gradient-to-br from-civic-50/70 to-slate-50 rounded-2xl p-4 border border-civic-200/80 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs font-bold text-civic-900 flex items-center gap-1.5"><i data-lucide="building-2" class="w-4 h-4 text-civic-600"></i> AI 分類權責單位</h4>
+                        <button onclick="reRunAIUnitClassification('${p.id}')" class="text-[11px] bg-white hover:bg-civic-100 text-civic-700 border border-civic-200 font-bold px-2.5 py-1 rounded-lg flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> 重新 AI 判斷單位</button>
                     </div>
-
-                    <!-- (2) AI 分類單位（主責/協辦/處理模式/法源/手動覆寫） -->
-                    <div class="bg-gradient-to-br from-civic-50/70 to-slate-50 rounded-2xl p-4 border border-civic-200/80 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold text-civic-900 flex items-center gap-1.5">
-                                <i data-lucide="building-2" class="w-4 h-4 text-civic-600"></i> 步驟 2：AI 分類權責單位
-                            </h4>
-                            <button onclick="reRunAIUnitClassification('${p.id}')" class="text-[11px] bg-white hover:bg-civic-100 text-civic-700 border border-civic-200 font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors">
-                                <i data-lucide="refresh-cw" class="w-3 h-3"></i> 重新 AI 判斷單位
-                            </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                            <label class="text-[10px] text-slate-500 block mb-1">主責單位（可手動調整）</label>
+                            <select onchange="overridePrimaryUnit('${p.id}', this.value)" class="w-full font-bold text-civic-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs">
+                                ${RESPONSIBLE_UNITS.map(u => `<option value="${u}" ${ua.primary === u ? 'selected' : ''}>${u}</option>`).join('')}
+                            </select>
                         </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
-                                <label class="text-[10px] text-slate-500 block mb-1">協辦單位（可手動覆寫調整）</label>
-                                <select onchange="overrideSecondaryUnit('${p.id}', this.value)" class="w-full font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-civic-500">
-                                    <option value="" ${(!ua.secondary || ua.secondary.length === 0) ? 'selected' : ''}>無</option>
-                                    ${RESPONSIBLE_UNITS.map(u => `<option value="${u}" ${(ua.secondary && ua.secondary[0] === u) ? 'selected' : ''}>${u}</option>`).join('')}
-                                </select>
-                            </div>
-                            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
-                                <span class="text-[10px] text-slate-500 block mb-1">協辦單位</span>
-                                <p class="font-bold text-slate-700 pt-1">${ua.secondary.join('、') || '無'}</p>
-                            </div>
-                            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
-                                <span class="text-[10px] text-slate-500 block mb-1">建議處理模式</span>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold text-[11px] ${ua.mode === '建議會勘' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                                    <i data-lucide="${ua.mode === '建議會勘' ? 'users' : 'wrench'}" class="w-3 h-3"></i>
-                                    ${ua.mode}
-                                </span>
-                            </div>
-                            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
-                                <span class="text-[10px] text-slate-500 block mb-1">相關法源依據</span>
-                                <p class="text-[11px] font-medium text-slate-700 leading-snug">${ua.legalBasis}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- (3) 自動發文：台灣正式公文生成與列印 -->
-                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                                <i data-lucide="file-signature" class="w-4 h-4 text-civic-600"></i> 步驟 3：自動發文（正式公文草稿）
-                            </h4>
-                            <div class="flex flex-wrap gap-1">
-                                <button onclick="state.currentDocType='handle'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${state.currentDocType==='handle'?'bg-civic-700 text-white shadow-sm':'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">函請辦理</button>
-                                <button onclick="state.currentDocType='survey'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${state.currentDocType==='survey'?'bg-civic-700 text-white shadow-sm':'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">會勘通知單</button>
-                                <button onclick="state.currentDocType='investigate'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${state.currentDocType==='investigate'?'bg-civic-700 text-white shadow-sm':'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">轉請查處</button>
-                            </div>
-                        </div>
-
-                        <textarea id="ai-official-letter-textarea" rows="12" class="w-full bg-white border border-slate-300 rounded-xl p-3.5 text-xs text-slate-800 leading-relaxed font-mono focus:outline-none focus:border-civic-500 resize-y">${officialLetterText}</textarea>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <label class="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
-                                <input type="checkbox" ${state.maskOnPrint ? 'checked' : ''} onchange="state.maskOnPrint = this.checked" class="accent-civic-600 rounded">
-                                <span>列印時自動遮蔽陳情人個資（保護隱私）</span>
-                            </label>
-                            <div class="flex flex-wrap gap-2">
-                                <button onclick="copyTextToClipboard(document.getElementById('ai-official-letter-textarea').value, '公文全文')" class="text-xs bg-white hover:bg-civic-50 text-civic-700 border border-civic-200 font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> 一鍵複製公文全文
-                                </button>
-                                <button onclick="printOfficialDocument('${p.id}')" class="text-xs bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
-                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> 列印正式公文 (A4)
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- (4) AI 擬定民眾回覆稿 -->
-                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <i data-lucide="message-square" class="w-4 h-4 text-civic-600"></i> 步驟 4：AI 擬定民眾回覆稿
-                            </h4>
-                            <div class="flex gap-1">
-                                <button onclick="state.currentReplyTone='initial'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${state.currentReplyTone==='initial'?'bg-civic-600 text-white':'bg-white text-slate-600 border border-slate-200'}">初步受理</button>
-                                <button onclick="state.currentReplyTone='survey'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${state.currentReplyTone==='survey'?'bg-civic-600 text-white':'bg-white text-slate-600 border border-slate-200'}">會勘回報</button>
-                                <button onclick="state.currentReplyTone='closed'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${state.currentReplyTone==='closed'?'bg-civic-600 text-white':'bg-white text-slate-600 border border-slate-200'}">結案通知</button>
-                            </div>
-                        </div>
-                        <textarea id="ai-reply-textarea" rows="5" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed focus:outline-none focus:border-civic-500 resize-none">${getReplyDraft(p, state.currentReplyTone)}</textarea>
-                        <div class="flex justify-end mt-2">
-                            <button onclick="copyTextToClipboard(document.getElementById('ai-reply-textarea').value, '回覆訊息')" class="text-xs bg-civic-900 hover:bg-civic-800 text-white font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製回覆訊息
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- (5) 會勘回復與公文/文件歸檔上傳 -->
-                    <div class="bg-emerald-50/50 rounded-2xl p-4 border border-emerald-200/80 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                                <i data-lucide="folder-up" class="w-4 h-4 text-emerald-600"></i> 步驟 5：會勘回復與公文 / 文件上傳歸檔
-                            </h4>
-                            <span class="text-[10px] font-bold text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-full">
-                                已歸檔 ${(p.replyDocs || []).length} 份
-                            </span>
-                        </div>
-
-                        <!-- 拖曳/點擊上傳區 -->
-                        <div id="admin-reply-dropzone" onclick="document.getElementById('admin-reply-file-input').click()" ondragover="handleAdminReplyDragOver(event)" ondragleave="handleAdminReplyDragLeave(event)" ondrop="handleAdminReplyDrop(event, '${p.id}')" class="border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-white rounded-xl p-3.5 cursor-pointer transition-all text-center">
-                            <input type="file" id="admin-reply-file-input" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx" class="hidden" onchange="handleAdminReplyFilesSelected('${p.id}', this.files)">
-                            <div class="flex flex-col items-center gap-1">
-                                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                                </div>
-                                <p class="text-xs font-bold text-slate-700">點擊上傳或拖曳「會勘紀錄 / 公文回函 / 施工照片」至此</p>
-                                <p class="text-[10px] text-slate-400">支援 PDF、DOC/DOCX、XLS/XLSX、JPG/PNG</p>
-                            </div>
-                        </div>
-
-                        <!-- 會勘回復結論備註 -->
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">會勘 / 機關回函結論備註</label>
-                            <textarea rows="2" onchange="updateReplyNote('${p.id}', this.value)" class="w-full bg-white border border-emerald-200 rounded-xl p-2.5 text-xs text-slate-700 focus:outline-none focus:border-emerald-500 resize-none" placeholder="例如：12/20 經與工務課現勘，預計 12/25 前完成路燈修復並函復結案。">${p.replyNote || ''}</textarea>
-                        </div>
-
-                        <!-- 已上傳的會勘公文/文件清單 -->
-                        ${(p.replyDocs && p.replyDocs.length > 0) ? `
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                                ${p.replyDocs.map((doc, idx) => doc.type && doc.type.startsWith('image/') ? `
-                                    <div class="bg-white rounded-xl border border-emerald-200 p-2 flex items-center gap-2.5 shadow-sm">
-                                        <img src="${doc.url}" alt="${doc.name}" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-100">
-                                        <div class="min-w-0 flex-1">
-                                            <p class="text-[11px] font-bold text-slate-800 truncate">${doc.name}</p>
-                                            <p class="text-[10px] text-slate-400">${formatFileSize(doc.size)}・${doc.uploadedAt}</p>
-                                        </div>
-                                        <button type="button" onclick="removeAdminReplyDoc('${p.id}', ${idx})" class="w-6 h-6 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center shrink-0" title="移除檔案">
-                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                        </button>
-                                    </div>
-                                ` : `
-                                    <div class="bg-white rounded-xl border border-emerald-200 p-2 flex items-center gap-2.5 shadow-sm">
-                                        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                            <i data-lucide="file-check-2" class="w-5 h-5"></i>
-                                        </div>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="text-[11px] font-bold text-slate-800 truncate">${doc.name}</p>
-                                            <p class="text-[10px] text-slate-400">${formatFileSize(doc.size)}・${doc.uploadedAt}</p>
-                                        </div>
-                                        <button type="button" onclick="removeAdminReplyDoc('${p.id}', ${idx})" class="w-6 h-6 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center shrink-0" title="移除檔案">
-                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                        </button>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-
-                    <!-- (6) AI 生成臉書貼文（可匯入照片或文件） -->
-                    <div class="bg-blue-50/60 rounded-2xl p-4 border border-blue-200/80 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                                <i data-lucide="share-2" class="w-4 h-4 text-blue-600"></i> 步驟 6：AI 生成臉書貼文（可匯入照片 / 文件）
-                            </h4>
-                            <div class="flex flex-wrap gap-1">
-                                <button type="button" onclick="setPetitionFbTone('${p.id}', 'survey')" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${(p.fbTone || 'progress') === 'survey' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">會勘紀實</button>
-                                <button type="button" onclick="setPetitionFbTone('${p.id}', 'progress')" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${(p.fbTone || 'progress') === 'progress' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">處理進度</button>
-                                <button type="button" onclick="setPetitionFbTone('${p.id}', 'closed')" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors ${(p.fbTone || 'progress') === 'closed' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">圓滿結案</button>
-                            </div>
-                        </div>
-
-                        <!-- 匯入照片 / 文件工具列 -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="importCaseMediaToFb('${p.id}')" class="text-[11px] bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm">
-                                <i data-lucide="folder-down" class="w-3.5 h-3.5"></i> 一鍵匯入本案照片/文件
-                            </button>
-                            <button type="button" onclick="document.getElementById('fb-post-file-input').click()" class="text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm">
-                                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> 額外上傳照片/文件
-                            </button>
-                            <input type="file" id="fb-post-file-input" multiple accept="image/*,application/pdf,.doc,.docx" class="hidden" onchange="handleFbPostFilesSelected('${p.id}', this.files)">
-                            <button type="button" onclick="generatePetitionFbPost('${p.id}')" class="ml-auto text-[11px] bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI 生成臉書文
-                            </button>
-                        </div>
-
-                        <!-- 已匯入的臉書貼文附件預覽 -->
-                        ${(p.fbAttachments && p.fbAttachments.length > 0) ? `
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                ${p.fbAttachments.map((att, idx) => att.type && att.type.startsWith('image/') ? `
-                                    <div class="relative bg-white rounded-xl border border-blue-200 overflow-hidden shadow-sm">
-                                        <img src="${att.url}" alt="${att.name}" class="w-full h-20 object-cover">
-                                        <button type="button" onclick="removeFbAttachment('${p.id}', ${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 shadow" title="移除">
-                                            <i data-lucide="x" class="w-3 h-3"></i>
-                                        </button>
-                                        <div class="p-1 text-[10px] text-slate-600 truncate">${att.name}</div>
-                                    </div>
-                                ` : `
-                                    <div class="relative bg-white rounded-xl border border-blue-200 p-2 flex items-center gap-2 shadow-sm">
-                                        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                                            <i data-lucide="file-text" class="w-4 h-4"></i>
-                                        </div>
-                                        <div class="min-w-0 flex-1 pr-4">
-                                            <p class="text-[10px] font-bold text-slate-700 truncate">${att.name}</p>
-                                            <p class="text-[9px] text-slate-400">${formatFileSize(att.size)}</p>
-                                        </div>
-                                        <button type="button" onclick="removeFbAttachment('${p.id}', ${idx})" class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600" title="移除">
-                                            <i data-lucide="x" class="w-2.5 h-2.5"></i>
-                                        </button>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : `
-                            <p class="text-[11px] text-slate-400 bg-white/70 border border-dashed border-blue-200 rounded-xl p-2.5 text-center">尚未匯入貼文照片或文件，可點擊上方按鈕「一鍵匯入本案照片/文件」或「額外上傳」。</p>
-                        `}
-
-                        <!-- 生成結果編輯區 -->
-                        <textarea id="ai-fb-post-textarea" rows="7" onchange="savePetitionFbDraft('${p.id}', this.value)" class="w-full bg-white border border-blue-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed focus:outline-none focus:border-blue-500 resize-y" placeholder="點擊右上角「AI 生成臉書文」即可自動撰寫貼文草稿...">${p.fbDraft || ''}</textarea>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[10px] text-slate-500">💡 建議發文前確認已遮蔽陳情人姓名與電話等個資</span>
-                            <button type="button" onclick="copyTextToClipboard(document.getElementById('ai-fb-post-textarea').value, '臉書貼文')" class="text-xs bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 一鍵複製臉書文案
-                            </button>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                            <label class="text-[10px] text-slate-500 block mb-1">協辦單位（可手動調整）</label>
+                            <select onchange="overrideSecondaryUnit('${p.id}', this.value)" class="w-full font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs">
+                                <option value="" ${(!ua.secondary || ua.secondary.length === 0) ? 'selected' : ''}>無</option>
+                                ${RESPONSIBLE_UNITS.map(u => `<option value="${u}" ${(ua.secondary && ua.secondary[0] === u) ? 'selected' : ''}>${u}</option>`).join('')}
+                            </select>
                         </div>
                     </div>
                 </div>
-            `;
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i data-lucide="file-signature" class="w-4 h-4 text-civic-600"></i> 自動發文（正式公文草稿）</h4>
+                        <div class="flex flex-wrap gap-1">
+                            <button onclick="state.currentDocType='handle'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium ${state.currentDocType==='handle'?'bg-civic-700 text-white':'bg-white text-slate-600 border border-slate-200'}">函請辦理</button>
+                            <button onclick="state.currentDocType='survey'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium ${state.currentDocType==='survey'?'bg-civic-700 text-white':'bg-white text-slate-600 border border-slate-200'}">會勘通知單</button>
+                            <button onclick="state.currentDocType='investigate'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium ${state.currentDocType==='investigate'?'bg-civic-700 text-white':'bg-white text-slate-600 border border-slate-200'}">轉請查處</button>
+                        </div>
+                    </div>
+                    <textarea id="ai-official-letter-textarea" rows="10" class="w-full bg-white border border-slate-300 rounded-xl p-3.5 text-xs text-slate-800 leading-relaxed font-mono focus:outline-none focus:border-civic-500 resize-y">${officialLetterText}</textarea>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="copyTextToClipboard(document.getElementById('ai-official-letter-textarea').value, '公文全文')" class="text-xs bg-white hover:bg-civic-50 text-civic-700 border border-civic-200 font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i> 一鍵複製公文全文</button>
+                        <button onclick="printOfficialDocument('${p.id}')" class="text-xs bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> 列印正式公文 (A4)</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="message-square" class="w-4 h-4 text-civic-600"></i> AI 擬定民眾回覆稿</h4>
+                        <div class="flex gap-1">
+                            <button onclick="state.currentReplyTone='initial'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium ${state.currentReplyTone==='initial'?'bg-civic-600 text-white':'bg-white text-slate-600 border border-slate-200'}">初步受理</button>
+                            <button onclick="state.currentReplyTone='survey'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium ${state.currentReplyTone==='survey'?'bg-civic-600 text-white':'bg-white text-slate-600 border border-slate-200'}">會勘回報</button>
+                            <button onclick="state.currentReplyTone='closed'; renderAISOPPanel();" class="text-[11px] px-2.5 py-1 rounded-lg font-medium ${state.currentReplyTone==='closed'?'bg-civic-600 text-white':'bg-white text-slate-600 border border-slate-200'}">結案通知</button>
+                        </div>
+                    </div>
+                    <textarea id="ai-reply-textarea" rows="4" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed resize-none">${getReplyDraft(p, state.currentReplyTone)}</textarea>
+                    <div class="flex justify-end mt-2"><button onclick="copyTextToClipboard(document.getElementById('ai-reply-textarea').value, '回覆訊息')" class="text-xs bg-civic-900 hover:bg-civic-800 text-white font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製回覆訊息</button></div>
+                </div>
+            </div>`;
             lucide.createIcons();
         }
 
         function advancePetitionStatus(id, nextStatus) {
             const p = state.petitions.find(item => item.id === id);
-            if (p) {
-                p.status = nextStatus;
-                state.aiHoursSaved += 0.3;
-                showToast(`案件 #${id} 已更新為「${nextStatus}」`);
-                renderPetitionList();
-                renderAISOPPanel();
-                updateDashboard();
-            }
-        }
-
-        // ==========================================
-        // 5.05 會勘回復公文 / 文件上傳歸檔邏輯
-        // ==========================================
-        function handleAdminReplyDragOver(e) {
-            e.preventDefault();
-            const dz = document.getElementById('admin-reply-dropzone');
-            if (dz) dz.classList.add('border-emerald-500', 'bg-emerald-50');
-        }
-
-        function handleAdminReplyDragLeave(e) {
-            e.preventDefault();
-            const dz = document.getElementById('admin-reply-dropzone');
-            if (dz) dz.classList.remove('border-emerald-500', 'bg-emerald-50');
-        }
-
-        function handleAdminReplyDrop(e, caseId) {
-            e.preventDefault();
-            const dz = document.getElementById('admin-reply-dropzone');
-            if (dz) dz.classList.remove('border-emerald-500', 'bg-emerald-50');
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                handleAdminReplyFilesSelected(caseId, e.dataTransfer.files);
-            }
-        }
-
-        function handleAdminReplyFilesSelected(caseId, fileList) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (!p) return;
-            if (!p.replyDocs) p.replyDocs = [];
-
-            const files = Array.from(fileList);
-            const now = new Date();
-            const timeStr = `${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-
-            let processed = 0;
-            files.forEach(file => {
-                if (file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = function(ev) {
-                        p.replyDocs.push({
-                            name: file.name,
-                            type: file.type,
-                            size: file.size,
-                            url: ev.target.result,
-                            uploadedAt: timeStr
-                        });
-                        processed++;
-                        if (processed === files.length) {
-                            renderAISOPPanel();
-                            showToast(`已歸檔 ${files.length} 份會勘回復公文/文件！`);
-                        }
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    p.replyDocs.push({
-                        name: file.name,
-                        type: file.type || 'application/octet-stream',
-                        size: file.size,
-                        url: null,
-                        uploadedAt: timeStr
-                    });
-                    processed++;
-                    if (processed === files.length) {
-                        renderAISOPPanel();
-                        showToast(`已歸檔 ${files.length} 份會勘回復公文/文件！`);
-                    }
-                }
-            });
-        }
-
-        function removeAdminReplyDoc(caseId, idx) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (!p || !p.replyDocs) return;
-            p.replyDocs.splice(idx, 1);
-            renderAISOPPanel();
-            showToast('已移除該份歸檔文件', 'warning');
-        }
-
-        function updateReplyNote(caseId, note) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (p) {
-                p.replyNote = note;
-                showToast('已儲存會勘/回函結論備註');
-            }
-        }
-
-        // ==========================================
-        // 5.06 陳情處理 AI 生成臉書貼文（匯入照片/文件）
-        // ==========================================
-        function setPetitionFbTone(caseId, tone) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (!p) return;
-            p.fbTone = tone;
-            generatePetitionFbPost(caseId);
-        }
-
-        function importCaseMediaToFb(caseId) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (!p) return;
-            if (!p.fbAttachments) p.fbAttachments = [];
-
-            const sources = [...(p.attachments || []), ...(p.replyDocs || [])];
-            if (sources.length === 0) {
-                showToast('本案件目前沒有可匯入的照片或文件，請點擊「額外上傳」', 'warning');
-                return;
-            }
-
-            let added = 0;
-            sources.forEach(src => {
-                const exists = p.fbAttachments.some(a => a.name === src.name && a.size === src.size);
-                if (!exists) {
-                    p.fbAttachments.push({ ...src });
-                    added++;
-                }
-            });
-
-            renderAISOPPanel();
-            showToast(added > 0 ? `已從本案匯入 ${added} 份照片/文件！` : '本案所有附件皆已匯入至貼文區');
-        }
-
-        function handleFbPostFilesSelected(caseId, fileList) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (!p) return;
-            if (!p.fbAttachments) p.fbAttachments = [];
-
-            const files = Array.from(fileList);
-            let processed = 0;
-            files.forEach(file => {
-                if (file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = function(ev) {
-                        p.fbAttachments.push({
-                            name: file.name,
-                            type: file.type,
-                            size: file.size,
-                            url: ev.target.result
-                        });
-                        processed++;
-                        if (processed === files.length) {
-                            renderAISOPPanel();
-                            showToast(`已新增 ${files.length} 份貼文照片/文件！`);
-                        }
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    p.fbAttachments.push({
-                        name: file.name,
-                        type: file.type || 'application/octet-stream',
-                        size: file.size,
-                        url: null
-                    });
-                    processed++;
-                    if (processed === files.length) {
-                        renderAISOPPanel();
-                        showToast(`已新增 ${files.length} 份貼文照片/文件！`);
-                    }
-                }
-            });
-        }
-
-        function removeFbAttachment(caseId, idx) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (!p || !p.fbAttachments) return;
-            p.fbAttachments.splice(idx, 1);
-            renderAISOPPanel();
-        }
-
-        function savePetitionFbDraft(caseId, text) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (p) p.fbDraft = text;
-        }
-
-        function generatePetitionFbPost(caseId) {
-            const p = state.petitions.find(item => item.id === caseId);
-            if (!p) return;
-
-            const ua = p.unitAnalysis || analyzeResponsibleUnit(p);
-            const tone = p.fbTone || 'progress';
-            const noteText = p.replyNote ? `\n📌 最新說明：${p.replyNote}\n` : '';
-            const attachHint = (p.fbAttachments && p.fbAttachments.length > 0)
-                ? `\n📷 附上現場紀錄 / 相關文件共 ${p.fbAttachments.length} 份（已保護陳情人隱私）`
-                : '';
-
-            let draft = '';
-            if (tone === 'survey') {
-                draft = `【會勘紀實｜守護${p.district}鄉親安全】\n\n接獲鄉親反映「${p.location}${p.title}」問題，文松團隊第一時間邀集「${ua.primary}」等單位前往現場會勘！\n${noteText}\n只要是大家在意的日常小事，就是服務處的大事。後續改善進度我們將持續為大家追蹤把關！💪${attachHint}\n\n#呂文松市民代表 #苗栗市 #${p.district} #${p.category.replace('/', '')} #為民服務 #現場會勘`;
-            } else if (tone === 'closed') {
-                draft = `【服務報告｜${p.location}問題圓滿改善！】\n\n感謝鄉親的熱心通報！大家先前關心的「${p.title}」一案，在文松持續追蹤協調「${ua.primary}」後，已經順利處理完成並結案囉！✅\n${noteText}\n歡迎經過的鄉親朋友安心通行，如果社區內還有需要協助改善的地方，隨時歡迎私訊或到服務處告訴我們～😊${attachHint}\n\n#呂文松市民代表 #苗栗市 #${p.district} #成果報告 #用心服務每一天`;
-            } else {
-                draft = `【陳情處理進度回報｜${p.district}】\n\n接獲鄉親反映「${p.location}${p.title}」狀況，服務處已立即啟動 SOP 流程，通報主責單位「${ua.primary}」加速處理中！\n${noteText}\n感謝鄉親給我們回饋的機會，後續有任何最新消息或會勘結果，都會第一時間向大家報告。🙏${attachHint}\n\n#呂文松市民代表 #苗栗市 #${p.district} #${p.category.replace('/', '')} #即時追蹤`;
-            }
-
-            p.fbDraft = draft;
-            state.aiHoursSaved += 0.3;
-            renderAISOPPanel();
-            updateDashboard();
-            showToast('AI 已為本案生成臉書貼文草稿！');
+            if (p) { p.status = nextStatus; state.aiHoursSaved += 0.3; showToast(`案件 #${id} 已更新為「${nextStatus}」`); renderPetitionList(); renderAISOPPanel(); updateDashboard(); }
         }
 
         function analyzeResponsibleUnit(p) {
             const text = `${p.title} ${p.desc} ${p.category}`;
-            if (text.includes('路燈') || text.includes('夜間')) {
-                return {
-                    primary: '公園路燈管理所',
-                    secondary: ['苗栗市公所工務課', '台灣電力公司苗栗區營業處'],
-                    mode: '建議直接派工',
-                    legalBasis: '苗栗縣道路照明設施維護管理要點'
-                };
-            }
-            if (text.includes('路面') || text.includes('水溝') || text.includes('排水')) {
-                return {
-                    primary: '苗栗市公所工務課',
-                    secondary: ['苗栗縣政府工務處'],
-                    mode: '建議會勘',
-                    legalBasis: '市區道路條例及水利法相關規定'
-                };
-            }
-            if (text.includes('垃圾') || text.includes('環保') || text.includes('清運')) {
-                return {
-                    primary: '苗栗市公所清潔隊',
-                    secondary: ['苗栗縣政府環保局'],
-                    mode: '建議直接派工',
-                    legalBasis: '廢棄物清理法'
-                };
-            }
-            if (text.includes('違停') || text.includes('紅線') || text.includes('交通')) {
-                return {
-                    primary: '警察局苗栗分局',
-                    secondary: ['苗栗縣政府工務處'],
-                    mode: '建議會勘',
-                    legalBasis: '道路交通管理處罰條例'
-                };
-            }
-            if (text.includes('共餐') || text.includes('長照') || text.includes('補助')) {
-                return {
-                    primary: '苗栗縣政府社會處',
-                    secondary: ['苗栗市公所綜合行政課'],
-                    mode: '建議直接派工',
-                    legalBasis: '社會救助法及老人福利法'
-                };
-            }
-            return {
-                primary: '苗栗市公所綜合行政課',
-                secondary: ['苗栗市公所工務課'],
-                mode: '建議直接派工',
-                legalBasis: '苗栗市公所分層負責明細表及陳情案件處理要點'
-            };
+            if (text.includes('路燈') || text.includes('夜間')) return { primary: '公園路燈管理所', secondary: ['苗栗市公所工務課'], mode: '建議直接派工', legalBasis: '苗栗縣道路照明設施維護管理要點' };
+            if (text.includes('路面') || text.includes('水溝') || text.includes('排水')) return { primary: '苗栗市公所工務課', secondary: ['苗栗縣政府工務處'], mode: '建議會勘', legalBasis: '市區道路條例及水利法相關規定' };
+            if (text.includes('垃圾') || text.includes('環保') || text.includes('清運')) return { primary: '苗栗市公所清潔隊', secondary: ['苗栗縣政府環保局'], mode: '建議直接派工', legalBasis: '廢棄物清理法' };
+            if (text.includes('違停') || text.includes('紅線') || text.includes('交通')) return { primary: '警察局苗栗分局', secondary: ['苗栗縣政府工務處'], mode: '建議會勘', legalBasis: '道路交通管理處罰條例' };
+            if (text.includes('共餐') || text.includes('長照') || text.includes('補助')) return { primary: '苗栗縣政府社會處', secondary: ['苗栗市公所綜合行政課'], mode: '建議直接派工', legalBasis: '社會救助法及老人福利法' };
+            return { primary: '苗栗市公所綜合行政課', secondary: ['苗栗市公所工務課'], mode: '建議直接派工', legalBasis: '苗栗市公所分層負責明細表' };
         }
 
         function overridePrimaryUnit(id, newUnit) {
             const p = state.petitions.find(item => item.id === id);
             if (!p) return;
-            if (!p.unitAnalysis) {
-                p.unitAnalysis = analyzeResponsibleUnit(p);
-            }
-            p.unitAnalysis.primary = newUnit;
-            p.dept = newUnit;
-            showToast(`已手動調整案號 #${id} 主責單位為：${newUnit}`);
-            renderAISOPPanel();
-            updateDashboard();
+            if (!p.unitAnalysis) p.unitAnalysis = analyzeResponsibleUnit(p);
+            p.unitAnalysis.primary = newUnit; p.dept = newUnit;
+            showToast(`已調整主責單位為：${newUnit}`); renderAISOPPanel(); updateDashboard();
         }
 
         function overrideSecondaryUnit(id, newUnit) {
             const p = state.petitions.find(item => item.id === id);
             if (!p) return;
-            if (!p.unitAnalysis) {
-                p.unitAnalysis = analyzeResponsibleUnit(p);
-            }
+            if (!p.unitAnalysis) p.unitAnalysis = analyzeResponsibleUnit(p);
             p.unitAnalysis.secondary = newUnit ? [newUnit] : [];
-            showToast(newUnit ? `已手動調整案號 #${id} 協辦單位為：${newUnit}` : `已將案號 #${id} 協辦單位設為：無`);
-            renderAISOPPanel();
+            showToast(newUnit ? `已調整協辦單位為：${newUnit}` : `已將協辦單位設為：無`); renderAISOPPanel();
         }
 
         function reRunAIUnitClassification(id) {
             const p = state.petitions.find(item => item.id === id);
             if (!p) return;
-            p.unitAnalysis = analyzeResponsibleUnit(p);
-            p.dept = p.unitAnalysis.primary;
-            state.aiHoursSaved += 0.2;
-            renderAISOPPanel();
-            updateDashboard();
-            showToast(`AI 已重新判斷案號 #${id} 權責單位：${p.unitAnalysis.primary}`);
+            p.unitAnalysis = analyzeResponsibleUnit(p); p.dept = p.unitAnalysis.primary;
+            showToast(`AI 已重新判斷權責單位：${p.unitAnalysis.primary}`); renderAISOPPanel(); updateDashboard();
         }
 
-        function getDocNumber(id) {
-            const suffix = String(id).replace(/[^0-9]/g, '').slice(-4).padStart(4, '0');
-            return `苗市代呂字第115000${suffix}號`;
-        }
-
-        function getRocDateStr() {
-            const d = new Date();
-            const rocYear = d.getFullYear() - 1911;
-            return `中華民國${rocYear}年${d.getMonth() + 1}月${d.getDate()}日`;
-        }
+        function getDocNumber(id) { return `苗市代呂字第115000${String(id).replace(/[^0-9]/g, '').slice(-4).padStart(4, '0')}號`; }
+        function getRocDateStr() { const d = new Date(); return `中華民國${d.getFullYear() - 1911}年${d.getMonth() + 1}月${d.getDate()}日`; }
 
         function generateOfficialLetterText(p, docType) {
             const ua = p.unitAnalysis || analyzeResponsibleUnit(p);
-            const docNo = getDocNumber(p.id);
-            const rocDate = getRocDateStr();
-            const speed = p.priority === '高' ? '最速件' : (p.priority === '中' ? '速件' : '普通件');
-            const attachList = (p.attachments && p.attachments.length > 0)
-                ? p.attachments.map(a => a.name).join('、')
-                : (p.hasPhoto ? '現場照片1份' : '無');
-
             const docTitle = docType === 'survey' ? '會勘通知單' : (docType === 'investigate' ? '書函（轉請查處）' : '函（函請辦理）');
-            const subject = docType === 'survey'
-                ? `訂於近期針對本市${p.district}${p.location}「${p.title}」案辦理現場會勘，請派員準時出席，請查照。`
-                : docType === 'investigate'
-                ? `轉請查處本市${p.district}民眾陳情「${p.title}」一案，詳如說明，請查照惠復。`
-                : `有關本市${p.district}${p.location}「${p.title}」乙案，建請貴單位儘速派員研處改善，請查照。`;
-
-            const actionLine = docType === 'survey'
-                ? `二、旨揭案由涉民眾通行與公共安全，請貴單位備妥相關圖資及工程評估資料派員會同現場勘查。`
-                : docType === 'investigate'
-                ? `二、依相關法規（${ua.legalBasis}）轉請貴單位查明實情並依法妥處，並將辦理結果函復本服務處，俾利向陳情民眾說明。`
-                : `二、依據${ua.legalBasis}辦理，建請貴單位儘速派工檢修或研議改善方案，並將處理進度惠復本服務處。`;
-
-            return `苗栗市民代表會呂文松　${docTitle}
-
-受文者：${ua.primary}
-發文日期：${rocDate}
-發文字號：${docNo}
-速別：${speed}
-密等及解密條件或保密期限：普通
-附件：${attachList}
-
-主旨：${subject}
-
-說明：
-一、據本市${p.district}鄉親陳情反映，位於${p.location}發生「${p.desc}」，案號：#${p.id}，因影響生活品質與公共安全，亟待處理。
-${actionLine}
-三、隨文檢附陳情佐證附件清單：${attachList}。
-
-正本：${ua.primary}
-副本：苗栗市代表會
-
-　　　　　　　　　　　　　　　　市民代表　呂文松`;
+            const subject = docType === 'survey' ? `訂於近期針對本市${p.district}${p.location}「${p.title}」案辦理現場會勘，請派員出席。` : `有關本市${p.district}${p.location}「${p.title}」乙案，建請貴單位儘速派員研處，請查照。`;
+            return `苗栗市民代表會呂文松　${docTitle}\n\n受文者：${ua.primary}\n發文日期：${getRocDateStr()}\n發文字號：${getDocNumber(p.id)}\n速別：${p.priority === '高' ? '最速件' : '普通件'}\n\n主旨：${subject}\n\n說明：\n一、據本市${p.district}鄉親陳情反映，位於${p.location}發生「${p.desc}」（案號：#${p.id}）。\n二、依據${ua.legalBasis}辦理，建請貴單位妥處並將結果惠復。\n\n正本：${ua.primary}\n副本：苗栗市代表會\n\n　　　　　　　　　　　　　　　　市民代表　呂文松`;
         }
 
         function printOfficialDocument(id) {
             const p = state.petitions.find(item => item.id === id);
             if (!p) return;
-
-            const ua = p.unitAnalysis || analyzeResponsibleUnit(p);
             const liveTextarea = document.getElementById('ai-official-letter-textarea');
             const letterBody = liveTextarea ? liveTextarea.value : generateOfficialLetterText(p, state.currentDocType);
-            const printPhone = state.maskOnPrint ? maskPhone(p.phone) : p.phone;
-            const printEmail = p.email ? (state.maskOnPrint ? maskEmail(p.email) : p.email) : '未提供';
-            const attachments = (p.attachments || []).filter(a => a.type && a.type.startsWith('image/'));
-
-            const printArea = document.getElementById('print-area');
-            printArea.innerHTML = `
-                <div style="padding: 8px 12px; color: #000; background: #fff;">
-                    <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 18px;">
-                        <div style="font-size: 22pt; font-weight: bold; letter-spacing: 3px;">苗栗市民代表會呂文松</div>
-                        <div style="font-size: 11pt; margin-top: 4px;">案件追蹤編號：#${p.id}　｜　列印日期：${getRocDateStr()}</div>
-                    </div>
-
-                    <div style="white-space: pre-wrap; font-size: 12.5pt; line-height: 1.85; margin-bottom: 24px;">${letterBody.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
-
-                    <div style="border: 1px solid #000; padding: 10px 14px; font-size: 10.5pt; margin-top: 20px;">
-                        <div style="font-weight: bold; margin-bottom: 6px; border-bottom: 1px solid #999; padding-bottom: 4px;">【附錄：陳情案件管制與聯繫資訊】</div>
-                        <div><strong>陳情人：</strong>${p.citizen}　｜　<strong>聯絡電話：</strong>${printPhone}　｜　<strong>Email：</strong>${printEmail}</div>
-                        <div><strong>里別與地點：</strong>${p.district} ${p.location}　｜　<strong>處理模式：</strong>${ua.mode}</div>
-                        <div><strong>主責單位：</strong>${ua.primary}　｜　<strong>協辦單位：</strong>${ua.secondary.join('、') || '無'}</div>
-                        <div><strong>法源依據：</strong>${ua.legalBasis}</div>
-                    </div>
-
-                    ${attachments.length > 0 ? `
-                        <div style="margin-top: 18px;">
-                            <div style="font-weight: bold; font-size: 11pt; margin-bottom: 8px;">【現場佐證照片】</div>
-                            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-                                ${attachments.map(att => `
-                                    <div style="border: 1px solid #333; padding: 4px; width: 45%; box-sizing: border-box;">
-                                        <img src="${att.url}" style="width: 100%; max-height: 200px; object-fit: cover; display: block;">
-                                        <div style="font-size: 9pt; text-align: center; margin-top: 4px;">${att.name}</div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    ` : ''}
-                </div>
-            `;
-
-            setTimeout(() => {
-                window.print();
-            }, 150);
+            document.getElementById('print-area').innerHTML = `<div style="padding:12px;"><div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:18px;"><div style="font-size:22pt;font-weight:bold;">苗栗市民代表會呂文松</div></div><div style="white-space:pre-wrap;font-size:12.5pt;line-height:1.85;">${letterBody.replace(/</g,'&lt;')}</div></div>`;
+            setTimeout(() => window.print(), 150);
         }
 
-        // ==========================================
-        // 6. 行程登記與 AI 整理
-        // ==========================================
-        function handleScheduleDragOver(e) {
-            e.preventDefault();
-            const dz = document.getElementById('schedule-dropzone');
-            if (dz) dz.classList.add('border-civic-500', 'bg-civic-50');
-        }
-
-        function handleScheduleDragLeave(e) {
-            e.preventDefault();
-            const dz = document.getElementById('schedule-dropzone');
-            if (dz) dz.classList.remove('border-civic-500', 'bg-civic-50');
-        }
-
-        function handleScheduleFileDrop(e) {
-            e.preventDefault();
-            const dz = document.getElementById('schedule-dropzone');
-            if (dz) dz.classList.remove('border-civic-500', 'bg-civic-50');
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                handleScheduleFilesSelected(e.dataTransfer.files);
-            }
-        }
-
+        // 行程登記
+        function handleScheduleDragOver(e) { e.preventDefault(); document.getElementById('schedule-dropzone').classList.add('border-civic-500', 'bg-civic-50'); }
+        function handleScheduleDragLeave(e) { e.preventDefault(); document.getElementById('schedule-dropzone').classList.remove('border-civic-500', 'bg-civic-50'); }
+        function handleScheduleFileDrop(e) { e.preventDefault(); document.getElementById('schedule-dropzone').classList.remove('border-civic-500', 'bg-civic-50'); if (e.dataTransfer.files.length) handleScheduleFilesSelected(e.dataTransfer.files); }
         function handleScheduleFilesSelected(fileList) {
-            const files = Array.from(fileList);
-            files.forEach(file => {
+            Array.from(fileList).forEach(file => {
                 if (file.type && file.type.startsWith('image/')) {
                     const reader = new FileReader();
-                    reader.onload = function(ev) {
-                        state.scheduleAttachments.push({
-                            name: file.name,
-                            type: file.type,
-                            size: file.size,
-                            url: ev.target.result
-                        });
-                        renderScheduleFilePreviews();
-                    };
+                    reader.onload = ev => { state.scheduleAttachments.push({ name: file.name, type: file.type, size: file.size, url: ev.target.result }); renderScheduleFilePreviews(); };
                     reader.readAsDataURL(file);
-                } else {
-                    state.scheduleAttachments.push({
-                        name: file.name,
-                        type: file.type || 'application/pdf',
-                        size: file.size,
-                        url: null
-                    });
-                    renderScheduleFilePreviews();
-                }
+                } else { state.scheduleAttachments.push({ name: file.name, type: file.type || 'application/pdf', size: file.size, url: null }); renderScheduleFilePreviews(); }
             });
-            showToast(`已匯入 ${files.length} 份行程檔案/照片`);
+            showToast(`已匯入 ${fileList.length} 份行程檔案`);
         }
-
-        function removeScheduleAttachment(idx) {
-            state.scheduleAttachments.splice(idx, 1);
-            renderScheduleFilePreviews();
-        }
-
+        function removeScheduleAttachment(idx) { state.scheduleAttachments.splice(idx, 1); renderScheduleFilePreviews(); }
         function renderScheduleFilePreviews() {
-            const container = document.getElementById('schedule-file-preview-list');
-            if (!container) return;
-            container.innerHTML = state.scheduleAttachments.map((att, idx) => `
-                <div class="relative bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-2 shadow-sm">
-                    ${att.type && att.type.startsWith('image/') ? `
-                        <img src="${att.url}" alt="${att.name}" class="w-9 h-9 rounded-lg object-cover shrink-0">
-                    ` : `
-                        <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="file-text" class="w-4 h-4"></i>
-                        </div>
-                    `}
-                    <div class="min-w-0 flex-1 pr-4">
-                        <p class="text-[10px] font-bold text-slate-700 truncate">${att.name}</p>
-                        <p class="text-[9px] text-slate-400">${formatFileSize(att.size)}</p>
-                    </div>
-                    <button type="button" onclick="removeScheduleAttachment(${idx})" class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600" title="移除附件">
-                        <i data-lucide="x" class="w-2.5 h-2.5"></i>
-                    </button>
-                </div>
-            `).join('');
-            lucide.createIcons();
+            const c = document.getElementById('schedule-file-preview-list'); if (!c) return;
+            c.innerHTML = state.scheduleAttachments.map((att, idx) => `<div class="relative bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-2"><p class="text-[10px] font-bold truncate flex-1">${att.name}</p><button type="button" onclick="removeScheduleAttachment(${idx})" class="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px]">×</button></div>`).join('');
         }
-
-        function fillSampleScheduleText() {
-            document.getElementById('schedule-raw-input').value = 
-                "下週二下午兩點半跟里長去中山路看水溝阻塞，記得帶手電筒，五點要趕去社區發展協會會員大會致詞，晚上七點有婚宴在皇都飯店，要包紅包";
-        }
-
+        function fillSampleScheduleText() { document.getElementById('schedule-raw-input').value = "下週二下午兩點半跟里長去中山路看水溝阻塞，記得帶手電筒，五點要趕去社區發展協會會員大會致詞，晚上七點有婚宴在皇都飯店，要包紅包"; }
         function runAIScheduleParser() {
             const text = document.getElementById('schedule-raw-input').value.trim();
-            const hasFiles = state.scheduleAttachments.length > 0;
-            if (!text && !hasFiles) {
-                showToast('請先輸入行程文字，或拍照/匯入 PDF 與圖片文件', 'warning');
-                return;
-            }
-
-            const btn = document.getElementById('btn-parse-schedule');
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> ${hasFiles ? 'OCR 辨識與解析中...' : '解析中...'}`;
-            btn.disabled = true;
-            lucide.createIcons();
-
-            setTimeout(() => {
-                const fileNamesHint = hasFiles ? `（來源附件：${state.scheduleAttachments.map(f => f.name).join('、')}）` : '';
-                state.pendingParsedSchedules = [
-                    {
-                        id: 'new-sch-1',
-                        datetime: '2026-12-22 14:30',
-                        title: '與里長現勘水溝阻塞',
-                        category: '會勘',
-                        location: '中山路',
-                        notes: '攜帶手電筒' + fileNamesHint,
-                        conflict: false
-                    },
-                    {
-                        id: 'new-sch-2',
-                        datetime: '2026-12-22 17:00',
-                        title: '社區發展協會會員大會致詞',
-                        category: '會議',
-                        location: '社區活動中心',
-                        notes: '準備簡短致詞稿',
-                        conflict: true // 模擬偵測到時間緊湊/衝突警告
-                    },
-                    {
-                        id: 'new-sch-3',
-                        datetime: '2026-12-22 19:00',
-                        title: '鄉親喜宴（婚宴）',
-                        category: '婚喪喜慶',
-                        location: '皇都飯店',
-                        notes: '記得包紅包',
-                        conflict: false
-                    }
-                ];
-
-                document.getElementById('parsed-count').textContent = state.pendingParsedSchedules.length;
-                document.getElementById('parsed-cards-container').innerHTML = state.pendingParsedSchedules.map(s => `
-                    <div class="bg-white rounded-xl p-3 border ${s.conflict ? 'border-amber-400' : 'border-slate-200'} shadow-sm text-xs">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-bold text-civic-700">${s.datetime}</span>
-                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${s.category}</span>
-                        </div>
-                        <p class="font-bold text-slate-800">${s.title}</p>
-                        <p class="text-slate-500 mt-0.5">📍 ${s.location} ｜ 💡 注意：${s.notes}</p>
-                        ${s.conflict ? `<p class="text-[11px] text-amber-700 bg-amber-50 px-2 py-1 rounded mt-1.5 font-medium flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> 提醒：與上一場會勘結束時間緊湊，建議預留車程！</p>` : ''}
-                    </div>
-                `).join('');
-
-                document.getElementById('schedule-ai-preview').classList.remove('hidden');
-                state.aiHoursSaved += hasFiles ? 0.8 : 0.5;
-                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i> <span>AI 智慧整理</span>`;
-                btn.disabled = false;
-                lucide.createIcons();
-                showToast(hasFiles ? 'AI 已完成文件 OCR 辨識與行程解析！' : 'AI 已完成行程解析！');
-            }, 900);
+            if (!text && !state.scheduleAttachments.length) { showToast('請先輸入行程文字或匯入檔案', 'warning'); return; }
+            state.pendingParsedSchedules = [
+                { id: 'new-sch-1', datetime: '2026-12-22 14:30', title: '與里長現勘水溝阻塞', category: '會勘', location: '中山路', notes: '攜帶手電筒', conflict: false },
+                { id: 'new-sch-2', datetime: '2026-12-22 17:00', title: '社區發展協會會員大會致詞', category: '會議', location: '社區活動中心', notes: '準備致詞稿', conflict: true }
+            ];
+            document.getElementById('parsed-count').textContent = state.pendingParsedSchedules.length;
+            document.getElementById('parsed-cards-container').innerHTML = state.pendingParsedSchedules.map(s => `<div class="bg-white rounded-xl p-3 border ${s.conflict ? 'border-amber-400' : 'border-slate-200'} text-xs"><div class="font-bold text-civic-700">${s.datetime} - ${s.title}</div><div class="text-slate-500">📍 ${s.location}</div></div>`).join('');
+            document.getElementById('schedule-ai-preview').classList.remove('hidden');
+            showToast('AI 已完成行程解析！');
         }
-
         function commitParsedSchedules() {
-            state.schedules = [...state.schedules, ...state.pendingParsedSchedules];
-            state.schedules.sort((a, b) => a.datetime.localeCompare(b.datetime));
-            state.pendingParsedSchedules = [];
-            state.scheduleAttachments = [];
-            renderScheduleFilePreviews();
-            const fileInput = document.getElementById('schedule-file-input');
-            const camInput = document.getElementById('schedule-camera-input');
-            if (fileInput) fileInput.value = '';
-            if (camInput) camInput.value = '';
-            document.getElementById('schedule-ai-preview').classList.add('hidden');
-            document.getElementById('schedule-raw-input').value = '';
-            renderScheduleList();
-            updateDashboard();
-            showToast('已成功加入本週行事曆！');
+            state.schedules = [...state.schedules, ...state.pendingParsedSchedules].sort((a, b) => a.datetime.localeCompare(b.datetime));
+            state.pendingParsedSchedules = []; state.scheduleAttachments = []; renderScheduleFilePreviews();
+            document.getElementById('schedule-ai-preview').classList.add('hidden'); document.getElementById('schedule-raw-input').value = '';
+            renderScheduleList(); updateDashboard(); showToast('已加入本週行事曆！');
         }
-
-        function toggleCancelSchedule(id) {
-            const s = state.schedules.find(item => item.id === id);
-            if (!s) return;
-            s.cancelled = !s.cancelled;
-            renderScheduleList();
-            updateDashboard();
-            showToast(s.cancelled ? `已取消行程：「${s.title}」` : `已恢復行程：「${s.title}」`, s.cancelled ? 'warning' : 'success');
-        }
-
-        function deleteSchedule(id) {
-            const target = state.schedules.find(item => item.id === id);
-            if (!target) return;
-            state.schedules = state.schedules.filter(item => item.id !== id);
-            renderScheduleList();
-            updateDashboard();
-            showToast(`已刪除行程：「${target.title}」`, 'warning');
-        }
-
+        function toggleCancelSchedule(id) { const s = state.schedules.find(i => i.id === id); if (s) { s.cancelled = !s.cancelled; renderScheduleList(); updateDashboard(); } }
+        function deleteSchedule(id) { state.schedules = state.schedules.filter(i => i.id !== id); renderScheduleList(); updateDashboard(); showToast('已刪除行程', 'warning'); }
         function renderScheduleList() {
             document.getElementById('total-schedule-count').textContent = `共 ${state.schedules.length} 筆`;
-            const listEl = document.getElementById('main-schedule-list');
-            if (state.schedules.length === 0) {
-                listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">目前尚無任何行程，可由左側貼上訊息或匯入文件新增</div>`;
-                return;
-            }
-            listEl.innerHTML = state.schedules.map(s => {
-                const isCancelled = !!s.cancelled;
-                return `
-                <div class="flex items-start gap-3 p-3 rounded-xl border transition-all ${isCancelled ? 'bg-slate-100/80 border-slate-200 opacity-75' : 'bg-slate-50 border-slate-200/70'}">
-                    <div class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-center shrink-0 min-w-[76px]">
-                        <div class="text-[10px] text-slate-500">${s.datetime.split(' ')[0]}</div>
-                        <div class="text-sm font-bold ${isCancelled ? 'text-slate-400 line-through' : 'text-civic-700'}">${s.datetime.split(' ')[1]}</div>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isCancelled ? 'bg-slate-200 text-slate-500' : 'bg-civic-100 text-civic-700'}">${s.category}</span>
-                            ${isCancelled ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">已取消</span>' : ''}
-                            <h4 class="text-sm font-bold truncate ${isCancelled ? 'text-slate-500 line-through' : 'text-slate-800'}">${s.title}</h4>
-                        </div>
-                        <p class="text-xs text-slate-500">📍 ${s.location}</p>
-                        <p class="text-[11px] text-slate-600 mt-1">備註：${s.notes}</p>
-                    </div>
-                    <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="toggleCancelSchedule('${s.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors flex items-center gap-1 ${isCancelled ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200'}" title="${isCancelled ? '恢復此行程' : '標記取消行程'}">
-                            <i data-lucide="${isCancelled ? 'rotate-ccw' : 'ban'}" class="w-3 h-3"></i>
-                            <span>${isCancelled ? '恢復' : '取消'}</span>
-                        </button>
-                        <button type="button" onclick="deleteSchedule('${s.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors flex items-center gap-1" title="永久刪除此行程">
-                            <i data-lucide="trash-2" class="w-3 h-3"></i>
-                            <span>刪除</span>
-                        </button>
-                    </div>
-                </div>
-                `;
+            document.getElementById('main-schedule-list').innerHTML = state.schedules.map(s => {
+                const isC = !!s.cancelled;
+                return `<div class="flex items-start gap-3 p-3 rounded-xl border ${isC ? 'bg-slate-100 opacity-70' : 'bg-slate-50 border-slate-200'}">
+                    <div class="bg-white border rounded-xl px-2.5 py-1.5 text-center shrink-0 min-w-[76px]"><div class="text-[10px] text-slate-500">${s.datetime.split(' ')[0]}</div><div class="text-sm font-bold ${isC ? 'line-through text-slate-400' : 'text-civic-700'}">${s.datetime.split(' ')[1]}</div></div>
+                    <div class="flex-1 min-w-0"><h4 class="text-sm font-bold ${isC ? 'line-through text-slate-500' : 'text-slate-800'}">${s.title}</h4><p class="text-xs text-slate-500">📍 ${s.location}</p></div>
+                    <div class="flex gap-1.5"><button onclick="toggleCancelSchedule('${s.id}')" class="px-2 py-1 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">${isC ? '恢復' : '取消'}</button><button onclick="deleteSchedule('${s.id}')" class="px-2 py-1 rounded text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">刪除</button></div>
+                </div>`;
             }).join('');
-            lucide.createIcons();
         }
 
+        // ==========================================
+        // 7. 活動照片 AI 整理與智慧發文（修正版：過濾亂碼檔名 + 自動判斷貼文類型）
+        // ==========================================
         function renderPhotoGrid() {
-            const selectedCount = state.photos.filter(p => p.selected).length;
-            document.getElementById('selected-photo-count').textContent = selectedCount;
-
+            document.getElementById('selected-photo-count').textContent = state.photos.filter(p => p.selected).length;
             document.getElementById('photo-grid').innerHTML = state.photos.map(p => `
                 <div onclick="togglePhotoSelect('${p.id}')" class="relative rounded-2xl overflow-hidden cursor-pointer border-2 transition-all ${p.selected ? 'border-civic-600 ring-2 ring-civic-200 scale-[0.98]' : 'border-transparent hover:border-slate-300'}">
                     <div class="h-28 bg-gradient-to-br ${p.grad} flex flex-col items-center justify-center text-white p-2">
@@ -2250,28 +1147,64 @@ ${actionLine}
                     </div>
                     <div class="bg-white px-2 py-1 text-[10px] text-slate-600 font-medium flex items-center justify-between">
                         <span>#${p.tag}</span>
-                        <div class="w-4 h-4 rounded-full border flex items-center justify-center ${p.selected ? 'bg-civic-600 border-civic-600 text-white' : 'border-slate-300'}">
-                            ${p.selected ? '<i data-lucide="check" class="w-2.5 h-2.5"></i>' : ''}
-                        </div>
+                        <div class="w-4 h-4 rounded-full border flex items-center justify-center ${p.selected ? 'bg-civic-600 border-civic-600 text-white' : 'border-slate-300'}">${p.selected ? '<i data-lucide="check" class="w-2.5 h-2.5"></i>' : ''}</div>
                     </div>
                 </div>
             `).join('');
             lucide.createIcons();
         }
+        function togglePhotoSelect(id) { const p = state.photos.find(item => item.id === id); if (p) { p.selected = !p.selected; renderPhotoGrid(); } }
 
-        function togglePhotoSelect(id) {
-            const p = state.photos.find(item => item.id === id);
-            if (p) {
-                p.selected = !p.selected;
-                renderPhotoGrid();
-            }
+        function handleMediaDragOver(e) { e.preventDefault(); const dz = document.getElementById('media-dropzone'); if (dz) dz.classList.add('border-civic-500', 'bg-civic-50'); }
+        function handleMediaDragLeave(e) { e.preventDefault(); const dz = document.getElementById('media-dropzone'); if (dz) dz.classList.remove('border-civic-500', 'bg-civic-50'); }
+        function handleMediaFileDrop(e) { e.preventDefault(); const dz = document.getElementById('media-dropzone'); if (dz) dz.classList.remove('border-civic-500', 'bg-civic-50'); if (e.dataTransfer && e.dataTransfer.files.length) handleMediaFilesSelected(e.dataTransfer.files); }
+        function handleMediaFilesSelected(fileList) {
+            if (!state.mediaAttachments) state.mediaAttachments = [];
+            Array.from(fileList).forEach(file => {
+                if (file.type && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = ev => { state.mediaAttachments.push({ name: file.name, type: file.type, size: file.size, url: ev.target.result }); renderMediaFilePreviews(); };
+                    reader.readAsDataURL(file);
+                } else { state.mediaAttachments.push({ name: file.name, type: file.type || 'application/octet-stream', size: file.size, url: null }); renderMediaFilePreviews(); }
+            });
+            showToast(`已上傳 ${fileList.length} 份活動照片/文件`);
+        }
+        function removeMediaAttachment(idx) { state.mediaAttachments.splice(idx, 1); renderMediaFilePreviews(); showToast('已移除附件', 'warning'); }
+        function renderMediaFilePreviews() {
+            const list = state.mediaAttachments || [];
+            document.getElementById('media-upload-count').textContent = list.length;
+            const c = document.getElementById('media-file-preview-list'); if (!c) return;
+            c.innerHTML = list.map((att, idx) => `<div class="relative bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-2 shadow-sm">
+                ${att.type && att.type.startsWith('image/') ? `<img src="${att.url}" class="w-10 h-10 rounded-lg object-cover shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-civic-50 text-civic-600 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>`}
+                <div class="min-w-0 flex-1 pr-4"><p class="text-[11px] font-bold text-slate-700 truncate">${att.name}</p><p class="text-[10px] text-slate-400">${formatFileSize(att.size)}</p></div>
+                <button type="button" onclick="removeMediaAttachment(${idx})" class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px]">×</button>
+            </div>`).join('');
+            lucide.createIcons();
         }
 
         function fillSampleMediaDescription() {
+            document.getElementById('media-description-input').value = '今天早上陪同里長與鄉親進行基層走訪與現場會勘，大家反映的路面與照明問題都已逐一記錄，後續會持續追蹤改善進度，感謝每位給我們建議的好朋友！';
+        }
+
+        function insertLocalAnnouncement(type) {
             const input = document.getElementById('media-description-input');
-            if (input) {
-                input.value = '今天早上陪同里長與鄉親進行基層走訪與現場會勘，大家反映的路面與照明問題都已逐一記錄，後續會持續追蹤改善進度，感謝每位給我們建議的好朋友！';
-            }
+            const templates = {
+                miaoli_city: '【轉發｜苗栗市公所活動公告】本週末將於苗栗市公所前廣場舉辦在地藝文暨社區親子市集活動，現場有農特產展售與闖關宣導，歡迎各位鄉親朋友攜家帶眷一起來參加！\n（實際時間與地點依苗栗市公所最新公告為準）',
+                miaoli_county: '【轉發｜苗栗縣政府活動公告】苗栗縣政府推出長者健保補助及社福宣導，請有需要的鄉親留意資格與辦理方式，若有任何不清楚的地方，歡迎隨時洽詢呂文松代表服務處協助！',
+                flood_alert: '【🚨 呂文松服務公告｜地區淹水提醒與即時通報】\n受強降雨影響，目前苗栗市部分低窪路段出現積淹水情形，請用路人務必減速慢行、避開積水路段！\n如家中或住家附近有排水阻塞、淹水狀況，請立即私訊或撥打服務處專線通報。',
+                water_power_outage: '【⚠️ 呂文松服務公告｜停水／停電／道路施工提醒】\n本市部分里別將配合管線維護／道路改善工程進行施工管制，請鄉親提早儲水或改道行駛，並留意夜間行車安全。'
+            };
+            input.value = templates[type] || '';
+            showToast('已帶入公告內容！');
+        }
+
+        // 過濾 Facebook/手機產生的無意義數字檔名（例如 942374412_1221...jpg）
+        function isMeaningfulFileName(filename) {
+            const base = filename.replace(/\.[^.]+$/, '').replace(/[\s_-]+/g, '');
+            const stripped = base.replace(/\(\d+\)/g, '');
+            if (/^\d{6,}$/.test(stripped)) return false;
+            if (/^(img|dsc|pxl|photo|image|screenshot|line|fb)\d+$/i.test(stripped)) return false;
+            return stripped.length > 0;
         }
 
         function runAIMediaGenerator() {
@@ -2279,553 +1212,203 @@ ${actionLine}
             const uploaded = state.mediaAttachments || [];
             const descInput = document.getElementById('media-description-input');
             const customDesc = descInput ? descInput.value.trim() : '';
+
             if (selected.length === 0 && uploaded.length === 0 && !customDesc) {
-                showToast('請至少選取一張活動照片、上傳照片/文件，或輸入活動文字敘述', 'warning');
+                showToast('請至少選取照片、上傳檔案，或輸入文字敘述', 'warning');
                 return;
             }
 
             const btn = document.getElementById('btn-ai-media');
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> AI 生成中...`;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> AI 智慧分析中...`;
             btn.disabled = true;
             lucide.createIcons();
 
             setTimeout(() => {
-                const best = selected[0];
-                const uploadedImg = uploaded.find(u => u.type && u.type.startsWith('image/'));
-                const titlesList = [
-                    ...selected.map(s => s.title),
-                    ...uploaded.map(u => u.name.replace(/\.[^.]+$/, ''))
-                ];
+                // 自動判斷貼文類型，避免「政策補助」被誤套成「跑行程」
+                const isFloodOrEmergency = /淹水|豪雨|暴雨|積水|停水|停電|封路|施工管制|颱風|防災|通報/.test(customDesc);
+                const isPolicyOrAnnouncement = /補助|公告|轉發|資格|申請|免自行|健保|老人|長者|原住民|核退|縣府|公所|社會處|福利|講座|活動預告|市集/.test(customDesc);
+
+                // 只保留有意義的名稱，徹底排除 942374412_... 這種亂碼檔名
+                const meaningfulUploadedNames = uploaded
+                    .filter(u => isMeaningfulFileName(u.name))
+                    .map(u => u.name.replace(/\.[^.]+$/, ''));
+                const titlesList = [...selected.map(s => s.title), ...meaningfulUploadedNames];
                 const titles = titlesList.join('、');
+
                 const tags = [...new Set(selected.map(s => s.tag))];
-                if (uploaded.length > 0 && !tags.includes('活動紀實')) tags.push('活動紀實');
+                let fbText = '', igText = '', lineText = '', coverBadge = 'AI 智慧分析結果', coverTitle = '活動紀實', coverReason = '';
 
-                const attachNote = uploaded.length > 0 ? `\n📎 附上活動照片/相關文件共 ${uploaded.length} 份` : '';
-                const descBlockFb = customDesc ? `\n\n${customDesc}` : '';
-                const descBlockIg = customDesc ? `\n${customDesc}` : '';
-                const descBlockLine = customDesc ? `\n💬 補充說明：${customDesc}` : '';
-
-                if (uploadedImg && !best) {
-                    document.getElementById('media-best-cover').innerHTML = `
-                        <div class="flex items-start gap-3">
-                            <img src="${uploadedImg.url}" alt="${uploadedImg.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-amber-200">
-                            <div class="min-w-0">
-                                <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">AI 推薦最佳封面 (95分)</span>
-                                <h4 class="text-sm font-bold text-slate-800 mt-1 truncate">${uploadedImg.name}</h4>
-                                <p class="text-[11px] text-slate-600 mt-0.5">評分理由：現場實拍畫質清晰，適合作為社群首圖吸引目光。</p>
-                            </div>
-                        </div>
-                    `;
-                } else if (best) {
-                    document.getElementById('media-best-cover').innerHTML = `
-                        <div class="flex items-start gap-3">
-                            <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${best.grad} flex items-center justify-center text-white shrink-0">
-                                <i data-lucide="${best.icon}" class="w-7 h-7"></i>
-                            </div>
-                            <div>
-                                <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">AI 推薦最佳封面 (96分)</span>
-                                <h4 class="text-sm font-bold text-slate-800 mt-1">${best.title}</h4>
-                                <p class="text-[11px] text-slate-600 mt-0.5">評分理由：構圖飽滿、人物互動親切自然，能有效傳遞「深耕基層」形象。</p>
-                            </div>
-                        </div>
-                    `;
+                if (isFloodOrEmergency) {
+                    if (!tags.includes('緊急通報')) tags.unshift('緊急通報', '防災提醒');
+                    coverBadge = '防災與緊急服務通報';
+                    coverTitle = '即時提醒鄉親注意安全';
+                    coverReason = '已自動偵測為「緊急通報」類貼文，採用醒目、簡潔且具行動指引的語氣。';
+                    fbText = `${customDesc}\n\n📣 請各位苗栗鄉親互相轉傳提醒身邊親友，出入務必注意安全！\n\n#呂文松市民代表 #苗栗市 #即時通報 #防災提醒 #為民服務`;
+                    igText = `🚨 重要提醒｜請鄉親留意安全！\n\n${customDesc}\n\n${tags.map(t => `#${t}`).join(' ')} #呂文松 #苗栗市`;
+                    lineText = `【🚨 重要防災／服務提醒】\n${customDesc}\n\n煩請群組內好朋友互相轉告提醒，平安第一！`;
+                } else if (isPolicyOrAnnouncement) {
+                    if (!tags.includes('便民資訊')) tags.unshift('便民資訊', '社福補助');
+                    coverBadge = '政策與便民資訊宣導';
+                    coverTitle = '鄉親實用資訊懶人包';
+                    coverReason = '已自動辨識為「政策公告／補助資訊」類型，省略不相干的跑行程開場白，讓鄉親一眼看懂重點！';
+                    fbText = `【實用資訊分享｜鄉親權益報你知】\n\n${customDesc}\n\n💡 呂文松代表服務處貼心提醒：\n符合資格的鄉親朋友記得留意相關規定，如果對申請流程或資格有任何疑問，歡迎隨時留言、私訊或直接來服務處找我們協助喔！😊\n\n${tags.map(t => `#${t}`).join(' ')} #呂文松市民代表 #苗栗市 #鄉親權益`;
+                    igText = `📌 鄉親權益懶人包！\n\n${customDesc}\n\n有疑問歡迎私訊服務處協助 😊\n${tags.map(t => `#${t}`).join(' ')} #呂文松 #苗栗`;
+                    lineText = `【📌 實用資訊分享】\n${customDesc}\n\n歡迎轉傳給身邊有需要的長輩與親友！有任何問題歡迎洽詢呂文松代表服務處。`;
                 } else {
-                    document.getElementById('media-best-cover').innerHTML = `
-                        <div class="flex items-start gap-3">
-                            <div class="w-16 h-16 rounded-xl bg-civic-100 text-civic-700 flex items-center justify-center shrink-0">
-                                <i data-lucide="file-text" class="w-7 h-7"></i>
-                            </div>
-                            <div>
-                                <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">已整合活動文件</span>
-                                <h4 class="text-sm font-bold text-slate-800 mt-1">共匯入 ${uploaded.length} 份資料</h4>
-                                <p class="text-[11px] text-slate-600 mt-0.5">建議可搭配一張現場照片作為封面，能進一步提升觸及率！</p>
-                            </div>
-                        </div>
-                    `;
+                    if (uploaded.length > 0 && !tags.includes('活動紀實')) tags.push('活動紀實');
+                    coverBadge = '基層活動紀實';
+                    coverTitle = titles || '今日服務紀實';
+                    coverReason = '已自動辨識為「活動紀錄」，採用親切溫暖的社群互動語氣。';
+                    const introLine = titles ? `今天團隊依序參與了「${titles}」！` : '今天團隊深入基層與鄉親面對面交流！';
+                    fbText = `【深入基層・用心傾聽】\n\n${introLine}每一次聽到大家最真實的心聲，都是我們繼續監督市政、努力打拚的最大動力。💪${customDesc ? `\n\n${customDesc}` : ''}\n\n無論是道路安全、環境維護或是長輩照護，只要是市民的小事，就是服務處的大事！歡迎隨時留言或到服務處泡茶聊聊～\n\n${tags.map(t => `#${t}`).join(' ')} #呂文松市民代表 #苗栗市 #為民服務`;
+                    igText = `✨ 今日服務快閃${titles ? `｜${titles}` : ''}\n${customDesc || '走進鄰里，把鄉親的期待放在心上。繼續加油！💪'}\n\n${tags.map(t => `#${t}`).join(' ')} #苗栗 #在地服務`;
+                    lineText = `早安！各位鄉親好😊\n跟大家報告今天的服務紀實：\n${titles ? `✅ 參與：${titles}\n` : ''}${customDesc ? `💬 ${customDesc}\n` : ''}\n感謝每位支持與給建議的好朋友，有任何問題歡迎隨時告訴我們～`;
                 }
 
-                document.getElementById('media-ai-tags').innerHTML = tags.map(t => `
-                    <span class="text-xs bg-civic-100 text-civic-700 font-medium px-2.5 py-1 rounded-lg">#${t}</span>
-                `).join('') + `<span class="text-xs bg-slate-100 text-slate-600 font-medium px-2.5 py-1 rounded-lg">#用心服務每一天</span>`;
+                const uploadedImg = uploaded.find(u => u.type && u.type.startsWith('image/'));
+                const best = selected[0];
+                if (uploadedImg) {
+                    document.getElementById('media-best-cover').innerHTML = `<div class="flex items-start gap-3">
+                        <img src="${uploadedImg.url}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-amber-200">
+                        <div class="min-w-0"><span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">${coverBadge}</span><h4 class="text-sm font-bold text-slate-800 mt-1">${coverTitle}</h4><p class="text-[11px] text-slate-600 mt-0.5">${coverReason}</p></div>
+                    </div>`;
+                } else if (best) {
+                    document.getElementById('media-best-cover').innerHTML = `<div class="flex items-start gap-3">
+                        <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${best.grad} flex items-center justify-center text-white shrink-0"><i data-lucide="${best.icon}" class="w-7 h-7"></i></div>
+                        <div><span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">${coverBadge}</span><h4 class="text-sm font-bold text-slate-800 mt-1">${coverTitle}</h4><p class="text-[11px] text-slate-600 mt-0.5">${coverReason}</p></div>
+                    </div>`;
+                } else {
+                    document.getElementById('media-best-cover').innerHTML = `<div class="flex items-start gap-3">
+                        <div class="w-16 h-16 rounded-xl bg-civic-100 text-civic-700 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-7 h-7"></i></div>
+                        <div><span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">${coverBadge}</span><h4 class="text-sm font-bold text-slate-800 mt-1">${coverTitle}</h4><p class="text-[11px] text-slate-600 mt-0.5">${coverReason}</p></div>
+                    </div>`;
+                }
 
-                state.generatedMediaPosts = {
-                    fb: `【深入基層・用心傾聽】\n\n今天團隊馬不停蹄，依序進行了「${titles || '今日服務行程'}」的行程！每一次與鄉親面對面交流，聽到大家最真實的心聲，都是我們繼續監督市政、努力打拚的最大動力。💪${descBlockFb}\n\n無論是道路安全、環境維護或是長輩照護，只要是市民的小事，就是服務處的大事！如果有任何需要協助的地方，歡迎隨時留言或到服務處泡茶聊聊～${attachNote}\n\n${tags.map(t => `#${t}`).join(' ')} #市民代表日常 #為民服務`,
-                    ig: `✨ 今日行程快閃｜${titles || '今日服務紀實'}${descBlockIg}\n\n走進鄰里，把鄉親的期待放在心上。繼續加油！💪${attachNote}\n\n${tags.map(t => `#${t}`).join(' ')} #CivicTech #在地服務 #苗栗`,
-                    line: `早安！各位鄉親好😊\n跟大家報告今天團隊的服務紀實：\n✅ 完成：${titles || '今日服務行程'}${descBlockLine}${attachNote}\n\n感謝每一位支持與給建議的好朋友，天氣變化大，記得保暖喔！有任何問題歡迎隨時在群組或私訊告訴我們～`
-                };
-
+                document.getElementById('media-ai-tags').innerHTML = tags.map(t => `<span class="text-xs bg-civic-100 text-civic-700 font-medium px-2.5 py-1 rounded-lg">#${t}</span>`).join('');
+                state.generatedMediaPosts = { fb: fbText, ig: igText, line: lineText };
                 switchMediaPlatform('fb');
                 document.getElementById('media-ai-result').classList.remove('hidden');
                 state.aiHoursSaved += 0.8;
                 btn.innerHTML = `<i data-lucide="wand-2" class="w-4 h-4"></i> <span>AI 智慧辨識與生成貼文</span>`;
                 btn.disabled = false;
                 lucide.createIcons();
-                showToast('AI 已完成照片/文件辨識與三平台文案生成！');
-            }, 850);
+                showToast(`已自動識別為「${coverBadge}」並生成貼文！`);
+            }, 600);
         }
 
         function switchMediaPlatform(platform) {
             state.currentMediaPlatform = platform;
             document.querySelectorAll('.media-platform-btn').forEach(btn => {
-                if (btn.dataset.platform === platform) {
-                    btn.className = 'media-platform-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-600 text-white';
-                } else {
-                    btn.className = 'media-platform-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200';
-                }
+                btn.className = btn.dataset.platform === platform
+                    ? 'media-platform-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-600 text-white'
+                    : 'media-platform-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200';
             });
             document.getElementById('media-post-textarea').value = state.generatedMediaPosts[platform] || '';
         }
+        function copyMediaPost() { copyTextToClipboard(document.getElementById('media-post-textarea').value, '貼文文案'); }
 
-        function copyMediaPost() {
-            copyTextToClipboard(document.getElementById('media-post-textarea').value, '貼文文案');
-        }
-
-        // ==========================================
-        // 8. 前台：民眾陳情網頁 (AI 導引連動後台)
-        // ==========================================
-        function formatFileSize(bytes) {
-            if (!bytes) return '0 B';
-            if (bytes < 1024) return bytes + ' B';
-            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-        }
-
-        function maskPhone(phone) {
-            if (!phone || phone.length < 7) return phone;
-            return phone.replace(/(\d{4})[-]?(\d{3})[-]?(\d{3})/, '$1-***-$3');
-        }
-
-        function maskEmail(email) {
-            if (!email || !email.includes('@')) return email;
-            const [user, domain] = email.split('@');
-            return (user.slice(0, 2) + '***@' + domain);
-        }
-
+        // 前台邏輯
+        function formatFileSize(bytes) { if (!bytes) return '0 B'; if (bytes < 1024) return bytes + ' B'; if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB'; return (bytes / 1048576).toFixed(2) + ' MB'; }
+        function maskPhone(phone) { if (!phone || phone.length < 7) return phone; return phone.replace(/(\d{4})[-]?(\d{3})[-]?(\d{3})/, '$1-***-$3'); }
+        function maskEmail(email) { if (!email || !email.includes('@')) return email; const [u, d] = email.split('@'); return u.slice(0, 2) + '***@' + d; }
         function togglePrivacyNotice() {
-            const content = document.getElementById('privacy-notice-content');
-            const text = document.getElementById('privacy-toggle-text');
-            const icon = document.getElementById('privacy-toggle-icon');
-            const isHidden = content.classList.contains('hidden');
-            if (isHidden) {
-                content.classList.remove('hidden');
-                text.textContent = '收合內容';
-                icon.style.transform = 'rotate(180deg)';
-            } else {
-                content.classList.add('hidden');
-                text.textContent = '展開內容';
-                icon.style.transform = 'rotate(0deg)';
-            }
+            const c = document.getElementById('privacy-notice-content'); const t = document.getElementById('privacy-toggle-text'); const i = document.getElementById('privacy-toggle-icon');
+            const h = c.classList.contains('hidden'); c.classList.toggle('hidden', !h); t.textContent = h ? '收合內容' : '展開內容'; i.style.transform = h ? 'rotate(180deg)' : 'rotate(0deg)';
         }
-
-        function handleDragOver(e) {
-            e.preventDefault();
-            document.getElementById('public-dropzone').classList.add('border-civic-500', 'bg-civic-50');
-        }
-
-        function handleDragLeave(e) {
-            e.preventDefault();
-            document.getElementById('public-dropzone').classList.remove('border-civic-500', 'bg-civic-50');
-        }
-
-        function handleFileDrop(e) {
-            e.preventDefault();
-            document.getElementById('public-dropzone').classList.remove('border-civic-500', 'bg-civic-50');
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                handleFilesSelected(e.dataTransfer.files);
-            }
-        }
-
+        function handleDragOver(e) { e.preventDefault(); document.getElementById('public-dropzone').classList.add('border-civic-500', 'bg-civic-50'); }
+        function handleDragLeave(e) { e.preventDefault(); document.getElementById('public-dropzone').classList.remove('border-civic-500', 'bg-civic-50'); }
+        function handleFileDrop(e) { e.preventDefault(); document.getElementById('public-dropzone').classList.remove('border-civic-500', 'bg-civic-50'); if (e.dataTransfer.files.length) handleFilesSelected(e.dataTransfer.files); }
         function handleFilesSelected(fileList) {
-            const files = Array.from(fileList);
-            files.forEach(file => {
-                const reader = new FileReader();
-                if (file.type.startsWith('image/')) {
-                    reader.onload = function(ev) {
-                        state.publicAttachments.push({
-                            name: file.name,
-                            type: file.type,
-                            size: file.size,
-                            url: ev.target.result
-                        });
-                        renderPublicFilePreviews();
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    state.publicAttachments.push({
-                        name: file.name,
-                        type: file.type || 'application/octet-stream',
-                        size: file.size,
-                        url: null
-                    });
-                    renderPublicFilePreviews();
-                }
+            Array.from(fileList).forEach(file => {
+                if (file.type.startsWith('image/')) { const r = new FileReader(); r.onload = ev => { state.publicAttachments.push({ name: file.name, type: file.type, size: file.size, url: ev.target.result }); renderPublicFilePreviews(); }; r.readAsDataURL(file); }
+                else { state.publicAttachments.push({ name: file.name, type: file.type || 'application/octet-stream', size: file.size, url: null }); renderPublicFilePreviews(); }
             });
-            showToast(`已加入 ${files.length} 個附件`);
+            showToast(`已加入 ${fileList.length} 個附件`);
         }
-
-        function removePublicAttachment(index) {
-            state.publicAttachments.splice(index, 1);
-            renderPublicFilePreviews();
-        }
-
+        function removePublicAttachment(i) { state.publicAttachments.splice(i, 1); renderPublicFilePreviews(); }
         function renderPublicFilePreviews() {
-            const container = document.getElementById('public-file-preview-list');
-            container.innerHTML = state.publicAttachments.map((att, idx) => `
-                <div class="relative bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-2 shadow-sm group">
-                    ${att.type.startsWith('image/') ? `
-                        <img src="${att.url}" alt="${att.name}" class="w-10 h-10 rounded-lg object-cover shrink-0">
-                    ` : `
-                        <div class="w-10 h-10 rounded-lg bg-civic-50 text-civic-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="file-text" class="w-5 h-5"></i>
-                        </div>
-                    `}
-                    <div class="min-w-0 flex-1">
-                        <p class="text-[11px] font-bold text-slate-700 truncate">${att.name}</p>
-                        <p class="text-[10px] text-slate-400">${formatFileSize(att.size)}</p>
-                    </div>
-                    <button type="button" onclick="removePublicAttachment(${idx})" class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 hover:bg-rose-600" title="移除附件">
-                        <i data-lucide="x" class="w-3 h-3"></i>
-                    </button>
-                </div>
-            `).join('');
-            lucide.createIcons();
+            document.getElementById('public-file-preview-list').innerHTML = state.publicAttachments.map((a, i) => `<div class="relative bg-white border rounded-xl p-2 flex items-center gap-2"><p class="text-[11px] font-bold truncate flex-1">${a.name}</p><button onclick="removePublicAttachment(${i})" class="w-5 h-5 rounded-full bg-rose-500 text-white text-xs">×</button></div>`).join('');
         }
-
         function fillPublicExample(type) {
-            const input = document.getElementById('public-raw-text');
-            if (type === 'lamp') input.value = '我家巷口中山北路二段30號旁邊的路燈已經壞三天了，晚上很暗很危險！';
-            if (type === 'trash') input.value = '中正路88巷口有人亂丟大型家具垃圾好幾天都沒人收，很臭又擋路。';
-            if (type === 'parking') input.value = '府前路郵局前面常有貨車違停紅線，轉彎完全看不到來車！';
+            const el = document.getElementById('public-raw-text');
+            if (type === 'lamp') el.value = '我家巷口中山北路二段30號旁邊的路燈已經壞三天了，晚上很暗很危險！';
+            if (type === 'trash') el.value = '中正路88巷口有人亂丟大型家具垃圾好幾天都沒人收，很臭又擋路。';
+            if (type === 'parking') el.value = '府前路郵局前面常有貨車違停紅線，轉彎完全看不到來車！';
         }
-
         function runPublicAIAnalysis() {
             const text = document.getElementById('public-raw-text').value.trim();
-            if (!text) {
-                showToast('請先輸入您的問題描述', 'warning');
-                return;
-            }
-
+            if (!text) { showToast('請先輸入您的問題描述', 'warning'); return; }
             document.getElementById('public-step-input').classList.add('hidden');
             document.getElementById('public-step-analyzing').classList.remove('hidden');
-
-            const statusText = document.getElementById('public-ai-status-text');
-            
-            // 簡易關鍵字規則模擬 AI
             let cat = '其他', dept = '區公所/綜合行政', pri = '中', loc = '苗栗市區', district = '中苗里', kws = ['民眾反映'];
-            if (text.includes('路燈') || text.includes('暗') || text.includes('路面')) {
-                cat = '路燈/道路'; dept = '工務局 (養護工程處)'; pri = '高'; kws = ['路燈故障', '夜間安全']; loc = '中山北路二段30號旁';
-            } else if (text.includes('垃圾') || text.includes('臭') || text.includes('環保')) {
-                cat = '環保/清運'; dept = '環保局 (清潔隊)'; pri = '中'; kws = ['垃圾棄置', '環境衛生']; loc = '中正路88巷口'; district = '北苗里';
-            } else if (text.includes('違停') || text.includes('紅線') || text.includes('車')) {
-                cat = '停車/交通'; dept = '警分局 (交通組)'; pri = '高'; kws = ['違規停車', '交通視線']; loc = '府前路郵局前'; district = '建功里';
-            }
-
-            setTimeout(() => { statusText.textContent = `已自動定位類別：${cat} -> 權責：${dept}`; }, 500);
-            setTimeout(() => { statusText.textContent = `評估緊急程度：${pri}（已產生結構化陳情確認卡）`; }, 1000);
-
+            if (text.includes('路燈') || text.includes('暗')) { cat = '路燈/道路'; dept = '工務局 (養護工程處)'; pri = '高'; kws = ['路燈故障']; loc = '中山北路二段30號旁'; }
+            else if (text.includes('垃圾') || text.includes('臭')) { cat = '環保/清運'; dept = '環保局 (清潔隊)'; pri = '中'; kws = ['垃圾棄置']; loc = '中正路88巷口'; district = '北苗里'; }
+            else if (text.includes('違停') || text.includes('紅線')) { cat = '停車/交通'; dept = '警分局 (交通組)'; pri = '高'; kws = ['違規停車']; loc = '府前路郵局前'; district = '建功里'; }
             setTimeout(() => {
-                state.pendingPublicCase = {
-                    title: text.length > 18 ? text.slice(0, 18) + '...' : text,
-                    desc: text,
-                    category: cat,
-                    dept: dept,
-                    priority: pri,
-                    location: loc,
-                    district: district,
-                    keywords: kws,
-                    hasPhoto: state.publicAttachments.some(a => a.type.startsWith('image/')),
-                    attachments: [...state.publicAttachments]
-                };
-
+                state.pendingPublicCase = { title: text.length > 18 ? text.slice(0, 18) + '...' : text, desc: text, category: cat, dept, priority: pri, location: loc, district, keywords: kws, hasPhoto: state.publicAttachments.some(a => a.type.startsWith('image/')), attachments: [...state.publicAttachments] };
                 document.getElementById('confirm-category').textContent = `${cat}（緊急程度：${pri}）`;
                 document.getElementById('confirm-dept').textContent = dept;
                 document.getElementById('confirm-location').value = loc;
                 document.getElementById('confirm-desc').textContent = text;
-
-                const attWrapper = document.getElementById('confirm-attachments-wrapper');
-                const attCount = document.getElementById('confirm-attachment-count');
-                const attList = document.getElementById('confirm-attachments-list');
-                attCount.textContent = state.publicAttachments.length;
-                if (state.publicAttachments.length === 0) {
-                    attWrapper.classList.add('hidden');
-                } else {
-                    attWrapper.classList.remove('hidden');
-                    attList.innerHTML = state.publicAttachments.map(a => `
-                        <span class="inline-flex items-center gap-1 text-[11px] bg-white border border-slate-200 px-2 py-1 rounded-lg text-slate-700">
-                            <i data-lucide="${a.type.startsWith('image/') ? 'image' : 'file-text'}" class="w-3 h-3 text-civic-600"></i>
-                            ${a.name}
-                        </span>
-                    `).join('');
-                    lucide.createIcons();
-                }
-
                 document.getElementById('public-step-analyzing').classList.add('hidden');
                 document.getElementById('public-step-confirm').classList.remove('hidden');
-            }, 1500);
+            }, 900);
         }
-
         function submitPublicPetition() {
             const name = document.getElementById('public-citizen-name').value.trim();
             const phone = document.getElementById('public-citizen-phone').value.trim();
             const email = document.getElementById('public-citizen-email').value.trim();
-            const agreed = document.getElementById('public-privacy-agree').checked;
-
-            if (!name) {
-                showToast('請填寫您的姓名（或稱呼）', 'warning');
-                document.getElementById('public-citizen-name').focus();
-                return;
-            }
-            if (!phone) {
-                showToast('請填寫聯絡電話，以便服務處回報進度', 'warning');
-                document.getElementById('public-citizen-phone').focus();
-                return;
-            }
-            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                showToast('Email 格式不正確，請重新確認', 'warning');
-                document.getElementById('public-citizen-email').focus();
-                return;
-            }
-            if (!agreed) {
-                showToast('請先閱讀並勾選同意「個人資料蒐集與利用告知事項」', 'warning');
-                return;
-            }
-
-            const p = state.pendingPublicCase;
-            const newId = `2026-${101 + state.petitions.length}`;
-            const now = new Date();
-            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-
-            const newCase = {
-                id: newId,
-                title: p.title,
-                desc: p.desc,
-                category: p.category,
-                district: p.district,
-                location: document.getElementById('confirm-location').value || p.location,
-                citizen: name,
-                phone: phone,
-                email: email,
-                privacyAgreed: true,
-                status: '新進',
-                priority: p.priority,
-                dept: p.dept,
-                keywords: p.keywords,
-                createdAt: timeStr,
-                hasPhoto: p.hasPhoto,
-                attachments: p.attachments || []
-            };
-
-            state.petitions.unshift(newCase);
-            state.lastCreatedCaseId = newId;
-            state.selectedPetitionId = newId;
-            state.aiHoursSaved += 0.4;
-
+            if (!name || !phone || !document.getElementById('public-privacy-agree').checked) { showToast('請填寫姓名、電話並勾選同意個資事項', 'warning'); return; }
+            const p = state.pendingPublicCase; const newId = `2026-${101 + state.petitions.length}`;
+            const now = new Date(); const t = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            state.petitions.unshift({ id: newId, title: p.title, desc: p.desc, category: p.category, district: p.district, location: document.getElementById('confirm-location').value || p.location, citizen: name, phone, email, privacyAgreed: true, status: '新進', priority: p.priority, dept: p.dept, keywords: p.keywords, createdAt: t, hasPhoto: p.hasPhoto, attachments: p.attachments || [] });
+            state.lastCreatedCaseId = newId; state.selectedPetitionId = newId;
             document.getElementById('success-case-id').textContent = `#${newId}`;
             document.getElementById('public-step-confirm').classList.add('hidden');
             document.getElementById('public-step-success').classList.remove('hidden');
-            showToast(`陳情成功！已同步新增案件 #${newId} 至後台`);
+            showToast(`陳情成功！案號 #${newId}`);
         }
-
         function resetPublicForm() {
-            document.getElementById('public-raw-text').value = '';
-            document.getElementById('public-citizen-name').value = '';
-            document.getElementById('public-citizen-phone').value = '';
-            document.getElementById('public-citizen-email').value = '';
-            document.getElementById('public-privacy-agree').checked = false;
-            document.getElementById('public-file-input').value = '';
-            document.getElementById('public-camera-input').value = '';
-            state.publicAttachments = [];
-            renderPublicFilePreviews();
+            ['public-raw-text','public-citizen-name','public-citizen-phone','public-citizen-email'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('public-privacy-agree').checked = false; state.publicAttachments = []; renderPublicFilePreviews();
+            document.getElementById('public-step-confirm').classList.add('hidden'); document.getElementById('public-step-success').classList.add('hidden'); document.getElementById('public-step-input').classList.remove('hidden');
+        }
+        function goToAdminWithNewCase() { switchAppMode('admin'); switchAdminTab('petitions'); if (state.lastCreatedCaseId) selectPetition(state.lastCreatedCaseId); }
+        function switchPublicSubTab(tab) {
+            const isT = tab === 'track';
+            document.getElementById('public-track-section').classList.toggle('hidden', !isT);
+            document.getElementById('public-step-input').classList.toggle('hidden', isT);
             document.getElementById('public-step-confirm').classList.add('hidden');
             document.getElementById('public-step-success').classList.add('hidden');
-            document.getElementById('public-step-input').classList.remove('hidden');
-        }
-
-        function goToAdminWithNewCase() {
-            switchAppMode('admin');
-            switchAdminTab('petitions');
-            if (state.lastCreatedCaseId) {
-                selectPetition(state.lastCreatedCaseId);
-            }
-        }
-
-        // ==========================================
-        // 8.5 前台：民眾查詢案件進度
-        // ==========================================
-        function switchPublicSubTab(tab) {
-            const btnSubmit = document.getElementById('pub-tab-submit');
-            const btnTrack = document.getElementById('pub-tab-track');
-            const trackSection = document.getElementById('public-track-section');
-            const stepInput = document.getElementById('public-step-input');
-            const stepAnalyzing = document.getElementById('public-step-analyzing');
-            const stepConfirm = document.getElementById('public-step-confirm');
-            const stepSuccess = document.getElementById('public-step-success');
-
-            if (tab === 'track') {
-                btnTrack.className = 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all bg-civic-600 text-white shadow-sm flex items-center gap-1.5';
-                btnSubmit.className = 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 flex items-center gap-1.5';
-                trackSection.classList.remove('hidden');
-                stepInput.classList.add('hidden');
-                stepAnalyzing.classList.add('hidden');
-                stepConfirm.classList.add('hidden');
-                stepSuccess.classList.add('hidden');
-            } else {
-                btnSubmit.className = 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all bg-civic-600 text-white shadow-sm flex items-center gap-1.5';
-                btnTrack.className = 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 flex items-center gap-1.5';
-                trackSection.classList.add('hidden');
-                stepInput.classList.remove('hidden');
-            }
+            document.getElementById('pub-tab-track').className = isT ? 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold bg-civic-600 text-white shadow-sm flex items-center gap-1.5' : 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-50 flex items-center gap-1.5';
+            document.getElementById('pub-tab-submit').className = !isT ? 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold bg-civic-600 text-white shadow-sm flex items-center gap-1.5' : 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-50 flex items-center gap-1.5';
             lucide.createIcons();
         }
-
-        function goToTrackWithNewCase() {
-            switchPublicSubTab('track');
-            if (state.lastCreatedCaseId) {
-                document.getElementById('public-track-input').value = state.lastCreatedCaseId;
-                searchPublicCaseProgress();
-            }
-        }
-
+        function goToTrackWithNewCase() { switchPublicSubTab('track'); if (state.lastCreatedCaseId) { document.getElementById('public-track-input').value = state.lastCreatedCaseId; searchPublicCaseProgress(); } }
         function searchPublicCaseProgress() {
-            const raw = document.getElementById('public-track-input').value.trim();
-            const q = raw.replace(/^#/, '').replace(/-/g, '').toLowerCase();
-            const resultEl = document.getElementById('public-track-result');
-
-            if (!q) {
-                showToast('請輸入案件編號或聯絡電話', 'warning');
-                return;
-            }
-
-            const matches = state.petitions.filter(p => {
-                const pid = p.id.replace(/-/g, '').toLowerCase();
-                const phone = (p.phone || '').replace(/-/g, '');
-                return pid === q || (q.length >= 6 && phone.includes(q));
-            });
-
-            if (matches.length === 0) {
-                resultEl.innerHTML = `
-                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center text-xs text-amber-800">
-                        <i data-lucide="info" class="w-6 h-6 mx-auto mb-1.5 text-amber-600"></i>
-                        <p class="font-bold">查無符合「${raw}」的案件紀錄</p>
-                        <p class="text-[11px] text-amber-700 mt-1">請確認案件編號（例如 2026-101）或填寫陳情時的聯絡電話是否正確。</p>
-                    </div>
-                `;
-                lucide.createIcons();
-                return;
-            }
-
+            const q = document.getElementById('public-track-input').value.trim().replace(/^#/, '').replace(/-/g, '').toLowerCase();
+            const matches = state.petitions.filter(p => p.id.replace(/-/g, '').toLowerCase() === q || (q.length >= 6 && (p.phone || '').replace(/-/g, '').includes(q)));
+            const el = document.getElementById('public-track-result');
+            if (!matches.length) { el.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center text-xs text-amber-800">查無符合案件</div>`; return; }
             const steps = ['新進', 'AI分派中', '會勘中', '已結案'];
-            resultEl.innerHTML = matches.map(p => {
-                const currentIdx = steps.indexOf(p.status);
-                const ua = p.unitAnalysis || analyzeResponsibleUnit(p);
-                return `
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                            <div>
-                                <span class="text-xs font-bold text-civic-700 bg-white border border-civic-200 px-2 py-0.5 rounded">#${p.id}</span>
-                                <h4 class="text-sm sm:text-base font-bold text-slate-800 mt-1">${p.title}</h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">地點：${p.district} ${p.location} ｜ 受理時間：${p.createdAt}</p>
-                            </div>
-                            <span class="text-xs font-bold px-3 py-1 rounded-full ${getStatusBadgeClass(p.status)}">${p.status}</span>
-                        </div>
-
-                        <!-- 4 階段進度條 -->
-                        <div class="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
-                            ${steps.map((s, idx) => {
-                                const done = idx <= currentIdx;
-                                const isCurrent = idx === currentIdx;
-                                return `
-                                    <div class="flex flex-col items-center">
-                                        <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${done ? 'bg-civic-600 border-civic-600 text-white' : 'bg-white border-slate-300 text-slate-400'} ${isCurrent ? 'ring-4 ring-civic-100' : ''}">
-                                            ${done ? '✓' : idx + 1}
-                                        </div>
-                                        <span class="text-[10px] sm:text-xs mt-1.5 font-bold ${done ? 'text-civic-800' : 'text-slate-400'}">${s}</span>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-
-                        <div class="bg-white rounded-xl p-3 border border-slate-200/80 text-xs space-y-1.5">
-                            <p><strong class="text-slate-600">主責單位：</strong><span class="text-civic-700 font-bold">${ua.primary}</span></p>
-                            <p><strong class="text-slate-600">處理進度說明：</strong><span class="text-slate-700">${p.replyNote ? p.replyNote : '服務處團隊持續追蹤辦理中，若有會勘或結案消息將立即更新。'}</span></p>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            lucide.createIcons();
+            el.innerHTML = matches.map(p => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3"><div class="flex justify-between"><div><span class="text-xs font-bold text-civic-700">#${p.id}</span><h4 class="font-bold text-sm">${p.title}</h4></div><span class="text-xs font-bold px-2 py-1 rounded-full ${getStatusBadgeClass(p.status)}">${p.status}</span></div><div class="grid grid-cols-4 gap-1 text-center">${steps.map((s,i)=>`<div class="text-[10px] font-bold ${i<=steps.indexOf(p.status)?'text-civic-700':'text-slate-400'}">${i<=steps.indexOf(p.status)?'✓':i+1} ${s}</div>`).join('')}</div></div>`).join('');
         }
 
-        // ==========================================
-        // 9. 試算表建立與匯出 (CSV / Excel 相容)
-        // ==========================================
-        function escapeCSVField(value) {
-            const str = String(value ?? '');
-            if (str.includes('"') || str.includes(',') || str.includes('\n')) {
-                return `"${str.replace(/"/g, '""')}"`;
-            }
-            return str;
+        // CSV 匯出
+        function escapeCSVField(v) { const s = String(v ?? ''); return (s.includes('"') || s.includes(',') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s; }
+        function downloadCSVFile(fn, rows) {
+            const blob = new Blob(['\uFEFF' + rows.map(r => r.map(escapeCSVField).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         }
-
-        function downloadCSVFile(filename, rows) {
-            // 加上 UTF-8 BOM (\uFEFF) 確保 Excel 開啟中文不亂碼
-            const csvContent = '\uFEFF' + rows.map(row => row.map(escapeCSVField).join(',')).join('\r\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', filename);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        }
-
         function exportPetitionsToCSV() {
-            const headers = [
-                '案件編號', '建立時間', '狀態', '優先度', '陳情類別', '里別', '地點',
-                '案件標題', '詳細內容', '陳情人', '聯絡電話', 'Email', '主責單位',
-                '處理模式', '會勘/回函結論備註', '附件數'
-            ];
-            const dataRows = state.petitions.map(p => {
-                const ua = p.unitAnalysis || analyzeResponsibleUnit(p);
-                const attachCount = (p.attachments?.length || 0) + (p.replyDocs?.length || 0);
-                return [
-                    `#${p.id}`,
-                    p.createdAt,
-                    p.status,
-                    p.priority,
-                    p.category,
-                    p.district,
-                    p.location,
-                    p.title,
-                    p.desc,
-                    p.citizen,
-                    p.phone,
-                    p.email || '未提供',
-                    ua.primary,
-                    ua.mode,
-                    p.replyNote || '',
-                    attachCount
-                ];
-            });
-            const today = new Date().toISOString().slice(0, 10);
-            downloadCSVFile(`呂文松服務處_陳情案件總表_${today}.csv`, [headers, ...dataRows]);
-            showToast(`已建立並下載陳情試算表（共 ${state.petitions.length} 筆）！`);
+            const h = ['案件編號','建立時間','狀態','優先度','類別','里別','地點','標題','內容','陳情人','電話','Email','主責單位'];
+            downloadCSVFile(`呂文松服務處_陳情總表_${new Date().toISOString().slice(0,10)}.csv`, [h, ...state.petitions.map(p => [`#${p.id}`,p.createdAt,p.status,p.priority,p.category,p.district,p.location,p.title,p.desc,p.citizen,p.phone,p.email||'',p.dept])]);
+            showToast('已匯出陳情試算表！');
         }
-
         function exportSchedulesToCSV() {
-            const headers = ['日期時間', '類別', '行程標題', '地點', '注意事項與備註', '時間衝突提醒'];
-            const dataRows = state.schedules.map(s => [
-                s.datetime,
-                s.category,
-                s.title,
-                s.location,
-                s.notes,
-                s.conflict ? '是（建議預留車程）' : '否'
-            ]);
-            const today = new Date().toISOString().slice(0, 10);
-            downloadCSVFile(`呂文松服務處_行程表_${today}.csv`, [headers, ...dataRows]);
-            showToast(`已建立並下載行程試算表（共 ${state.schedules.length} 筆）！`);
+            const h = ['日期時間','類別','行程標題','地點','備註'];
+            downloadCSVFile(`呂文松服務處_行程表_${new Date().toISOString().slice(0,10)}.csv`, [h, ...state.schedules.map(s => [s.datetime,s.category,s.title,s.location,s.notes])]);
+            showToast('已匯出行程試算表！');
         }
     </script>
 </body>
