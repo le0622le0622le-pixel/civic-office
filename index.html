@@ -587,6 +587,38 @@
                 </span>
                 <h2 class="text-2xl md:text-3xl font-bold text-civic-950">有什麼需要我們協助的嗎？</h2>
                 <p class="text-sm text-slate-600 mt-2">不用煩惱該找哪個局處！直接用口語說出您的問題，AI 會立即為您分類、定位並派案給服務團隊。</p>
+                
+                <!-- 新增：前台分頁切換（我要陳情 / 查詢進度） -->
+                <div class="inline-flex bg-white p-1 rounded-2xl border border-slate-200 shadow-sm mt-5">
+                    <button id="pub-tab-submit" onclick="switchPublicSubTab('submit')" class="px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all bg-civic-600 text-white shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="message-square-plus" class="w-4 h-4"></i> 我要陳情
+                    </button>
+                    <button id="pub-tab-track" onclick="switchPublicSubTab('track')" class="px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 flex items-center gap-1.5">
+                        <i data-lucide="search" class="w-4 h-4"></i> 查詢案件進度
+                    </button>
+                </div>
+            </div>
+
+            <!-- 新增：前台分頁 - 查詢案件進度區塊 -->
+            <div id="public-track-section" class="hidden civic-card rounded-3xl p-5 md:p-8 shadow-lg border-civic-100 animate-fade-in space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-2">輸入案件編號或聯絡電話查詢</label>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="public-track-input" placeholder="例如：2026-101 或 0933-112-890" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-civic-500 focus:bg-white transition-all">
+                        <button onclick="searchPublicCaseProgress()" class="bg-civic-600 hover:bg-civic-700 text-white font-bold px-6 py-3 rounded-xl shadow-sm text-sm flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+                            <i data-lucide="search" class="w-4 h-4"></i> 查詢進度
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-2.5">
+                        <span class="text-[11px] text-slate-400 self-center">快速測試：</span>
+                        <button type="button" onclick="document.getElementById('public-track-input').value='2026-101'; searchPublicCaseProgress();" class="text-[11px] bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-600 px-2.5 py-1 rounded-full transition-colors">2026-101 (新進)</button>
+                        <button type="button" onclick="document.getElementById('public-track-input').value='2026-103'; searchPublicCaseProgress();" class="text-[11px] bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-600 px-2.5 py-1 rounded-full transition-colors">2026-103 (會勘中)</button>
+                        <button type="button" onclick="document.getElementById('public-track-input').value='2026-105'; searchPublicCaseProgress();" class="text-[11px] bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-600 px-2.5 py-1 rounded-full transition-colors">2026-105 (已結案)</button>
+                    </div>
+                </div>
+
+                <!-- 查詢結果容器 -->
+                <div id="public-track-result" class="space-y-4"></div>
             </div>
 
             <!-- 步驟一：AI 口語輸入表單 -->
@@ -738,6 +770,10 @@
                 <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6">
                     <button onclick="resetPublicForm()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50">
                         再提一筆陳情
+                    </button>
+                    <button onclick="goToTrackWithNewCase()" class="px-5 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span>立即查詢此案件進度</span>
                     </button>
                     <button id="btn-go-admin-new-case" onclick="goToAdminWithNewCase()" class="px-5 py-2.5 rounded-xl bg-civic-900 hover:bg-civic-800 text-white text-sm font-bold flex items-center justify-center gap-2 shadow">
                         <span>前往後台查看此案件</span>
@@ -2611,6 +2647,112 @@ ${actionLine}
             if (state.lastCreatedCaseId) {
                 selectPetition(state.lastCreatedCaseId);
             }
+        }
+
+        // ==========================================
+        // 8.5 前台：民眾查詢案件進度
+        // ==========================================
+        function switchPublicSubTab(tab) {
+            const btnSubmit = document.getElementById('pub-tab-submit');
+            const btnTrack = document.getElementById('pub-tab-track');
+            const trackSection = document.getElementById('public-track-section');
+            const stepInput = document.getElementById('public-step-input');
+            const stepAnalyzing = document.getElementById('public-step-analyzing');
+            const stepConfirm = document.getElementById('public-step-confirm');
+            const stepSuccess = document.getElementById('public-step-success');
+
+            if (tab === 'track') {
+                btnTrack.className = 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all bg-civic-600 text-white shadow-sm flex items-center gap-1.5';
+                btnSubmit.className = 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 flex items-center gap-1.5';
+                trackSection.classList.remove('hidden');
+                stepInput.classList.add('hidden');
+                stepAnalyzing.classList.add('hidden');
+                stepConfirm.classList.add('hidden');
+                stepSuccess.classList.add('hidden');
+            } else {
+                btnSubmit.className = 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all bg-civic-600 text-white shadow-sm flex items-center gap-1.5';
+                btnTrack.className = 'px-5 py-2 rounded-xl text-xs md:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 flex items-center gap-1.5';
+                trackSection.classList.add('hidden');
+                stepInput.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function goToTrackWithNewCase() {
+            switchPublicSubTab('track');
+            if (state.lastCreatedCaseId) {
+                document.getElementById('public-track-input').value = state.lastCreatedCaseId;
+                searchPublicCaseProgress();
+            }
+        }
+
+        function searchPublicCaseProgress() {
+            const raw = document.getElementById('public-track-input').value.trim();
+            const q = raw.replace(/^#/, '').replace(/-/g, '').toLowerCase();
+            const resultEl = document.getElementById('public-track-result');
+
+            if (!q) {
+                showToast('請輸入案件編號或聯絡電話', 'warning');
+                return;
+            }
+
+            const matches = state.petitions.filter(p => {
+                const pid = p.id.replace(/-/g, '').toLowerCase();
+                const phone = (p.phone || '').replace(/-/g, '');
+                return pid === q || (q.length >= 6 && phone.includes(q));
+            });
+
+            if (matches.length === 0) {
+                resultEl.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center text-xs text-amber-800">
+                        <i data-lucide="info" class="w-6 h-6 mx-auto mb-1.5 text-amber-600"></i>
+                        <p class="font-bold">查無符合「${raw}」的案件紀錄</p>
+                        <p class="text-[11px] text-amber-700 mt-1">請確認案件編號（例如 2026-101）或填寫陳情時的聯絡電話是否正確。</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const steps = ['新進', 'AI分派中', '會勘中', '已結案'];
+            resultEl.innerHTML = matches.map(p => {
+                const currentIdx = steps.indexOf(p.status);
+                const ua = p.unitAnalysis || analyzeResponsibleUnit(p);
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                            <div>
+                                <span class="text-xs font-bold text-civic-700 bg-white border border-civic-200 px-2 py-0.5 rounded">#${p.id}</span>
+                                <h4 class="text-sm sm:text-base font-bold text-slate-800 mt-1">${p.title}</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">地點：${p.district} ${p.location} ｜ 受理時間：${p.createdAt}</p>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full ${getStatusBadgeClass(p.status)}">${p.status}</span>
+                        </div>
+
+                        <!-- 4 階段進度條 -->
+                        <div class="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
+                            ${steps.map((s, idx) => {
+                                const done = idx <= currentIdx;
+                                const isCurrent = idx === currentIdx;
+                                return `
+                                    <div class="flex flex-col items-center">
+                                        <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${done ? 'bg-civic-600 border-civic-600 text-white' : 'bg-white border-slate-300 text-slate-400'} ${isCurrent ? 'ring-4 ring-civic-100' : ''}">
+                                            ${done ? '✓' : idx + 1}
+                                        </div>
+                                        <span class="text-[10px] sm:text-xs mt-1.5 font-bold ${done ? 'text-civic-800' : 'text-slate-400'}">${s}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="bg-white rounded-xl p-3 border border-slate-200/80 text-xs space-y-1.5">
+                            <p><strong class="text-slate-600">主責單位：</strong><span class="text-civic-700 font-bold">${ua.primary}</span></p>
+                            <p><strong class="text-slate-600">處理進度說明：</strong><span class="text-slate-700">${p.replyNote ? p.replyNote : '服務處團隊持續追蹤辦理中，若有會勘或結案消息將立即更新。'}</span></p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
         }
 
         // ==========================================
