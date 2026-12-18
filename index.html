@@ -744,8 +744,40 @@
 
         let categoryChart = null;
         let districtChart = null;
+        const STORAGE_KEY = 'civic_ai_office_state_v1';
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    petitions: state.petitions,
+                    schedules: state.schedules,
+                    aiHoursSaved: state.aiHoursSaved
+                }));
+            } catch (e) { console.warn('無法儲存至 localStorage', e); }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (Array.isArray(saved.petitions) && saved.petitions.length > 0) state.petitions = saved.petitions;
+                if (Array.isArray(saved.schedules)) state.schedules = saved.schedules;
+                if (typeof saved.aiHoursSaved === 'number') state.aiHoursSaved = saved.aiHoursSaved;
+            } catch (e) { console.warn('無法讀取 localStorage', e); }
+        }
+
+        // 監聽其他分頁（例如 ?mode=public 前台）送出的陳情或狀態變更，即時同步畫面
+        window.addEventListener('storage', function(e) {
+            if (e.key === STORAGE_KEY) {
+                loadStateFromStorage();
+                renderAll();
+                showToast('已即時同步最新陳情／案件資料！');
+            }
+        });
 
         window.onload = function() {
+            loadStateFromStorage();
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('mode') === 'public') {
                 state.isPublicOnly = true;
@@ -1027,7 +1059,7 @@
 
         function advancePetitionStatus(id, nextStatus) {
             const p = state.petitions.find(item => item.id === id);
-            if (p) { p.status = nextStatus; state.aiHoursSaved += 0.3; showToast(`案件 #${id} 已更新為「${nextStatus}」`); renderPetitionList(); renderAISOPPanel(); updateDashboard(); }
+            if (p) { p.status = nextStatus; state.aiHoursSaved += 0.3; saveStateToStorage(); showToast(`案件 #${id} 已更新為「${nextStatus}」`); renderPetitionList(); renderAISOPPanel(); updateDashboard(); }
         }
 
         function analyzeResponsibleUnit(p) {
@@ -1045,6 +1077,7 @@
             if (!p) return;
             if (!p.unitAnalysis) p.unitAnalysis = analyzeResponsibleUnit(p);
             p.unitAnalysis.primary = newUnit; p.dept = newUnit;
+            saveStateToStorage();
             showToast(`已調整主責單位為：${newUnit}`); renderAISOPPanel(); updateDashboard();
         }
 
@@ -1053,6 +1086,7 @@
             if (!p) return;
             if (!p.unitAnalysis) p.unitAnalysis = analyzeResponsibleUnit(p);
             p.unitAnalysis.secondary = newUnit ? [newUnit] : [];
+            saveStateToStorage();
             showToast(newUnit ? `已調整協辦單位為：${newUnit}` : `已將協辦單位設為：無`); renderAISOPPanel();
         }
 
@@ -1363,6 +1397,7 @@
             const now = new Date(); const t = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
             state.petitions.unshift({ id: newId, title: p.title, desc: p.desc, category: p.category, district: p.district, location: document.getElementById('confirm-location').value || p.location, citizen: name, phone, email, privacyAgreed: true, status: '新進', priority: p.priority, dept: p.dept, keywords: p.keywords, createdAt: t, hasPhoto: p.hasPhoto, attachments: p.attachments || [] });
             state.lastCreatedCaseId = newId; state.selectedPetitionId = newId;
+            saveStateToStorage();
             document.getElementById('success-case-id').textContent = `#${newId}`;
             document.getElementById('public-step-confirm').classList.add('hidden');
             document.getElementById('public-step-success').classList.remove('hidden');
