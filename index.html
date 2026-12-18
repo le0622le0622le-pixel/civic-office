@@ -1355,9 +1355,10 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                             <div class="bg-white p-3 rounded-xl border border-slate-200/80">
-                                <label class="text-[10px] text-slate-500 block mb-1">主責單位（可手動覆寫調整）</label>
-                                <select onchange="overridePrimaryUnit('${p.id}', this.value)" class="w-full font-bold text-civic-800 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-civic-500">
-                                    ${RESPONSIBLE_UNITS.map(u => `<option value="${u}" ${ua.primary === u ? 'selected' : ''}>${u}</option>`).join('')}
+                                <label class="text-[10px] text-slate-500 block mb-1">協辦單位（可手動覆寫調整）</label>
+                                <select onchange="overrideSecondaryUnit('${p.id}', this.value)" class="w-full font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-civic-500">
+                                    <option value="" ${(!ua.secondary || ua.secondary.length === 0) ? 'selected' : ''}>無</option>
+                                    ${RESPONSIBLE_UNITS.map(u => `<option value="${u}" ${(ua.secondary && ua.secondary[0] === u) ? 'selected' : ''}>${u}</option>`).join('')}
                                 </select>
                             </div>
                             <div class="bg-white p-3 rounded-xl border border-slate-200/80">
@@ -1835,15 +1836,26 @@
             updateDashboard();
         }
 
+        function overrideSecondaryUnit(id, newUnit) {
+            const p = state.petitions.find(item => item.id === id);
+            if (!p) return;
+            if (!p.unitAnalysis) {
+                p.unitAnalysis = analyzeResponsibleUnit(p);
+            }
+            p.unitAnalysis.secondary = newUnit ? [newUnit] : [];
+            showToast(newUnit ? `已手動調整案號 #${id} 協辦單位為：${newUnit}` : `已將案號 #${id} 協辦單位設為：無`);
+            renderAISOPPanel();
+        }
+
         function reRunAIUnitClassification(id) {
             const p = state.petitions.find(item => item.id === id);
             if (!p) return;
             p.unitAnalysis = analyzeResponsibleUnit(p);
             p.dept = p.unitAnalysis.primary;
             state.aiHoursSaved += 0.2;
-            showToast(`AI 已重新判斷案號 #${id} 之權責單位！`);
             renderAISOPPanel();
             updateDashboard();
+            showToast(`AI 已重新判斷案號 #${id} 權責單位：${p.unitAnalysis.primary}`);
         }
 
         function getDocNumber(id) {
@@ -1879,9 +1891,7 @@
                 ? `二、依相關法規（${ua.legalBasis}）轉請貴單位查明實情並依法妥處，並將辦理結果函復本服務處，俾利向陳情民眾說明。`
                 : `二、依據${ua.legalBasis}辦理，建請貴單位儘速派工檢修或研議改善方案，並將處理進度惠復本服務處。`;
 
-            const secondaryCopy = ua.secondary && ua.secondary.length > 0 ? ua.secondary.join('、') : '無';
-
-            return `苗栗市市民代表呂文松服務處　${docTitle}
+            return `苗栗市民代表會呂文松　${docTitle}
 
 受文者：${ua.primary}
 發文日期：${rocDate}
@@ -1898,7 +1908,7 @@ ${actionLine}
 三、隨文檢附陳情佐證附件清單：${attachList}。
 
 正本：${ua.primary}
-副本：${secondaryCopy}、本服務處存查
+副本：苗栗市代表會
 
 　　　　　　　　　　　　　　　　市民代表　呂文松`;
         }
@@ -1918,7 +1928,7 @@ ${actionLine}
             printArea.innerHTML = `
                 <div style="padding: 8px 12px; color: #000; background: #fff;">
                     <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 18px;">
-                        <div style="font-size: 22pt; font-weight: bold; letter-spacing: 3px;">苗栗市市民代表呂文松服務處</div>
+                        <div style="font-size: 22pt; font-weight: bold; letter-spacing: 3px;">苗栗市民代表會呂文松</div>
                         <div style="font-size: 11pt; margin-top: 4px;">案件追蹤編號：#${p.id}　｜　列印日期：${getRocDateStr()}</div>
                     </div>
 
@@ -2123,107 +2133,61 @@ ${actionLine}
             showToast('已成功加入本週行事曆！');
         }
 
+        function toggleCancelSchedule(id) {
+            const s = state.schedules.find(item => item.id === id);
+            if (!s) return;
+            s.cancelled = !s.cancelled;
+            renderScheduleList();
+            updateDashboard();
+            showToast(s.cancelled ? `已取消行程：「${s.title}」` : `已恢復行程：「${s.title}」`, s.cancelled ? 'warning' : 'success');
+        }
+
+        function deleteSchedule(id) {
+            const target = state.schedules.find(item => item.id === id);
+            if (!target) return;
+            state.schedules = state.schedules.filter(item => item.id !== id);
+            renderScheduleList();
+            updateDashboard();
+            showToast(`已刪除行程：「${target.title}」`, 'warning');
+        }
+
         function renderScheduleList() {
             document.getElementById('total-schedule-count').textContent = `共 ${state.schedules.length} 筆`;
-            document.getElementById('main-schedule-list').innerHTML = state.schedules.map(s => `
-                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+            const listEl = document.getElementById('main-schedule-list');
+            if (state.schedules.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">目前尚無任何行程，可由左側貼上訊息或匯入文件新增</div>`;
+                return;
+            }
+            listEl.innerHTML = state.schedules.map(s => {
+                const isCancelled = !!s.cancelled;
+                return `
+                <div class="flex items-start gap-3 p-3 rounded-xl border transition-all ${isCancelled ? 'bg-slate-100/80 border-slate-200 opacity-75' : 'bg-slate-50 border-slate-200/70'}">
                     <div class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-center shrink-0 min-w-[76px]">
                         <div class="text-[10px] text-slate-500">${s.datetime.split(' ')[0]}</div>
-                        <div class="text-sm font-bold text-civic-700">${s.datetime.split(' ')[1]}</div>
+                        <div class="text-sm font-bold ${isCancelled ? 'text-slate-400 line-through' : 'text-civic-700'}">${s.datetime.split(' ')[1]}</div>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-0.5">
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-civic-100 text-civic-700">${s.category}</span>
-                            <h4 class="text-sm font-bold text-slate-800 truncate">${s.title}</h4>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isCancelled ? 'bg-slate-200 text-slate-500' : 'bg-civic-100 text-civic-700'}">${s.category}</span>
+                            ${isCancelled ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">已取消</span>' : ''}
+                            <h4 class="text-sm font-bold truncate ${isCancelled ? 'text-slate-500 line-through' : 'text-slate-800'}">${s.title}</h4>
                         </div>
                         <p class="text-xs text-slate-500">📍 ${s.location}</p>
                         <p class="text-[11px] text-slate-600 mt-1">備註：${s.notes}</p>
                     </div>
-                </div>
-            `).join('');
-        }
-
-        // ==========================================
-        // 7. 活動照片 AI 整理與發文
-        // ==========================================
-        function handleMediaDragOver(e) {
-            e.preventDefault();
-            const dz = document.getElementById('media-dropzone');
-            if (dz) dz.classList.add('border-civic-500', 'bg-civic-50');
-        }
-
-        function handleMediaDragLeave(e) {
-            e.preventDefault();
-            const dz = document.getElementById('media-dropzone');
-            if (dz) dz.classList.remove('border-civic-500', 'bg-civic-50');
-        }
-
-        function handleMediaFileDrop(e) {
-            e.preventDefault();
-            const dz = document.getElementById('media-dropzone');
-            if (dz) dz.classList.remove('border-civic-500', 'bg-civic-50');
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                handleMediaFilesSelected(e.dataTransfer.files);
-            }
-        }
-
-        function handleMediaFilesSelected(fileList) {
-            const files = Array.from(fileList);
-            files.forEach(file => {
-                if (file.type && file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = function(ev) {
-                        state.mediaAttachments.push({
-                            name: file.name,
-                            type: file.type,
-                            size: file.size,
-                            url: ev.target.result
-                        });
-                        renderMediaFilePreviews();
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    state.mediaAttachments.push({
-                        name: file.name,
-                        type: file.type || 'application/octet-stream',
-                        size: file.size,
-                        url: null
-                    });
-                    renderMediaFilePreviews();
-                }
-            });
-            showToast(`已上傳 ${files.length} 份活動照片/文件`);
-        }
-
-        function removeMediaAttachment(idx) {
-            state.mediaAttachments.splice(idx, 1);
-            renderMediaFilePreviews();
-        }
-
-        function renderMediaFilePreviews() {
-            const countEl = document.getElementById('media-upload-count');
-            if (countEl) countEl.textContent = state.mediaAttachments.length;
-            const container = document.getElementById('media-file-preview-list');
-            if (!container) return;
-
-            container.innerHTML = state.mediaAttachments.map((att, idx) => `
-                <div class="relative bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-2 shadow-sm">
-                    ${att.type && att.type.startsWith('image/') ? `
-                        <img src="${att.url}" alt="${att.name}" class="w-10 h-10 rounded-lg object-cover shrink-0">
-                    ` : `
-                        <div class="w-10 h-10 rounded-lg bg-civic-50 text-civic-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="file-text" class="w-5 h-5"></i>
-                        </div>
-                    `}
-                    <div class="min-w-0 flex-1 pr-4">
-                        <p class="text-[11px] font-bold text-slate-700 truncate">${att.name}</p>
-                        <p class="text-[10px] text-slate-400">${formatFileSize(att.size)}</p>
+                    <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="toggleCancelSchedule('${s.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors flex items-center gap-1 ${isCancelled ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200'}" title="${isCancelled ? '恢復此行程' : '標記取消行程'}">
+                            <i data-lucide="${isCancelled ? 'rotate-ccw' : 'ban'}" class="w-3 h-3"></i>
+                            <span>${isCancelled ? '恢復' : '取消'}</span>
+                        </button>
+                        <button type="button" onclick="deleteSchedule('${s.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors flex items-center gap-1" title="永久刪除此行程">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                            <span>刪除</span>
+                        </button>
                     </div>
-                    <button type="button" onclick="removeMediaAttachment(${idx})" class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600" title="移除附件">
-                        <i data-lucide="x" class="w-2.5 h-2.5"></i>
-                    </button>
                 </div>
-            `).join('');
+                `;
+            }).join('');
             lucide.createIcons();
         }
 
