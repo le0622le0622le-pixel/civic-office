@@ -1,1 +1,501 @@
-https://le0622le0622le-pixel.github.io/civic-office
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苗栗市各里熱區與 AI 派案模擬互動圖｜呂文松市民代表 AI 智慧辦公室</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        civic: {
+                            950: '#0a192f',
+                            900: '#0f2942',
+                            800: '#163a5f',
+                            700: '#1e4e79',
+                            600: '#0284c7',
+                            500: '#0ea5e9',
+                            100: '#e0f2fe',
+                            50: '#f0f9ff',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .district-node {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .district-node:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            70% { transform: scale(1.18); opacity: 0; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+        .alert-pulse {
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            transform-origin: center;
+        }
+        @keyframes flow-dash {
+            to { stroke-dashoffset: -24; }
+        }
+        .flow-line-active {
+            stroke-dasharray: 8 4;
+            animation: flow-dash 0.8s linear infinite;
+        }
+        .node-active {
+            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.25);
+            border-color: #0284c7 !important;
+            background-color: #f0f9ff !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部標題列 -->
+    <header class="bg-civic-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-civic-600 flex items-center justify-center shadow-inner">
+                    <i data-lucide="map" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
+                        苗栗市各里熱區與 AI 派案模擬互動圖
+                        <span class="text-[11px] font-semibold bg-civic-700 text-civic-100 px-2 py-0.5 rounded-full">互動演練版</span>
+                    </h1>
+                    <p class="text-xs text-slate-300">苗栗市民代表會呂文松服務處・智慧政務輔助系統</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    即時模擬引擎連線中
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+
+        <!-- 突發情境演練控制列 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+                    突發情境一鍵模擬演練
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">點擊按鈕觸發案件模擬，觀察地圖熱區變化與 AI 自動派案流程</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="triggerSimulation('flood')" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all">
+                    <i data-lucide="cloud-rain" class="w-4 h-4"></i> 模擬豪雨淹水
+                </button>
+                <button onclick="triggerSimulation('light')" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all">
+                    <i data-lucide="lightbulb-off" class="w-4 h-4"></i> 模擬路燈故障
+                </button>
+                <button onclick="triggerSimulation('trash')" class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i> 模擬清運延誤
+                </button>
+                <button onclick="resetSimulation()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> 重置
+                </button>
+            </div>
+        </section>
+
+        <!-- 上半部：SVG 熱區圖 + 里別詳細數據面板 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 左側 2 欄：苗栗市各里 SVG 互動熱區圖 -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-civic-600"></i>
+                        苗栗市各里陳情熱區分布圖（點擊區塊查看詳情）
+                    </h3>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-200 border border-sky-400"></span> 低度 (1-2件)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-300 border border-amber-500"></span> 中度 (3-4件)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400 border border-rose-600"></span> 高度 (5件以上)</span>
+                    </div>
+                </div>
+
+                <!-- 響應式 SVG 地圖 -->
+                <div class="w-full bg-slate-50 rounded-2xl border border-slate-200/80 p-3 flex-1 flex items-center justify-center overflow-hidden">
+                    <svg id="miaoli-svg" viewBox="0 0 680 380" class="w-full h-auto max-h-[380px] select-none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 背景網格裝飾 -->
+                        <defs>
+                            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" stroke-width="0.7"/>
+                            </pattern>
+                        </defs>
+                        <rect width="680" height="380" fill="url(#grid)" rx="12"/>
+
+                        <!-- 連接幹道示意線 -->
+                        <path d="M 110 190 L 570 190 M 340 50 L 340 330 M 180 100 L 500 280" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+
+                        <!-- 北苗里 -->
+                        <g class="district-node" id="node-beimiao" onclick="selectDistrict('beimiao')">
+                            <rect x="200" y="45" width="140" height="90" rx="18" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+                            <text x="270" y="84" text-anchor="middle" font-size="16" font-weight="700" fill="#0f2942">北苗里</text>
+                            <text x="270" y="108" text-anchor="middle" font-size="12" fill="#1e4e79" id="count-beimiao">目前案件：2 件</text>
+                            <circle id="pulse-beimiao" cx="270" cy="90" r="38" fill="none" stroke="#e11d48" stroke-width="4" class="hidden alert-pulse"/>
+                        </g>
+
+                        <!-- 福星里 -->
+                        <g class="district-node" id="node-fuxing" onclick="selectDistrict('fuxing')">
+                            <rect x="365" y="45" width="140" height="90" rx="18" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+                            <text x="435" y="84" text-anchor="middle" font-size="16" font-weight="700" fill="#451a03">福星里</text>
+                            <text x="435" y="108" text-anchor="middle" font-size="12" fill="#78350f" id="count-fuxing">目前案件：3 件</text>
+                            <circle id="pulse-fuxing" cx="435" cy="90" r="38" fill="none" stroke="#e11d48" stroke-width="4" class="hidden alert-pulse"/>
+                        </g>
+
+                        <!-- 玉清里 -->
+                        <g class="district-node" id="node-yuqing" onclick="selectDistrict('yuqing')">
+                            <rect x="90" y="155" width="135" height="95" rx="18" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+                            <text x="157" y="196" text-anchor="middle" font-size="16" font-weight="700" fill="#0f2942">玉清里</text>
+                            <text x="157" y="220" text-anchor="middle" font-size="12" fill="#1e4e79" id="count-yuqing">目前案件：1 件</text>
+                            <circle id="pulse-yuqing" cx="157" cy="202" r="38" fill="none" stroke="#e11d48" stroke-width="4" class="hidden alert-pulse"/>
+                        </g>
+
+                        <!-- 中苗里（核心區） -->
+                        <g class="district-node" id="node-zhongmiao" onclick="selectDistrict('zhongmiao')">
+                            <rect x="255" y="150" width="170" height="105" rx="22" fill="#fda4af" stroke="#e11d48" stroke-width="3"/>
+                            <text x="340" y="194" text-anchor="middle" font-size="18" font-weight="900" fill="#4c0519">中苗里</text>
+                            <text x="340" y="220" text-anchor="middle" font-size="13" font-weight="600" fill="#881337" id="count-zhongmiao">目前案件：5 件</text>
+                            <circle id="pulse-zhongmiao" cx="340" cy="202" r="46" fill="none" stroke="#e11d48" stroke-width="4" class="hidden alert-pulse"/>
+                        </g>
+
+                        <!-- 建功里 -->
+                        <g class="district-node" id="node-jiangong" onclick="selectDistrict('jiangong')">
+                            <rect x="455" y="155" width="135" height="95" rx="18" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+                            <text x="522" y="196" text-anchor="middle" font-size="16" font-weight="700" fill="#451a03">建功里</text>
+                            <text x="522" y="220" text-anchor="middle" font-size="12" fill="#78350f" id="count-jiangong">目前案件：3 件</text>
+                            <circle id="pulse-jiangong" cx="522" cy="202" r="38" fill="none" stroke="#e11d48" stroke-width="4" class="hidden alert-pulse"/>
+                        </g>
+
+                        <!-- 綠苗里 -->
+                        <g class="district-node" id="node-lvmiao" onclick="selectDistrict('lvmiao')">
+                            <rect x="270" y="275" width="140" height="80" rx="18" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+                            <text x="340" y="309" text-anchor="middle" font-size="16" font-weight="700" fill="#0f2942">綠苗里</text>
+                            <text x="340" y="331" text-anchor="middle" font-size="12" fill="#1e4e79" id="count-lvmiao">目前案件：2 件</text>
+                            <circle id="pulse-lvmiao" cx="340" cy="315" r="35" fill="none" stroke="#e11d48" stroke-width="4" class="hidden alert-pulse"/>
+                        </g>
+
+                        <!-- 圖例標籤 -->
+                        <text x="20" y="362" font-size="11" fill="#64748b">※ 本圖為苗栗市核心里別模擬配置示意圖，支援即時互動演練</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 右側 1 欄：選取里別詳情卡片 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <span class="text-xs font-bold text-civic-700 bg-civic-50 border border-civic-200 px-2.5 py-1 rounded-full">里別監測詳情</span>
+                        <span id="detail-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">高度關注</span>
+                    </div>
+                    <h4 id="detail-name" class="text-2xl font-black text-slate-800 mt-4">中苗里</h4>
+                    <p id="detail-desc" class="text-xs text-slate-500 mt-1">商業與交通樞紐，主要案件集中於路燈故障與路口違停。</p>
+
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                            <span class="text-[11px] text-slate-500">累計陳情數</span>
+                            <p id="detail-count" class="text-2xl font-black text-civic-900 mt-0.5">5 <span class="text-xs font-normal text-slate-500">件</span></p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                            <span class="text-[11px] text-slate-500">主責派案單位</span>
+                            <p id="detail-unit" class="text-xs font-bold text-civic-700 mt-1.5 leading-snug">公園路燈管理所</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h5 class="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="list-checks" class="w-3.5 h-3.5 text-civic-600"></i> 近期模擬案件摘要
+                        </h5>
+                        <ul id="detail-cases" class="space-y-2 text-xs">
+                            <li class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 flex items-center justify-between">
+                                <span class="truncate pr-2">中山路與中正路口路燈不亮</span>
+                                <span class="shrink-0 text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded">新進</span>
+                            </li>
+                            <li class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 flex items-center justify-between">
+                                <span class="truncate pr-2">南苗市場周邊排水溝阻塞</span>
+                                <span class="shrink-0 text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded">會勘中</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-civic-50 border border-civic-100 rounded-xl p-3 text-[11px] text-civic-800 leading-relaxed">
+                    <strong>AI 智慧建議：</strong>點擊上方任一「突發情境模擬演練」按鈕，系統會自動標記異常熱區並於下方啟動 <strong>公文派案模擬流程</strong>。
+                </div>
+            </div>
+        </div>
+
+        <!-- 下半部：AI 派案與公文流轉模擬節點 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="workflow" class="w-4 h-4 text-civic-600"></i>
+                        AI 智慧派案與公文流轉節點模擬
+                    </h3>
+                    <p id="flow-status-text" class="text-xs text-slate-500 mt-0.5">目前狀態：待機中（請點擊上方演練按鈕啟動自動派案流程）</p>
+                </div>
+                <span id="flow-tag" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">等待觸發</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <!-- 節點 1 -->
+                <div id="step-1" class="border-2 border-slate-200 rounded-2xl p-4 bg-white transition-all text-center flex flex-col items-center justify-center">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-2">
+                        <i data-lucide="message-square-warning" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800">1. 民眾陳情進件</h4>
+                    <p id="step-1-desc" class="text-[11px] text-slate-500 mt-1">前台 / 電話 / Line</p>
+                </div>
+
+                <!-- 節點 2 -->
+                <div id="step-2" class="border-2 border-slate-200 rounded-2xl p-4 bg-white transition-all text-center flex flex-col items-center justify-center">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-2">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800">2. AI 智慧分類</h4>
+                    <p id="step-2-desc" class="text-[11px] text-slate-500 mt-1">定位里別與緊急度</p>
+                </div>
+
+                <!-- 節點 3 -->
+                <div id="step-3" class="border-2 border-slate-200 rounded-2xl p-4 bg-white transition-all text-center flex flex-col items-center justify-center">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-2">
+                        <i data-lucide="building-2" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800">3. 權責單位派案</h4>
+                    <p id="step-3-desc" class="text-[11px] text-slate-500 mt-1">自動對應局處/課室</p>
+                </div>
+
+                <!-- 節點 4 -->
+                <div id="step-4" class="border-2 border-slate-200 rounded-2xl p-4 bg-white transition-all text-center flex flex-col items-center justify-center">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-2">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800">4. 自動生成公文</h4>
+                    <p id="step-4-desc" class="text-[11px] text-slate-500 mt-1">苗栗市民代表會呂文松</p>
+                </div>
+
+                <!-- 節點 5 -->
+                <div id="step-5" class="border-2 border-slate-200 rounded-2xl p-4 bg-white transition-all text-center flex flex-col items-center justify-center">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800">5. 進度回報結案</h4>
+                    <p id="step-5-desc" class="text-[11px] text-slate-500 mt-1">副本：苗栗市代表會</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const districtData = {
+            zhongmiao: {
+                name: '中苗里',
+                count: 5,
+                level: '高度關注',
+                badgeClass: 'bg-rose-100 text-rose-700',
+                desc: '商業與交通樞紐，主要案件集中於路燈故障與路口違停。',
+                unit: '公園路燈管理所',
+                cases: [
+                    { title: '中山路與中正路口路燈不亮', status: '新進', cls: 'bg-rose-100 text-rose-700' },
+                    { title: '南苗市場周邊排水溝阻塞', status: '會勘中', cls: 'bg-amber-100 text-amber-700' }
+                ]
+            },
+            beimiao: {
+                name: '北苗里',
+                count: 2,
+                level: '低度案件',
+                badgeClass: 'bg-sky-100 text-sky-700',
+                desc: '住宅密集區與國華地下道周邊，偶有強降雨積水通報。',
+                unit: '苗栗市公所工務課',
+                cases: [
+                    { title: '國華地下道周邊強降雨積水', status: '新進', cls: 'bg-rose-100 text-rose-700' },
+                    { title: '光復路巷內夜間垃圾清運延誤', status: 'AI分派中', cls: 'bg-sky-100 text-sky-700' }
+                ]
+            },
+            fuxing: {
+                name: '福星里',
+                count: 3,
+                level: '中度關注',
+                badgeClass: 'bg-amber-100 text-amber-700',
+                desc: '鄰近學區與主要幹道，上下學時段違停與人行道安全案件較多。',
+                unit: '苗栗縣警察局交通隊',
+                cases: [
+                    { title: '國小側門紅線違停嚴重', status: '會勘中', cls: 'bg-amber-100 text-amber-700' },
+                    { title: '人行道地磚鬆動待修', status: '已結案', cls: 'bg-emerald-100 text-emerald-700' }
+                ]
+            },
+            yuqing: {
+                name: '玉清里',
+                count: 1,
+                level: '低度案件',
+                badgeClass: 'bg-sky-100 text-sky-700',
+                desc: '文教與社區活動熱絡區，多為長照共餐與公園設施諮詢。',
+                unit: '苗栗市公所社福課',
+                cases: [
+                    { title: '長照據點共餐補助申請諮詢', status: '已結案', cls: 'bg-emerald-100 text-emerald-700' }
+                ]
+            },
+            jiangong: {
+                name: '建功里',
+                count: 3,
+                level: '中度關注',
+                badgeClass: 'bg-amber-100 text-amber-700',
+                desc: '公園綠地與行政機關周邊，常見排水溝蓋異音與路樹修剪。',
+                unit: '苗栗市公所清潔隊',
+                cases: [
+                    { title: '公園排水溝加蓋鬆動發出噪音', status: '已結案', cls: 'bg-emerald-100 text-emerald-700' }
+                ]
+            },
+            lvmiao: {
+                name: '綠苗里',
+                count: 2,
+                level: '低度案件',
+                badgeClass: 'bg-sky-100 text-sky-700',
+                desc: '住宅社區與公園為主，零星路燈維修與環境清消需求。',
+                unit: '苗栗市公所工務課',
+                cases: [
+                    { title: '巷弄公園路燈閃爍待檢修', status: 'AI分派中', cls: 'bg-sky-100 text-sky-700' }
+                ]
+            }
+        };
+
+        let flowTimers = [];
+
+        function selectDistrict(key) {
+            const d = districtData[key];
+            if (!d) return;
+            document.getElementById('detail-name').textContent = d.name;
+            document.getElementById('detail-desc').textContent = d.desc;
+            document.getElementById('detail-count').innerHTML = `${d.count} <span class="text-xs font-normal text-slate-500">件</span>`;
+            document.getElementById('detail-unit').textContent = d.unit;
+            const badge = document.getElementById('detail-badge');
+            badge.textContent = d.level;
+            badge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${d.badgeClass}`;
+
+            document.getElementById('detail-cases').innerHTML = d.cases.map(c => `
+                <li class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 flex items-center justify-between">
+                    <span class="truncate pr-2">${c.title}</span>
+                    <span class="shrink-0 text-[10px] font-bold ${c.cls} px-2 py-0.5 rounded">${c.status}</span>
+                </li>
+            `).join('');
+        }
+
+        function clearFlowTimers() {
+            flowTimers.forEach(t => clearTimeout(t));
+            flowTimers = [];
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`step-${i}`).classList.remove('node-active');
+            }
+            Object.keys(districtData).forEach(k => {
+                document.getElementById(`pulse-${k}`).classList.add('hidden');
+            });
+        }
+
+        function triggerSimulation(type) {
+            clearFlowTimers();
+            const scenarios = {
+                flood: {
+                    district: 'beimiao',
+                    title: '國華地下道豪雨積水通報',
+                    unit: '苗栗市公所工務課 / 消防局',
+                    tag: '緊急演練：豪雨淹水',
+                    tagCls: 'bg-rose-100 text-rose-700'
+                },
+                light: {
+                    district: 'zhongmiao',
+                    title: '中山路主要幹道路燈不亮',
+                    unit: '公園路燈管理所',
+                    tag: '演練：路燈故障',
+                    tagCls: 'bg-amber-100 text-amber-700'
+                },
+                trash: {
+                    district: 'jiangong',
+                    title: '巷弄夜間垃圾清運延誤',
+                    unit: '苗栗市公所清潔隊',
+                    tag: '演練：清運延誤',
+                    tagCls: 'bg-emerald-100 text-emerald-700'
+                }
+            };
+
+            const s = scenarios[type];
+            const d = districtData[s.district];
+            d.count += 1;
+            d.cases.unshift({ title: `[演練] ${s.title}`, status: '新進', cls: 'bg-rose-100 text-rose-700' });
+            if (d.count >= 5) {
+                d.level = '高度關注';
+                d.badgeClass = 'bg-rose-100 text-rose-700';
+            } else if (d.count >= 3) {
+                d.level = '中度關注';
+                d.badgeClass = 'bg-amber-100 text-amber-700';
+            }
+            document.getElementById(`count-${s.district}`).textContent = `目前案件：${d.count} 件`;
+            document.getElementById(`pulse-${s.district}`).classList.remove('hidden');
+            selectDistrict(s.district);
+
+            const flowTag = document.getElementById('flow-tag');
+            flowTag.textContent = s.tag;
+            flowTag.className = `text-[11px] font-bold px-3 py-1 rounded-full ${s.tagCls}`;
+
+            const statusText = document.getElementById('flow-status-text');
+            const stepsDesc = [
+                { id: 1, msg: `步驟 1/5：收到「${d.name}」民眾通報 — ${s.title}`, desc: d.name + ' 即時進件' },
+                { id: 2, msg: `步驟 2/5：AI 自動判斷緊急程度與空間定位`, desc: '分類與定位完成' },
+                { id: 3, msg: `步驟 3/5：自動對應權責單位「${s.unit}」`, desc: s.unit },
+                { id: 4, msg: `步驟 4/5：產出「苗栗市民代表會呂文松」正式公文函稿`, desc: '公文草稿已就緒' },
+                { id: 5, msg: `步驟 5/5：模擬派案完成！同步通知民眾並留存副本「苗栗市代表會」`, desc: '已同步進度條' }
+            ];
+
+            stepsDesc.forEach((step, idx) => {
+                const timer = setTimeout(() => {
+                    document.getElementById(`step-${step.id}`).classList.add('node-active');
+                    document.getElementById(`step-${step.id}-desc`).textContent = step.desc;
+                    statusText.textContent = step.msg;
+                }, idx * 750);
+                flowTimers.push(timer);
+            });
+        }
+
+        function resetSimulation() {
+            clearFlowTimers();
+            document.getElementById('flow-status-text').textContent = '目前狀態：待機中（請點擊上方演練按鈕啟動自動派案流程）';
+            const flowTag = document.getElementById('flow-tag');
+            flowTag.textContent = '等待觸發';
+            flowTag.className = 'text-[11px] font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full';
+            document.getElementById('step-1-desc').textContent = '前台 / 電話 / Line';
+            document.getElementById('step-2-desc').textContent = '定位里別與緊急度';
+            document.getElementById('step-3-desc').textContent = '自動對應局處/課室';
+            document.getElementById('step-4-desc').textContent = '苗栗市民代表會呂文松';
+            document.getElementById('step-5-desc').textContent = '副本：苗栗市代表會';
+        }
+
+        window.onload = function () {
+            if (window.lucide) lucide.createIcons();
+            selectDistrict('zhongmiao');
+        };
+    </script>
+</body>
+</html>
