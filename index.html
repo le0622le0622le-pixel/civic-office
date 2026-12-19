@@ -86,19 +86,17 @@
     <div id="public-view" class="hidden flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6">
         <!-- 前台動態廣告輪播橫幅 -->
         <section id="public-carousel-wrapper" class="hidden relative rounded-3xl overflow-hidden shadow-md border border-slate-200 bg-slate-900 group">
-            <div id="public-carousel-slides" class="relative h-56 sm:h-72 w-full">
-                <!-- 由 JS 動態渲染 -->
-            </div>
-            <button onclick="prevCarouselSlide()" aria-label="上一張" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 text-white flex items-center justify-center transition-all">
+            <div id="public-carousel-slides" class="relative h-56 sm:h-72 w-full"></div>
+            <button onclick="prevCarouselSlide()" aria-label="上一張" class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 text-white items-center justify-center transition-all">
                 <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
-            <button onclick="nextCarouselSlide()" aria-label="下一張" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 text-white flex items-center justify-center transition-all">
+            <button onclick="nextCarouselSlide()" aria-label="下一張" class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 text-white items-center justify-center transition-all">
                 <i data-lucide="chevron-right" class="w-5 h-5"></i>
             </button>
-            <div id="public-carousel-dots" class="absolute bottom-3 right-4 flex items-center gap-1.5"></div>
+            <div id="public-carousel-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5"></div>
         </section>
 
-        <!-- 新增：前台最新公告欄 -->
+        <!-- 新增：前台最新公告欄（輪播＋緊急優先） -->
         <section id="public-announcement-board" class="civic-card rounded-2xl p-4 sm:p-5 shadow-sm border-civic-100 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <h3 class="text-sm sm:text-base font-black text-civic-950 flex items-center gap-2">
@@ -107,11 +105,22 @@
                     </span>
                     最新服務與政策公告欄
                 </h3>
-                <span id="public-ann-count" class="text-[11px] font-bold bg-civic-50 text-civic-700 px-2.5 py-0.5 rounded-full">0 則公告</span>
+                <div class="flex items-center gap-2">
+                    <span id="public-ann-count" class="text-[11px] font-bold bg-civic-50 text-civic-700 px-2.5 py-0.5 rounded-full">0 則公告</span>
+                    <div class="flex items-center gap-1">
+                        <button onclick="prevAnnSlide()" aria-label="上一則公告" class="w-6 h-6 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600">
+                            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="nextAnnSlide()" aria-label="下一則公告" class="w-6 h-6 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600">
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
-            <div id="public-ann-list" class="space-y-2.5">
-                <!-- 由 JS 動態渲染 -->
+            <div id="public-ann-list" class="min-h-[76px]">
+                <!-- 由 JS 動態渲染輪播 -->
             </div>
+            <div id="public-ann-dots" class="flex items-center justify-center gap-1.5 pt-1"></div>
         </section>
 
         <!-- 前台標題與雙分頁切換 -->
@@ -242,8 +251,11 @@
             <button onclick="switchAdminTab('media')" id="nav-media" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap text-slate-600 hover:bg-slate-50">
                 <i data-lucide="sparkles" class="w-4 h-4"></i> 活動照片與 AI 發文
             </button>
-            <div class="hidden lg:block mt-auto pt-4 border-t border-slate-100 text-[11px] text-slate-400 px-2 space-y-1">
-                <p class="font-bold text-slate-600">林助理（值班中）</p>
+            <div class="hidden lg:block mt-auto pt-4 border-t border-slate-100 text-[11px] text-slate-400 px-2 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <p id="current-assistant-display" class="font-bold text-slate-700 truncate">林助理（值班中）</p>
+                    <button onclick="openAssistantModal()" class="text-[10px] font-bold bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-600 px-2 py-0.5 rounded-lg shrink-0 transition-colors">管理</button>
+                </div>
                 <p class="text-emerald-600 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> localStorage 即時同步</p>
             </div>
         </aside>
@@ -442,6 +454,16 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">公告內容</label>
                         <textarea id="ann-content" rows="2" placeholder="輸入詳細時間、地點或注意事項..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">上架開始日期（排程）</label>
+                            <input type="date" id="ann-start" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">下架結束日期（排程）</label>
+                            <input type="date" id="ann-end" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
                             <input type="checkbox" id="ann-pinned" class="rounded text-civic-600"> 設為置頂公告
@@ -514,6 +536,25 @@
     <!-- 圖片放大檢視視窗 -->
     <div id="lightbox-modal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
         <img id="lightbox-img" src="" class="max-h-[85vh] max-w-[90vw] rounded-2xl shadow-2xl">
+    </div>
+
+    <!-- 新增：助理管理彈窗 -->
+    <div id="assistant-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5 space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-black text-slate-800 flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4 text-civic-600"></i> 值班助理管理
+                </h3>
+                <button onclick="closeAssistantModal()" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="new-assistant-name" placeholder="輸入新助理姓名（例如：陳助理）" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-civic-500">
+                <button onclick="addAssistant()" class="bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0">+ 新增</button>
+            </div>
+
+            <div id="assistant-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
     </div>
 
     <!-- Toast 通知容器 -->
@@ -596,7 +637,9 @@
                     date: '2026-12-18',
                     pinned: false
                 }
-            ]
+            ],
+            assistants: ['林助理', '王助理'],
+            currentAssistant: '林助理'
         };
 
         let state = loadState();
@@ -604,6 +647,8 @@
         let lastCreatedCaseId = null;
         let carouselIndex = 0;
         let carouselTimer = null;
+        let annIndex = 0;
+        let annTimer = null;
         let chartCat = null;
         let chartDist = null;
         let isPublicOnly = false;
@@ -614,6 +659,8 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (!Array.isArray(parsed.announcements)) parsed.announcements = defaultState.announcements;
+                    if (!Array.isArray(parsed.assistants) || parsed.assistants.length === 0) parsed.assistants = [...defaultState.assistants];
+                    if (!parsed.currentAssistant || !parsed.assistants.includes(parsed.currentAssistant)) parsed.currentAssistant = parsed.assistants[0];
                     return parsed;
                 }
             } catch (e) {}
@@ -854,30 +901,34 @@
             const dotsEl = document.getElementById('public-carousel-dots');
             const active = getActiveBanners();
 
+            if (!wrapper || !slidesEl || !dotsEl) return;
+
             if (active.length === 0) {
                 wrapper.classList.add('hidden');
+                if (carouselTimer) clearInterval(carouselTimer);
                 return;
             }
+
             wrapper.classList.remove('hidden');
             if (carouselIndex >= active.length) carouselIndex = 0;
 
             slidesEl.innerHTML = active.map((b, i) => `
-                <div class="${i === carouselIndex ? 'block' : 'hidden'} relative w-full h-full cursor-pointer" onclick="openLightbox('${b.imageData}')">
-                    <img src="${b.imageData}" class="w-full h-full object-cover">
-                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 sm:p-6 text-white">
-                        <h3 class="text-sm sm:text-lg font-black">${b.title}</h3>
-                        <p class="text-[11px] sm:text-xs text-slate-200 mt-1 line-clamp-2">${b.highlight || ''}</p>
+                <div class="absolute inset-0 transition-opacity duration-500 ${i === carouselIndex ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none'}">
+                    <img src="${b.imageData}" alt="${b.title}" onclick="document.getElementById('lightbox-img').src='${b.imageData}'; document.getElementById('lightbox-modal').classList.remove('hidden');" class="w-full h-full object-cover cursor-pointer">
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 sm:p-6 text-white">
+                        <h4 class="text-sm sm:text-lg font-black">${b.title}</h4>
+                        ${b.highlight ? `<p class="text-xs sm:text-sm text-sky-100 mt-1 line-clamp-2">${b.highlight}</p>` : ''}
                     </div>
                 </div>
             `).join('');
 
             dotsEl.innerHTML = active.map((_, i) => `
-                <button onclick="carouselIndex=${i}; renderPublicCarousel();" class="w-2.5 h-2.5 rounded-full transition-all ${i === carouselIndex ? 'bg-white w-6' : 'bg-white/45'}"></button>
+                <button onclick="carouselIndex=${i}; renderPublicCarousel();" class="h-1.5 rounded-full transition-all ${i === carouselIndex ? 'bg-white w-5' : 'bg-white/50 w-1.5'}"></button>
             `).join('');
 
             if (carouselTimer) clearInterval(carouselTimer);
             if (active.length > 1) {
-                carouselTimer = setInterval(() => { nextCarouselSlide(); }, 4500);
+                carouselTimer = setInterval(() => { nextCarouselSlide(); }, 4000);
             }
         }
 
@@ -895,20 +946,27 @@
             renderPublicCarousel();
         }
 
-        function openLightbox(src) {
-            document.getElementById('lightbox-img').src = src;
-            document.getElementById('lightbox-modal').classList.remove('hidden');
-        }
-
-        function generateBannerHighlightAI(titleInput = null) {
-            const t = (titleInput !== null ? titleInput : document.getElementById('banner-title').value).trim();
-            if (!t) { showToast('請先輸入廣告或活動標題', 'warning'); return; }
-            let result = `重點通知：「${t}」，詳情請留意服務處最新公告或來電洽詢！`;
-            if (/淹水|豪雨|停水|停電|防災/.test(t)) result = `🚨 緊急提醒：${t}，請行經周邊的鄉親注意安全、提前改道！`;
-            else if (/補助|福利|長者|健保|免費/.test(t)) result = `💰 鄉親權益：${t}，符合資格者請把握申請期限，服務處可協助辦理！`;
-            else if (/活動|市集|講座|晚會|親子/.test(t)) result = `🎉 熱情邀約：${t}，歡迎鄉親闔家蒞臨參與，共度美好時光！`;
-            if (titleInput === null) document.getElementById('banner-highlight').value = result;
-            return result;
+        function generateBannerHighlightAI(customTitle) {
+            const title = (customTitle !== undefined ? customTitle : document.getElementById('banner-title').value).trim();
+            if (!title) {
+                showToast('請先輸入廣告或活動標題，AI 才能幫您提煉播放重點', 'warning');
+                return '';
+            }
+            let highlight = '';
+            if (/淹水|積水|豪雨|防災|停水|停電/.test(title)) {
+                highlight = `🚨 緊急提醒：${title}，請鄉親注意安全、提前改道或儲水備用！`;
+            } else if (/補助|健保|福利|長者|免費|申請/.test(title)) {
+                highlight = `📢 鄉親福利報你知：「${title}」，歡迎查閱資格或洽詢服務處協助！`;
+            } else if (/會勘|路燈|施工|道路|水溝/.test(title)) {
+                highlight = `🔧 建設追蹤：「${title}」，服務處持續督促改善，守護市民通行安全！`;
+            } else {
+                highlight = `✨ 焦點活動：「${title}」，歡迎苗栗鄉親踴躍參與，一起關心地方大小事！`;
+            }
+            if (customTitle === undefined) {
+                document.getElementById('banner-highlight').value = highlight;
+                showToast('AI 已為您生成吸睛的輪播播放重點！', 'success');
+            }
+            return highlight;
         }
 
         function addBanner() {
@@ -917,69 +975,213 @@
             const endDate = document.getElementById('banner-end').value;
             let highlight = document.getElementById('banner-highlight').value.trim();
             const fileInput = document.getElementById('banner-file');
+            const file = fileInput.files[0];
 
-            if (!title) { showToast('請輸入廣告標題', 'warning'); return; }
-            if (!highlight) highlight = generateBannerHighlightAI(title);
+            if (!title) {
+                showToast('請輸入廣告或活動標題', 'warning');
+                return;
+            }
+            if (!highlight) {
+                highlight = generateBannerHighlightAI(title);
+            }
 
-            const finish = (imgData) => {
+            const saveBannerObj = (imageData) => {
                 state.banners.unshift({
                     id: 'B-' + Date.now(),
-                    title, highlight, startDate, endDate, active: true, imageData: imgData
+                    title,
+                    highlight,
+                    startDate,
+                    endDate,
+                    active: true,
+                    imageData
                 });
+                carouselIndex = 0;
                 saveState();
                 renderBannerList();
                 renderPublicCarousel();
                 document.getElementById('banner-title').value = '';
                 document.getElementById('banner-highlight').value = '';
+                document.getElementById('banner-start').value = '';
+                document.getElementById('banner-end').value = '';
                 fileInput.value = '';
-                showToast('已加入輪播排程並即時同步前台！', 'success');
+                showToast('已加入輪播排程並同步至前台！', 'success');
             };
 
-            if (fileInput.files && fileInput.files[0]) {
+            if (file) {
                 const reader = new FileReader();
-                reader.onload = (e) => finish(e.target.result);
-                reader.readAsDataURL(fileInput.files[0]);
+                reader.onload = (e) => saveBannerObj(e.target.result);
+                reader.readAsDataURL(file);
             } else {
-                const fallback = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400"><rect width="1200" height="400" fill="#1e4e79"/><text x="60" y="210" fill="#fff" font-size="40" font-weight="bold" font-family="sans-serif">${title.replace(/[<>&]/g, '')}</text></svg>`);
-                finish(fallback);
+                const fallbackSvg = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+                    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f2942"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="1200" height="400" fill="url(#g)"/><text x="70" y="190" fill="#fff" font-size="42" font-weight="bold" font-family="sans-serif">${title.replace(/[<>&"']/g, '')}</text><text x="70" y="250" fill="#bae6fd" font-size="24" font-family="sans-serif">呂文松市民代表服務處・即時輪播公告</text></svg>`
+                );
+                saveBannerObj(fallbackSvg);
             }
         }
 
         function renderBannerList() {
-            const el = document.getElementById('banner-list');
-            el.innerHTML = state.banners.map((b, i) => `
+            const listEl = document.getElementById('banner-list');
+            if (!listEl) return;
+            listEl.innerHTML = state.banners.map((b, i) => `
                 <div class="civic-card rounded-2xl overflow-hidden shadow-sm flex flex-col">
-                    <div class="relative h-40 bg-slate-200">
-                        <img src="${b.imageData}" class="w-full h-full object-cover">
-                        <span class="absolute top-2 right-2 text-[10px] font-bold px-2.5 py-1 rounded-full ${b.active ? 'bg-emerald-500 text-white' : 'bg-slate-600 text-white'}">${b.active ? '啟用中' : '已停用'}</span>
+                    <div class="relative h-36 bg-slate-900">
+                        <img src="${b.imageData}" alt="${b.title}" class="w-full h-full object-cover ${b.active ? '' : 'opacity-40 grayscale'}">
+                        <span class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${b.active ? 'bg-emerald-500 text-white' : 'bg-slate-600 text-white'}">${b.active ? '啟用中' : '已停用'}</span>
                     </div>
-                    <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
-                        <div>
+                    <div class="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
+                        <div class="space-y-1.5">
                             <h4 class="text-sm font-bold text-slate-800">${b.title}</h4>
-                            <p class="text-[11px] text-slate-500 mt-0.5">排程：${b.startDate || '不限'} ～ ${b.endDate || '不限'}</p>
-                            <p class="text-xs text-civic-700 bg-civic-50 border border-civic-100 rounded-lg p-2 mt-2">${b.highlight || '（尚未設定播放重點）'}</p>
+                            <p class="text-[11px] text-slate-400">排程：${b.startDate || '不限'} ～ ${b.endDate || '不限'}</p>
+                            <div class="flex gap-1.5 items-center">
+                                <input type="text" value="${(b.highlight || '').replace(/"/g, '&quot;')}" onchange="state.banners[${i}].highlight=this.value; saveState(); renderPublicCarousel(); showToast('已更新播放重點','success');" placeholder="輪播重點字幕..." class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                                <button onclick="const h=generateBannerHighlightAI(state.banners[${i}].title); state.banners[${i}].highlight=h; saveState(); renderBannerList(); renderPublicCarousel(); showToast('已用 AI 導入重點','success');" class="text-[11px] font-bold bg-civic-50 hover:bg-civic-100 text-civic-700 border border-civic-200 px-2 py-1.5 rounded-lg shrink-0">AI 導入</button>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                            <button onclick="state.banners[${i}].active = !state.banners[${i}].active; saveState(); renderBannerList(); renderPublicCarousel();" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-50">${b.active ? '停用' : '啟用'}</button>
-                            <button onclick="state.banners[${i}].highlight = generateBannerHighlightAI(state.banners[${i}].title); saveState(); renderBannerList(); renderPublicCarousel(); showToast('已套用 AI 播放重點','info');" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-civic-50 text-civic-700 hover:bg-civic-100">AI 導入重點</button>
-                            <button onclick="state.banners.splice(${i},1); saveState(); renderBannerList(); renderPublicCarousel(); showToast('已刪除廣告圖','warning');" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 ml-auto">刪除</button>
+                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="state.banners[${i}].active=!state.banners[${i}].active; saveState(); renderBannerList(); renderPublicCarousel();" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-50">${b.active ? '停用' : '啟用'}</button>
+                            <button onclick="state.banners.splice(${i},1); saveState(); renderBannerList(); renderPublicCarousel(); showToast('已刪除輪播圖片','warning');" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100">刪除</button>
                         </div>
                     </div>
                 </div>
             `).join('');
         }
 
-        // ==========================================
-        // 前台公告欄與後台公告管理
-        // ==========================================
-        function getAnnBadgeClass(cat) {
+        function getAnnBadgeClass(category) {
             const map = {
                 '緊急通報': 'bg-rose-100 text-rose-700',
-                '福利補助': 'bg-emerald-100 text-emerald-700',
+                '福利補助': 'bg-indigo-100 text-indigo-700',
                 '活動訊息': 'bg-amber-100 text-amber-700',
                 '服務公告': 'bg-sky-100 text-sky-700'
             };
-            return map[cat] || 'bg-slate-100 text-slate-600';
+            return map[category] || 'bg-slate-100 text-slate-600';
+        }
+
+        function getActiveAnnouncements() {
+            const today = new Date().toISOString().slice(0, 10);
+            return [...(state.announcements || [])]
+                .filter(a => (!a.startDate || a.startDate <= today) && (!a.endDate || a.endDate >= today))
+                .sort((a, b) => {
+                    const aScore = (a.category === '緊急通報' ? 2 : 0) + (a.pinned ? 1 : 0);
+                    const bScore = (b.category === '緊急通報' ? 2 : 0) + (b.pinned ? 1 : 0);
+                    return bScore - aScore;
+                });
+        }
+
+        function renderPublicAnnouncementCarousel() {
+            const pubCount = document.getElementById('public-ann-count');
+            const pubList = document.getElementById('public-ann-list');
+            const pubDots = document.getElementById('public-ann-dots');
+            const active = getActiveAnnouncements();
+
+            if (pubCount) pubCount.textContent = `${active.length} 則公告`;
+            if (!pubList) return;
+
+            if (active.length === 0) {
+                pubList.innerHTML = '<p class="text-xs text-slate-400 text-center py-5">目前暫無排程中之公告</p>';
+                if (pubDots) pubDots.innerHTML = '';
+                return;
+            }
+
+            if (annIndex >= active.length) annIndex = 0;
+            const a = active[annIndex];
+            const isEmerg = a.category === '緊急通報';
+
+            pubList.innerHTML = `
+                <div class="rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2 transition-all animate-fade-in ${isEmerg ? 'bg-rose-50 border-2 border-rose-500 shadow-sm' : 'bg-slate-50 border border-slate-200/80'}">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${isEmerg ? '<span class="text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full animate-pulse">🚨 緊急優先</span>' : ''}
+                            ${a.pinned ? '<span class="text-[10px] font-bold bg-civic-600 text-white px-2 py-0.5 rounded">置頂</span>' : ''}
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded ${getAnnBadgeClass(a.category)}">${a.category}</span>
+                            <h4 class="text-xs sm:text-sm font-black ${isEmerg ? 'text-rose-900' : 'text-slate-800'}">${a.title}</h4>
+                        </div>
+                        <p class="text-xs leading-relaxed ${isEmerg ? 'text-rose-800 font-medium' : 'text-slate-600'}">${a.content}</p>
+                    </div>
+                    <span class="text-[11px] shrink-0 ${isEmerg ? 'text-rose-600 font-bold' : 'text-slate-400'}">${a.date}</span>
+                </div>
+            `;
+
+            if (pubDots) {
+                pubDots.innerHTML = active.map((item, i) => `
+                    <button onclick="annIndex=${i}; renderPublicAnnouncementCarousel();" class="h-1.5 rounded-full transition-all ${i === annIndex ? (item.category === '緊急通報' ? 'bg-rose-600 w-5' : 'bg-civic-600 w-5') : 'bg-slate-300 w-1.5'}"></button>
+                `).join('');
+            }
+
+            if (annTimer) clearInterval(annTimer);
+            if (active.length > 1) {
+                annTimer = setInterval(() => { nextAnnSlide(); }, 4500);
+            }
+        }
+
+        function nextAnnSlide() {
+            const active = getActiveAnnouncements();
+            if (!active.length) return;
+            annIndex = (annIndex + 1) % active.length;
+            renderPublicAnnouncementCarousel();
+        }
+
+        function prevAnnSlide() {
+            const active = getActiveAnnouncements();
+            if (!active.length) return;
+            annIndex = (annIndex - 1 + active.length) % active.length;
+            renderPublicAnnouncementCarousel();
+        }
+
+        function renderAnnouncements() {
+            const list = [...(state.announcements || [])].sort((a, b) => {
+                const aScore = (a.category === '緊急通報' ? 2 : 0) + (a.pinned ? 1 : 0);
+                const bScore = (b.category === '緊急通報' ? 2 : 0) + (b.pinned ? 1 : 0);
+                return bScore - aScore;
+            });
+            const admList = document.getElementById('admin-ann-list');
+
+            renderPublicAnnouncementCarousel();
+
+            if (admList) {
+                admList.innerHTML = list.map(a => {
+                    const idx = state.announcements.findIndex(x => x.id === a.id);
+                    const isEmerg = a.category === '緊急通報';
+                    return `
+                        <div class="civic-card rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 ${isEmerg ? 'border-rose-300 bg-rose-50/40' : ''}">
+                            <div class="space-y-1 flex-1 min-w-[200px]">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${isEmerg ? '<span class="text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full">🚨 緊急優先</span>' : ''}
+                                    ${a.pinned ? '<span class="text-[10px] font-bold bg-civic-600 text-white px-2 py-0.5 rounded">置頂</span>' : ''}
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${getAnnBadgeClass(a.category)}">${a.category}</span>
+                                    <span class="text-[11px] text-slate-400">排程：${a.startDate || '不限'} ～ ${a.endDate || '不限'}</span>
+                                </div>
+                                <h4 class="text-sm font-bold text-slate-800">${a.title}</h4>
+                                <p class="text-xs text-slate-500">${a.content}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="state.announcements[${idx}].pinned = !state.announcements[${idx}].pinned; saveState(); renderAnnouncements();" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-50">${a.pinned ? '取消置頂' : '設為置頂'}</button>
+                                <button onclick="state.announcements.splice(${idx},1); saveState(); renderAnnouncements(); showToast('已刪除公告','warning');" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100">刪除</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function addAnnouncement() {
+            const category = document.getElementById('ann-category').value;
+            const title = document.getElementById('ann-title').value.trim();
+            const content = document.getElementById('ann-content').value.trim();
+            const startDate = document.getElementById('ann-start').value;
+            const endDate = document.getElementById('ann-end').value;
+            const pinned = document.getElementById('ann-pinned').checked;
+            if (!title || !content) { showToast('請輸入公告標題與內容', 'warning'); return; }
+            const today = new Date().toISOString().slice(0, 10);
+            state.announcements.unshift({ id: 'A-' + Date.now(), category, title, content, date: today, startDate, endDate, pinned });
+            annIndex = 0;
+            saveState();
+            renderAnnouncements();
+            document.getElementById('ann-title').value = '';
+            document.getElementById('ann-content').value = '';
+            document.getElementById('ann-start').value = '';
+            document.getElementById('ann-end').value = '';
+            document.getElementById('ann-pinned').checked = false;
+            showToast('公告已發布並依排程同步至前台！', 'success');
         }
 
         function renderAnnouncements() {
@@ -1309,7 +1511,79 @@
             renderBannerList();
             renderAnnouncements();
             renderPublicCarousel();
+            renderAssistants();
             if (!document.getElementById('admin-view').classList.contains('hidden')) renderCharts();
+        }
+
+        // ==========================================
+        // 助理管理（新增 / 刪除 / 切換值班）
+        // ==========================================
+        function openAssistantModal() {
+            renderAssistants();
+            document.getElementById('assistant-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeAssistantModal() {
+            document.getElementById('assistant-modal').classList.add('hidden');
+        }
+
+        function renderAssistants() {
+            const display = document.getElementById('current-assistant-display');
+            if (display) display.textContent = `${state.currentAssistant}（值班中）`;
+
+            const listEl = document.getElementById('assistant-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = state.assistants.map((name, i) => {
+                const isCurrent = name === state.currentAssistant;
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isCurrent ? 'border-civic-300 bg-civic-50/70' : 'border-slate-200 bg-slate-50'}">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-800">${name}</span>
+                            ${isCurrent ? '<span class="text-[10px] font-bold bg-civic-600 text-white px-2 py-0.5 rounded-full">值班中</span>' : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${!isCurrent ? `<button onclick="setCurrentAssistant('${name.replace(/'/g, "\\'")}')" class="text-[11px] font-bold text-civic-700 bg-white border border-civic-200 hover:bg-civic-100 px-2.5 py-1 rounded-lg">設為值班</button>` : ''}
+                            <button onclick="deleteAssistant(${i})" class="text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg">刪除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addAssistant() {
+            const input = document.getElementById('new-assistant-name');
+            const name = input.value.trim();
+            if (!name) { showToast('請輸入助理姓名', 'warning'); return; }
+            if (state.assistants.includes(name)) { showToast('此助理已存在清單中', 'warning'); return; }
+            state.assistants.push(name);
+            state.currentAssistant = name;
+            input.value = '';
+            saveState();
+            renderAssistants();
+            showToast(`已新增並切換為「${name}」值班！`, 'success');
+        }
+
+        function setCurrentAssistant(name) {
+            state.currentAssistant = name;
+            saveState();
+            renderAssistants();
+            showToast(`已切換為「${name}」值班中`, 'info');
+        }
+
+        function deleteAssistant(index) {
+            if (state.assistants.length <= 1) {
+                showToast('系統至少需保留一位值班助理', 'warning');
+                return;
+            }
+            const removed = state.assistants.splice(index, 1)[0];
+            if (state.currentAssistant === removed) {
+                state.currentAssistant = state.assistants[0];
+            }
+            saveState();
+            renderAssistants();
+            showToast(`已刪除助理「${removed}」`, 'warning');
         }
 
         window.onload = function () {
