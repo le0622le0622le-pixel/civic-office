@@ -98,6 +98,22 @@
             <div id="public-carousel-dots" class="absolute bottom-3 right-4 flex items-center gap-1.5"></div>
         </section>
 
+        <!-- 新增：前台最新公告欄 -->
+        <section id="public-announcement-board" class="civic-card rounded-2xl p-4 sm:p-5 shadow-sm border-civic-100 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="text-sm sm:text-base font-black text-civic-950 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="megaphone" class="w-4 h-4"></i>
+                    </span>
+                    最新服務與政策公告欄
+                </h3>
+                <span id="public-ann-count" class="text-[11px] font-bold bg-civic-50 text-civic-700 px-2.5 py-0.5 rounded-full">0 則公告</span>
+            </div>
+            <div id="public-ann-list" class="space-y-2.5">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </section>
+
         <!-- 前台標題與雙分頁切換 -->
         <div class="text-center space-y-2">
             <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-civic-100 text-civic-700 px-3 py-1 rounded-full">
@@ -219,6 +235,9 @@
             </button>
             <button onclick="switchAdminTab('banners')" id="nav-banners" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap text-slate-600 hover:bg-slate-50">
                 <i data-lucide="images" class="w-4 h-4"></i> 廣告輪播排程
+            </button>
+            <button onclick="switchAdminTab('announcements')" id="nav-announcements" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i data-lucide="megaphone" class="w-4 h-4"></i> 公告欄管理
             </button>
             <button onclick="switchAdminTab('media')" id="nav-media" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap text-slate-600 hover:bg-slate-50">
                 <i data-lucide="sparkles" class="w-4 h-4"></i> 活動照片與 AI 發文
@@ -396,6 +415,44 @@
                 <div id="banner-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
+            <!-- 新增：分頁 4.5 - 公告欄管理 -->
+            <section id="tab-announcements" class="admin-tab hidden space-y-5">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">前台公告欄管理</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">新增或修改的公告會即時同步顯示於「前台：民眾陳情網」的公告欄</p>
+                </div>
+
+                <div class="civic-card rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">公告分類</label>
+                            <select id="ann-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="服務公告">服務公告</option>
+                                <option value="緊急通報">緊急通報</option>
+                                <option value="活動訊息">活動訊息</option>
+                                <option value="福利補助">福利補助</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">公告標題</label>
+                            <input type="text" id="ann-title" placeholder="例如：本週六服務處免費法律諮詢時間調整" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">公告內容</label>
+                        <textarea id="ann-content" rows="2" placeholder="輸入詳細時間、地點或注意事項..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="ann-pinned" class="rounded text-civic-600"> 設為置頂公告
+                        </label>
+                        <button onclick="addAnnouncement()" class="bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-sm">+ 發布並同步前台</button>
+                    </div>
+                </div>
+
+                <div id="admin-ann-list" class="space-y-3"></div>
+            </section>
+
             <!-- 分頁 5：活動照片與 AI 發文 -->
             <section id="tab-media" class="admin-tab hidden space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -521,6 +578,24 @@
                     active: true,
                     imageData: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f2942"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="1200" height="400" fill="url(#g)"/><text x="70" y="170" fill="#fff" font-size="44" font-weight="bold" font-family="sans-serif">呂文松市民代表服務處</text><text x="70" y="235" fill="#bae6fd" font-size="26" font-family="sans-serif">傾聽鄉親心聲・即時追蹤案件・用心為苗栗打拚</text></svg>`)
                 }
+            ],
+            announcements: [
+                {
+                    id: 'A-1',
+                    category: '福利補助',
+                    title: '苗栗縣65歲以上長者健保補助提醒',
+                    content: '設籍苗栗縣滿1年以上且符合資格之長輩，由縣府主動審核補助，免自行前往公所申請。',
+                    date: '2026-12-19',
+                    pinned: true
+                },
+                {
+                    id: 'A-2',
+                    category: '服務公告',
+                    title: '服務處每週三下午提供免費法律諮詢',
+                    content: '歡迎有需要的鄉親提前來電預約，或直接攜帶相關文件至服務處由專業律師團隊協助。',
+                    date: '2026-12-18',
+                    pinned: false
+                }
             ]
         };
 
@@ -536,7 +611,11 @@
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (!Array.isArray(parsed.announcements)) parsed.announcements = defaultState.announcements;
+                    return parsed;
+                }
             } catch (e) {}
             return JSON.parse(JSON.stringify(defaultState));
         }
@@ -891,8 +970,83 @@
         }
 
         // ==========================================
-        // 後台：陳情 SOP、公文生成與狀態推進
+        // 前台公告欄與後台公告管理
         // ==========================================
+        function getAnnBadgeClass(cat) {
+            const map = {
+                '緊急通報': 'bg-rose-100 text-rose-700',
+                '福利補助': 'bg-emerald-100 text-emerald-700',
+                '活動訊息': 'bg-amber-100 text-amber-700',
+                '服務公告': 'bg-sky-100 text-sky-700'
+            };
+            return map[cat] || 'bg-slate-100 text-slate-600';
+        }
+
+        function renderAnnouncements() {
+            const list = [...(state.announcements || [])].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+            const pubCount = document.getElementById('public-ann-count');
+            const pubList = document.getElementById('public-ann-list');
+            const admList = document.getElementById('admin-ann-list');
+
+            if (pubCount) pubCount.textContent = `${list.length} 則公告`;
+            if (pubList) {
+                pubList.innerHTML = list.length === 0
+                    ? '<p class="text-xs text-slate-400 text-center py-3">目前暫無最新公告</p>'
+                    : list.map(a => `
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${a.pinned ? '<span class="text-[10px] font-bold bg-civic-600 text-white px-2 py-0.5 rounded">置頂</span>' : ''}
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${getAnnBadgeClass(a.category)}">${a.category}</span>
+                                    <h4 class="text-xs sm:text-sm font-bold text-slate-800">${a.title}</h4>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">${a.content}</p>
+                            </div>
+                            <span class="text-[11px] text-slate-400 shrink-0">${a.date}</span>
+                        </div>
+                    `).join('');
+            }
+
+            if (admList) {
+                admList.innerHTML = list.map(a => {
+                    const idx = state.announcements.findIndex(x => x.id === a.id);
+                    return `
+                        <div class="civic-card rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                            <div class="space-y-1 flex-1 min-w-[200px]">
+                                <div class="flex items-center gap-1.5">
+                                    ${a.pinned ? '<span class="text-[10px] font-bold bg-civic-600 text-white px-2 py-0.5 rounded">置頂</span>' : ''}
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${getAnnBadgeClass(a.category)}">${a.category}</span>
+                                    <span class="text-[11px] text-slate-400">${a.date}</span>
+                                </div>
+                                <h4 class="text-sm font-bold text-slate-800">${a.title}</h4>
+                                <p class="text-xs text-slate-500">${a.content}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="state.announcements[${idx}].pinned = !state.announcements[${idx}].pinned; saveState(); renderAnnouncements();" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-50">${a.pinned ? '取消置頂' : '設為置頂'}</button>
+                                <button onclick="state.announcements.splice(${idx},1); saveState(); renderAnnouncements(); showToast('已刪除公告','warning');" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100">刪除</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function addAnnouncement() {
+            const category = document.getElementById('ann-category').value;
+            const title = document.getElementById('ann-title').value.trim();
+            const content = document.getElementById('ann-content').value.trim();
+            const pinned = document.getElementById('ann-pinned').checked;
+            if (!title || !content) { showToast('請輸入公告標題與內容', 'warning'); return; }
+            const today = new Date().toISOString().slice(0, 10);
+            state.announcements.unshift({ id: 'A-' + Date.now(), category, title, content, date: today, pinned });
+            saveState();
+            renderAnnouncements();
+            document.getElementById('ann-title').value = '';
+            document.getElementById('ann-content').value = '';
+            document.getElementById('ann-pinned').checked = false;
+            showToast('公告已發布並同步至前台！', 'success');
+        }
+
         function getStatusBadgeClass(status) {
             const map = {
                 '新進': 'bg-rose-100 text-rose-700',
@@ -1153,6 +1307,7 @@
             renderPetitionDetail();
             renderSchedules();
             renderBannerList();
+            renderAnnouncements();
             renderPublicCarousel();
             if (!document.getElementById('admin-view').classList.contains('hidden')) renderCharts();
         }
