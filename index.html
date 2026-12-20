@@ -172,15 +172,29 @@
                         <h2 class="text-xl font-black text-slate-800">陳情處理 SOP 與公文派案</h2>
                         <p class="text-xs text-slate-500">支援選擇／新增苗栗市公所、苗栗縣政府與公用事業單位，並可列印正式公文</p>
                     </div>
-                    <button onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
-                        <i data-lucide="printer" class="w-4 h-4"></i> 列印正式公文 (A4)
-                    </button>
+                    <div class="no-print flex flex-wrap items-center gap-2">
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-300 rounded-xl px-3 py-2 cursor-pointer">
+                            <input id="sop-mask-pii" type="checkbox" onchange="updateCurrentPetitionPreview()" class="rounded border-slate-300 text-sky-600">
+                            列印時自動遮蔽陳情人個資
+                        </label>
+                        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4"></i> 列印正式公文 (A4)
+                        </button>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                     <!-- 案件清單 -->
                     <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 max-h-[600px] overflow-y-auto">
                         <h3 class="text-xs font-bold text-slate-500 uppercase">陳情案件列表</h3>
+                        <input id="sop-search" type="text" oninput="renderPetitionList()" placeholder="搜尋案號、主旨或里別..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                        <select id="sop-filter-status" onchange="renderPetitionList()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                            <option value="全部">全部狀態</option>
+                            <option value="新進">新進</option>
+                            <option value="AI分派中">AI分派中</option>
+                            <option value="會勘中">會勘中</option>
+                            <option value="已結案">已結案</option>
+                        </select>
                         <div id="petition-list" class="space-y-2"></div>
                     </div>
 
@@ -193,12 +207,15 @@
                                     <span id="sop-case-id" class="text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded"></span>
                                     <h3 id="sop-case-title" class="text-lg font-bold text-slate-800 mt-1"></h3>
                                 </div>
-                                <select id="sop-status" onchange="updateCurrentPetition()" class="no-print border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold">
-                                    <option value="新進">新進</option>
-                                    <option value="AI分派中">AI分派中</option>
-                                    <option value="會勘中">會勘中</option>
-                                    <option value="已結案">已結案</option>
-                                </select>
+                                <div class="no-print flex items-center gap-2">
+                                    <select id="sop-status" onchange="updateCurrentPetition()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold">
+                                        <option value="新進">新進</option>
+                                        <option value="AI分派中">AI分派中</option>
+                                        <option value="會勘中">會勘中</option>
+                                        <option value="已結案">已結案</option>
+                                    </select>
+                                    <button onclick="deleteCurrentPetition()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">刪除</button>
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -232,6 +249,7 @@
                                 <p class="text-center font-black text-base tracking-widest">苗栗市代表會 呂文松代表服務處 函</p>
                                 <p><strong>正本：</strong><span id="doc-primary"></span></p>
                                 <p><strong>副本：</strong><span id="doc-secondary"></span></p>
+                                <p><strong>陳情人：</strong><span id="doc-pii"></span></p>
                                 <p><strong>主旨：</strong>有關 <span id="doc-district"></span>「<span id="doc-title"></span>」一案，請 貴單位惠予派員會勘並妥善處置，請 查照。</p>
                                 <p><strong>說明：</strong><span id="doc-desc"></span></p>
                             </div>
@@ -243,30 +261,72 @@
             <!-- 3. 行程登記與管理 -->
             <section id="panel-schedule" class="hidden space-y-5">
                 <h2 class="text-xl font-black text-slate-800">行程登記與管理</h2>
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
-                    <input id="sch-date" type="date" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <input id="sch-title" type="text" placeholder="行程名稱（如：北苗里會勘）" class="sm:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <button onclick="addSchedule()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-4 py-2 text-sm font-bold">+ 新增行程</button>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input id="sch-date" type="date" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        <input id="sch-time" type="time" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        <input id="sch-location" type="text" placeholder="地點（如：北苗里活動中心）" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <input id="sch-title" type="text" placeholder="行程名稱（匯入檔案或圖片將自動帶入檔名）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <textarea id="sch-note" rows="2" placeholder="備註事項、聯絡人或會勘重點..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <label class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
+                            <i data-lucide="upload" class="w-4 h-4"></i> 匯入檔案／圖片／照片（自動帶入）
+                            <input id="sch-file" type="file" accept="image/*,.pdf,.doc,.docx" onchange="handleScheduleFile(event)" class="hidden">
+                        </label>
+                        <button onclick="addSchedule()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-5 py-2 text-sm font-bold">+ 新增行程</button>
+                    </div>
+                    <div id="sch-file-preview" class="hidden flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs"></div>
                 </div>
                 <div id="schedule-list" class="space-y-2"></div>
             </section>
 
             <!-- 4. 廣告輪播排程 -->
             <section id="panel-banner" class="hidden space-y-5">
-                <h2 class="text-xl font-black text-slate-800">廣告輪播排程</h2>
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap gap-3">
-                    <input id="banner-text" type="text" placeholder="輸入前台輪播標題文字..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <button onclick="addBanner()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-4 py-2 text-sm font-bold">+ 新增輪播</button>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-xl font-black text-slate-800">廣告輪播排程</h2>
+                    <div class="flex items-center gap-2 text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-1.5">
+                        <span class="text-slate-600">輪播秒數（預設 10 秒）</span>
+                        <input id="banner-interval" type="number" min="2" max="60" value="10" onchange="updateCarouselIntervals()" class="w-14 border border-slate-300 rounded-lg px-2 py-0.5 text-center">
+                        <span class="text-slate-500">秒</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <input id="banner-text" type="text" placeholder="輸入前台輪播標題文字..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <label class="flex items-center gap-2">起日：<input id="banner-start" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
+                        <label class="flex items-center gap-2">迄日：<input id="banner-end" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <label class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
+                            <i data-lucide="image-plus" class="w-4 h-4"></i> 匯入廣告圖片／照片
+                            <input id="banner-file" type="file" accept="image/*" onchange="handleBannerFile(event)" class="hidden">
+                        </label>
+                        <button onclick="addBanner()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-5 py-2 text-sm font-bold">+ 新增輪播</button>
+                    </div>
+                    <div id="banner-file-preview" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2"></div>
                 </div>
                 <div id="banner-list" class="space-y-2"></div>
             </section>
 
             <!-- 5. 公告欄管理 -->
             <section id="panel-announce" class="hidden space-y-5">
-                <h2 class="text-xl font-black text-slate-800">公告欄管理</h2>
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap gap-3">
-                    <input id="announce-text" type="text" placeholder="輸入最新服務處公告..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <button onclick="addAnnounce()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-4 py-2 text-sm font-bold">+ 發布公告</button>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-xl font-black text-slate-800">公告欄管理</h2>
+                    <div class="flex items-center gap-2 text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-1.5">
+                        <span class="text-slate-600">輪播秒數（預設 10 秒）</span>
+                        <input id="announce-interval" type="number" min="2" max="60" value="10" onchange="updateCarouselIntervals()" class="w-14 border border-slate-300 rounded-lg px-2 py-0.5 text-center">
+                        <span class="text-slate-500">秒</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <input id="announce-text" type="text" placeholder="輸入最新服務處公告..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
+                        <label class="flex items-center gap-2">起日：<input id="announce-start" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
+                        <label class="flex items-center gap-2">迄日：<input id="announce-end" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
+                        <label class="flex items-center gap-1.5 font-bold text-rose-600 cursor-pointer"><input id="announce-urgent" type="checkbox" class="rounded"> 緊急置頂公告</label>
+                    </div>
+                    <button onclick="addAnnounce()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-5 py-2 text-sm font-bold">+ 發布公告</button>
                 </div>
                 <div id="announce-list" class="space-y-2"></div>
             </section>
@@ -287,48 +347,77 @@
     </div>
 
     <!-- 前台：民眾陳情網（強制驗證個資） -->
-    <div id="view-public" class="hidden max-w-2xl w-full mx-auto px-4 py-8 space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <h2 class="text-xl font-black text-slate-800">線上民眾陳情表單</h2>
-            <p class="text-xs text-rose-600 font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-                ※ 提醒：為利後續案件追蹤與回報，姓名、聯絡電話（至少 7 碼數字）、電子信箱皆為必填個資，未填寫完整無法受理陳情。
-            </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="text-xs font-bold text-slate-700">稱呼（姓名） *</label>
-                    <input id="pub-name" type="text" placeholder="例：王小明" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+    <div id="view-public" class="hidden w-full py-6 space-y-6">
+        <!-- 前台輪播公告（全版面） -->
+        <div class="w-full px-4 sm:px-6 lg:px-8">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm w-full">
+                <span class="shrink-0 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">最新公告</span>
+                <p id="pub-announce-text" class="text-xs sm:text-sm font-bold text-amber-900 truncate flex-1">載入中...</p>
+                <span id="pub-announce-idx" class="text-[10px] text-amber-600 shrink-0 font-bold">1/1</span>
+            </div>
+        </div>
+
+        <!-- 前台輪播廣告橫幅（全版面） -->
+        <div class="w-full px-4 sm:px-6 lg:px-8">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-900 to-sky-700 text-white rounded-2xl p-6 sm:p-10 shadow-md relative overflow-hidden w-full">
+                <img id="pub-banner-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-35">
+                <div class="relative z-10 flex items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200">服務處宣傳焦點</span>
+                        <h3 id="pub-banner-text" class="text-lg sm:text-2xl font-black tracking-wide">載入中...</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="stepPublicBanner(-1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-base font-bold">‹</button>
+                        <button onclick="stepPublicBanner(1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-base font-bold">›</button>
+                    </div>
+                </div>
+                <div id="pub-banner-dots" class="relative z-10 flex items-center gap-1.5 mt-5"></div>
+            </div>
+        </div>
+
+        <div class="max-w-3xl w-full mx-auto px-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <h2 class="text-xl font-black text-slate-800">線上民眾陳情表單</h2>
+                <p class="text-xs text-rose-600 font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                    ※ 提醒：為利後續案件追蹤與回報，姓名、聯絡電話（至少 7 碼數字）、電子信箱皆為必填個資，未填寫完整無法受理陳情。
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-bold text-slate-700">稱呼（姓名） *</label>
+                        <input id="pub-name" type="text" placeholder="例：王小明" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700">聯絡電話 *</label>
+                        <input id="pub-phone" type="tel" placeholder="例：0912345678" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+                    </div>
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-700">聯絡電話 *</label>
-                    <input id="pub-phone" type="tel" placeholder="例：0912345678" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+                    <label class="text-xs font-bold text-slate-700">電子信箱 Email *</label>
+                    <input id="pub-email" type="email" placeholder="例：example@gmail.com" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
                 </div>
-            </div>
-            <div>
-                <label class="text-xs font-bold text-slate-700">電子信箱 Email *</label>
-                <input id="pub-email" type="email" placeholder="例：example@gmail.com" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-bold text-slate-700">里別</label>
+                        <select id="pub-district" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1 bg-white">
+                            <option>北苗里</option><option>上苗里</option><option>嘉盛里</option>
+                            <option>嘉新里</option><option>福安里</option><option>清華里</option><option>福星里</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700">案件主旨 *</label>
+                        <input id="pub-title" type="text" placeholder="例：國華地下道旁路燈不亮" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+                    </div>
+                </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-700">里別</label>
-                    <select id="pub-district" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1 bg-white">
-                        <option>北苗里</option><option>上苗里</option><option>嘉盛里</option>
-                        <option>嘉新里</option><option>福安里</option><option>清華里</option><option>福星里</option>
-                    </select>
+                    <label class="text-xs font-bold text-slate-700">詳細說明</label>
+                    <textarea id="pub-desc" rows="3" placeholder="請描述問題位置與狀況..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1"></textarea>
                 </div>
-                <div>
-                    <label class="text-xs font-bold text-slate-700">案件主旨 *</label>
-                    <input id="pub-title" type="text" placeholder="例：國華地下道旁路燈不亮" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
-                </div>
+                <p id="pub-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-2.5 rounded-lg"></p>
+                <p id="pub-success" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg"></p>
+                <button onclick="submitPetition()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">
+                    確認送出陳情
+                </button>
             </div>
-            <div>
-                <label class="text-xs font-bold text-slate-700">詳細說明</label>
-                <textarea id="pub-desc" rows="3" placeholder="請描述問題位置與狀況..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1"></textarea>
-            </div>
-            <p id="pub-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-2.5 rounded-lg"></p>
-            <p id="pub-success" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg"></p>
-            <button onclick="submitPetition()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">
-                確認送出陳情
-            </button>
         </div>
     </div>
 
@@ -352,14 +441,86 @@
             petitions: [],
             customUnits: [],
             schedules: [],
-            banners: ['歡迎使用呂文松市民代表 AI 智慧辦公室'],
-            announces: ['服務處週一至週五 08:30-17:30 提供免費法律諮詢與陳情收件']
+            banners: [{ text: '歡迎使用呂文松市民代表 AI 智慧辦公室', img: '', start: '', end: '' }],
+            announces: [{ text: '服務處週一至週五 08:30-17:30 提供免費法律諮詢與陳情收件', start: '', end: '', urgent: false }],
+            bannerIntervalSec: 10,
+            announceIntervalSec: 10
         };
+        if (!state.bannerIntervalSec) state.bannerIntervalSec = 10;
+        if (!state.announceIntervalSec) state.announceIntervalSec = 10;
+        let pendingSchFile = null;
+        let pendingBannerImg = '';
         let selectedPetitionId = null;
         let selectedDistrictKey = 'beimiao';
+        let pubBannerIdx = 0;
+        let pubAnnounceIdx = 0;
+        let pubBannerTimer = null;
+        let pubAnnounceTimer = null;
 
         function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('儲存狀態失敗：', e);
+            }
+        }
+
+        function normalizeBanner(b) {
+            return typeof b === 'string' ? { text: b, img: '', start: '', end: '' } : b;
+        }
+        function normalizeAnnounce(a) {
+            return typeof a === 'string' ? { text: a, start: '', end: '', urgent: false } : a;
+        }
+
+        function updateCarouselIntervals() {
+            const bi = parseInt(document.getElementById('banner-interval').value, 10);
+            const ai = parseInt(document.getElementById('announce-interval').value, 10);
+            state.bannerIntervalSec = (bi >= 2 && bi <= 60) ? bi : 10;
+            state.announceIntervalSec = (ai >= 2 && ai <= 60) ? ai : 10;
+            saveState();
+            startPublicCarousel();
+        }
+
+        function renderPublicCarousel() {
+            const rawBanners = (state.banners && state.banners.length > 0) ? state.banners : [{ text: '歡迎使用呂文松市民代表 AI 智慧辦公室', img: '' }];
+            const banners = rawBanners.map(normalizeBanner);
+            const rawAnnounces = (state.announces && state.announces.length > 0) ? state.announces : [{ text: '目前無最新公告', urgent: false }];
+            const announces = rawAnnounces.map(normalizeAnnounce);
+
+            pubBannerIdx = ((pubBannerIdx % banners.length) + banners.length) % banners.length;
+            pubAnnounceIdx = ((pubAnnounceIdx % announces.length) + announces.length) % announces.length;
+
+            const curB = banners[pubBannerIdx];
+            const bText = document.getElementById('pub-banner-text');
+            const bImg = document.getElementById('pub-banner-img');
+            const bDots = document.getElementById('pub-banner-dots');
+            if (bText) bText.textContent = curB.text || '';
+            if (bImg) {
+                if (curB.img) { bImg.src = curB.img; bImg.classList.remove('hidden'); }
+                else { bImg.classList.add('hidden'); }
+            }
+            if (bDots) {
+                bDots.innerHTML = banners.map((_, i) => `<button onclick="pubBannerIdx=${i};renderPublicCarousel()" class="h-1.5 rounded-full transition-all ${i === pubBannerIdx ? 'w-6 bg-white' : 'w-2 bg-white/40'}"></button>`).join('');
+            }
+
+            const curA = announces[pubAnnounceIdx];
+            const aText = document.getElementById('pub-announce-text');
+            const aIdx = document.getElementById('pub-announce-idx');
+            if (aText) aText.textContent = (curA.urgent ? '【緊急】' : '') + (curA.text || '');
+            if (aIdx) aIdx.textContent = `${pubAnnounceIdx + 1}/${announces.length}`;
+        }
+
+        function stepPublicBanner(dir) {
+            pubBannerIdx += dir;
+            renderPublicCarousel();
+        }
+
+        function startPublicCarousel() {
+            if (pubBannerTimer) clearInterval(pubBannerTimer);
+            if (pubAnnounceTimer) clearInterval(pubAnnounceTimer);
+            renderPublicCarousel();
+            pubBannerTimer = setInterval(() => { pubBannerIdx += 1; renderPublicCarousel(); }, (state.bannerIntervalSec || 10) * 1000);
+            pubAnnounceTimer = setInterval(() => { pubAnnounceIdx += 1; renderPublicCarousel(); }, (state.announceIntervalSec || 10) * 1000);
         }
 
         function switchMode(mode) {
@@ -372,6 +533,7 @@
                 ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition'
                 : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
             if (mode === 'admin') renderAll();
+            else startPublicCarousel();
         }
 
         function switchTab(tab) {
@@ -448,11 +610,18 @@
 
         function renderPetitionList() {
             const box = document.getElementById('petition-list');
-            if (state.petitions.length === 0) {
-                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">尚無陳情案件</p>';
+            const kw = (document.getElementById('sop-search')?.value || '').trim().toLowerCase();
+            const fStatus = document.getElementById('sop-filter-status')?.value || '全部';
+            const filtered = state.petitions.filter(p => {
+                const matchStatus = fStatus === '全部' || p.status === fStatus;
+                const matchKw = !kw || [p.id, p.title, p.district, p.name].some(v => String(v || '').toLowerCase().includes(kw));
+                return matchStatus && matchKw;
+            });
+            if (filtered.length === 0) {
+                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">無符合條件的陳情案件</p>';
                 return;
             }
-            box.innerHTML = state.petitions.map(p => `
+            box.innerHTML = filtered.map(p => `
                 <button onclick="openPetition('${p.id}')" class="w-full text-left p-3 rounded-xl border ${p.id === selectedPetitionId ? 'border-sky-500 bg-sky-50' : 'border-slate-200 hover:bg-slate-50'}">
                     <div class="flex justify-between text-[11px] font-bold">
                         <span class="text-sky-700">${p.district}</span>
@@ -461,6 +630,100 @@
                     <p class="text-sm font-bold text-slate-800 truncate mt-0.5">${p.title}</p>
                 </button>
             `).join('');
+        }
+
+        function updateCurrentPetitionPreview() {
+            const p = state.petitions.find(x => x.id === selectedPetitionId);
+            if (!p) return;
+            const mask = document.getElementById('sop-mask-pii')?.checked;
+            const piiEl = document.getElementById('doc-pii');
+            if (piiEl) {
+                piiEl.textContent = mask ? '（個資已依規定遮蔽）' : `${p.name}（電話：${p.phone}｜Email：${p.email}）`;
+            }
+        }
+
+        function updateCurrentPetition() {
+            const p = state.petitions.find(x => x.id === selectedPetitionId);
+            if (!p) return;
+            p.status = document.getElementById('sop-status').value;
+            p.primaryUnit = document.getElementById('sop-primary-unit').value;
+            p.secondaryUnit = document.getElementById('sop-secondary-unit').value;
+            saveState();
+            openPetition(p.id);
+            renderDashboard();
+        }
+
+        function selectDistrict(key) {
+            selectedDistrictKey = DIST_MAP[key] ? key : 'beimiao';
+            const distName = DIST_MAP[selectedDistrictKey];
+            const distCases = state.petitions.filter(p => String(p.district || '').includes(distName));
+
+            Object.keys(DIST_MAP).forEach(k => {
+                const rect = document.getElementById(`rect-${k}`);
+                if (rect) rect.setAttribute('stroke-width', k === selectedDistrictKey ? '4' : '2');
+            });
+
+            const nameEl = document.getElementById('map-detail-name');
+            const countEl = document.getElementById('map-detail-count');
+            const listEl = document.getElementById('map-detail-list');
+            if (nameEl) nameEl.textContent = distName;
+            if (countEl) countEl.textContent = `目前案件：${distCases.length} 件`;
+            if (listEl) {
+                if (distCases.length === 0) {
+                    listEl.innerHTML = `<li class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-400 text-center">${distName}目前無陳情案件</li>`;
+                } else {
+                    listEl.innerHTML = distCases.map(c => `
+                        <li class="bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-between gap-2">
+                            <span class="truncate font-bold text-slate-700">${String(c.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                            <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">${c.status || '新進'}</span>
+                        </li>
+                    `).join('');
+                }
+            }
+        }
+
+        function renderDashboard() {
+            const total = state.petitions.length;
+            const closed = state.petitions.filter(p => p.status === '已結案').length;
+            const active = total - closed;
+            const pending = state.petitions.filter(p => p.status === '新進').length;
+
+            const kpiTotal = document.getElementById('kpi-total');
+            const kpiActive = document.getElementById('kpi-active');
+            const kpiClosed = document.getElementById('kpi-closed');
+            const kpiSchedules = document.getElementById('kpi-schedules');
+            const badgePending = document.getElementById('badge-pending');
+
+            if (kpiTotal) kpiTotal.textContent = total;
+            if (kpiActive) kpiActive.textContent = active;
+            if (kpiClosed) kpiClosed.textContent = closed;
+            if (kpiSchedules) kpiSchedules.textContent = state.schedules.length;
+            if (badgePending) badgePending.textContent = pending;
+
+            Object.keys(DIST_MAP).forEach(k => {
+                const name = DIST_MAP[k];
+                const c = state.petitions.filter(p => String(p.district || '').includes(name)).length;
+                const countEl = document.getElementById(`count-${k}`);
+                if (countEl) countEl.textContent = `${c} 件`;
+                const rect = document.getElementById(`rect-${k}`);
+                if (rect) {
+                    if (c >= 5) { rect.setAttribute('fill', '#fda4af'); rect.setAttribute('stroke', '#e11d48'); }
+                    else if (c >= 3) { rect.setAttribute('fill', '#fde68a'); rect.setAttribute('stroke', '#d97706'); }
+                    else if (c >= 1) { rect.setAttribute('fill', '#bae6fd'); rect.setAttribute('stroke', '#0284c7'); }
+                    else { rect.setAttribute('fill', '#f1f5f9'); rect.setAttribute('stroke', '#94a3b8'); }
+                }
+            });
+
+            selectDistrict(selectedDistrictKey);
+        }
+
+        function deleteCurrentPetition() {
+            if (!selectedPetitionId) return;
+            state.petitions = state.petitions.filter(x => x.id !== selectedPetitionId);
+            selectedPetitionId = null;
+            document.getElementById('petition-detail-box').classList.add('hidden');
+            document.getElementById('petition-detail-empty').classList.remove('hidden');
+            saveState(); renderAll();
         }
 
         function openPetition(id) {
@@ -483,61 +746,108 @@
             document.getElementById('doc-district').textContent = p.district;
             document.getElementById('doc-title').textContent = p.title;
             document.getElementById('doc-desc').textContent = p.desc || '詳如民眾陳情內容。';
+            updateCurrentPetitionPreview();
             renderPetitionList();
         }
+        function handleScheduleFile(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const baseName = file.name.replace(/\.[^.]+$/, '');
+            const titleEl = document.getElementById('sch-title');
+            if (!titleEl.value.trim()) titleEl.value = baseName;
 
-        function updateCurrentPetition() {
-            const p = state.petitions.find(x => x.id === selectedPetitionId);
-            if (!p) return;
-            p.status = document.getElementById('sop-status').value;
-            p.primaryUnit = document.getElementById('sop-primary-unit').value;
-            p.secondaryUnit = document.getElementById('sop-secondary-unit').value;
-            saveState();
-            openPetition(p.id);
-            renderDashboard();
-        }
-
-        function selectDistrict(key) {
-            selectedDistrictKey = key;
-            const dName = DIST_MAP[key];
-            const list = state.petitions.filter(p => p.district === dName);
-            document.getElementById('map-detail-name').textContent = dName;
-            document.getElementById('map-detail-count').textContent = `目前案件：${list.length} 件`;
-            document.getElementById('map-detail-list').innerHTML = list.length === 0
-                ? '<li class="text-slate-400 text-center py-4 bg-white rounded-xl border border-slate-200">目前無案件</li>'
-                : list.map(p => `<li class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between gap-2"><span class="truncate font-bold">${p.title}</span><span class="text-sky-700 shrink-0">${p.status}</span></li>`).join('');
-            Object.keys(DIST_MAP).forEach(k => {
-                const r = document.getElementById(`rect-${k}`);
-                if (r) r.setAttribute('stroke-width', k === key ? '4' : '2');
-            });
-        }
-
-        function renderDashboard() {
-            document.getElementById('kpi-total').textContent = state.petitions.length;
-            document.getElementById('kpi-closed').textContent = state.petitions.filter(p => p.status === '已結案').length;
-            document.getElementById('kpi-active').textContent = state.petitions.filter(p => p.status !== '已結案').length;
-            document.getElementById('kpi-schedules').textContent = state.schedules.length;
-            document.getElementById('badge-pending').textContent = state.petitions.filter(p => p.status === '新進').length;
-
-            Object.keys(DIST_MAP).forEach(k => {
-                const c = state.petitions.filter(p => p.district === DIST_MAP[k]).length;
-                const el = document.getElementById(`count-${k}`);
-                if (el) el.textContent = `${c} 件`;
-                const r = document.getElementById(`rect-${k}`);
-                if (r) {
-                    r.setAttribute('fill', c >= 5 ? '#fda4af' : c >= 3 ? '#fde68a' : c >= 1 ? '#bae6fd' : '#f1f5f9');
-                    r.setAttribute('stroke', c >= 5 ? '#e11d48' : c >= 3 ? '#d97706' : c >= 1 ? '#0284c7' : '#94a3b8');
-                }
-            });
-            selectDistrict(selectedDistrictKey);
+            const preview = document.getElementById('sch-file-preview');
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    pendingSchFile = { name: file.name, data: ev.target.result, isImg: true };
+                    preview.innerHTML = `<img src="${ev.target.result}" class="w-12 h-12 rounded-lg object-cover border"><span>已匯入圖片：<strong>${file.name}</strong></span>`;
+                    preview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                pendingSchFile = { name: file.name, data: '', isImg: false };
+                preview.innerHTML = `<span>已匯入檔案：<strong>${file.name}</strong></span>`;
+                preview.classList.remove('hidden');
+            }
         }
 
         function addSchedule() {
             const date = document.getElementById('sch-date').value;
+            const time = document.getElementById('sch-time').value;
+            const location = document.getElementById('sch-location').value.trim();
             const title = document.getElementById('sch-title').value.trim();
+            const note = document.getElementById('sch-note').value.trim();
             if (!title) return;
-            state.schedules.unshift({ date: date || '未定日期', title });
-            document.getElementById('sch-title').value = '';
+            state.schedules.unshift({
+                id: 'SCH-' + Date.now().toString().slice(-5),
+                date: date || '未定日期',
+                time: time || '',
+                location: location || '',
+                title,
+                note,
+                status: '預定',
+                file: pendingSchFile
+            });
+            pendingSchFile = null;
+            ['sch-title','sch-time','sch-location','sch-note','sch-file'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            document.getElementById('sch-file-preview').classList.add('hidden');
+            saveState(); renderAll();
+        }
+        function toggleCancelSchedule(idx) {
+            const s = state.schedules[idx];
+            if (!s) return;
+            s.status = s.status === '已取消' ? '預定' : '已取消';
+            saveState(); renderAll();
+        }
+        function deleteSchedule(idx) {
+            state.schedules.splice(idx, 1);
+            saveState(); renderAll();
+        }
+
+        function handleBannerFile(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                pendingBannerImg = ev.target.result;
+                const pv = document.getElementById('banner-file-preview');
+                pv.textContent = `已匯入圖片：${file.name}`;
+                pv.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+        function addBanner() {
+            const t = document.getElementById('banner-text').value.trim();
+            const start = document.getElementById('banner-start').value;
+            const end = document.getElementById('banner-end').value;
+            if (!t && !pendingBannerImg) return;
+            state.banners.unshift({ text: t || '服務處活動宣傳', img: pendingBannerImg, start, end });
+            pendingBannerImg = '';
+            ['banner-text','banner-start','banner-end','banner-file'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            document.getElementById('banner-file-preview').classList.add('hidden');
+            saveState(); renderAll();
+        }
+        function deleteBanner(idx) {
+            state.banners.splice(idx, 1);
+            saveState(); renderAll();
+        }
+
+        function addAnnounce() {
+            const t = document.getElementById('announce-text').value.trim();
+            const start = document.getElementById('announce-start').value;
+            const end = document.getElementById('announce-end').value;
+            const urgent = document.getElementById('announce-urgent').checked;
+            if (!t) return;
+            const item = { text: t, start, end, urgent };
+            if (urgent) state.announces.unshift(item);
+            else state.announces.push(item);
+            ['announce-text','announce-start','announce-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            document.getElementById('announce-urgent').checked = false;
+            saveState(); renderAll();
+        }
+        function deleteAnnounce(idx) {
+            state.announces.splice(idx, 1);
             saveState(); renderAll();
         }
         function addBanner() {
@@ -567,9 +877,55 @@
         function renderAll() {
             renderDashboard();
             renderPetitionList();
-            document.getElementById('schedule-list').innerHTML = state.schedules.map(s => `<div class="bg-white border border-slate-200 rounded-xl p-3 text-sm flex justify-between"><span class="font-bold">${s.title}</span><span class="text-slate-500">${s.date}</span></div>`).join('');
-            document.getElementById('banner-list').innerHTML = state.banners.map(b => `<div class="bg-white border border-slate-200 rounded-xl p-3 text-sm font-medium">${b}</div>`).join('');
-            document.getElementById('announce-list').innerHTML = state.announces.map(a => `<div class="bg-white border border-slate-200 rounded-xl p-3 text-sm font-medium">${a}</div>`).join('');
+            const bInt = document.getElementById('banner-interval');
+            const aInt = document.getElementById('announce-interval');
+            if (bInt) bInt.value = state.bannerIntervalSec || 10;
+            if (aInt) aInt.value = state.announceIntervalSec || 10;
+
+            document.getElementById('schedule-list').innerHTML = state.schedules.map((s, i) => `
+                <div class="bg-white border ${s.status === '已取消' ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200'} rounded-xl p-3.5 text-sm space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold ${s.status === '已取消' ? 'line-through text-slate-400' : 'text-slate-800'}">${s.title}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.status === '已取消' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'}">${s.status || '預定'}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <button onclick="toggleCancelSchedule(${i})" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold border border-amber-200">${s.status === '已取消' ? '恢復行程' : '取消行程'}</button>
+                            <button onclick="deleteSchedule(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200">刪除</button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500">日期：${s.date} ${s.time || ''} ${s.location ? '｜地點：' + s.location : ''}</p>
+                    ${s.note ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5">備註：${s.note}</p>` : ''}
+                    ${s.file ? (s.file.isImg ? `<img src="${s.file.data}" class="w-24 h-16 object-cover rounded-lg border mt-1">` : `<p class="text-[11px] text-sky-700">📎 附件：${s.file.name}</p>`) : ''}
+                </div>
+            `).join('');
+
+            document.getElementById('banner-list').innerHTML = state.banners.map((raw, i) => {
+                const b = normalizeBanner(raw);
+                return `<div class="bg-white border border-slate-200 rounded-xl p-3 text-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        ${b.img ? `<img src="${b.img}" class="w-16 h-10 object-cover rounded-lg border shrink-0">` : ''}
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-800 truncate">${b.text}</p>
+                            ${(b.start || b.end) ? `<p class="text-[11px] text-slate-500">排程：${b.start || '即日起'} ~ ${b.end || '無期限'}</p>` : ''}
+                        </div>
+                    </div>
+                    <button onclick="deleteBanner(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 shrink-0">刪除</button>
+                </div>`;
+            }).join('');
+
+            document.getElementById('announce-list').innerHTML = state.announces.map((raw, i) => {
+                const a = normalizeAnnounce(raw);
+                return `<div class="bg-white border ${a.urgent ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'} rounded-xl p-3 text-sm flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800">${a.urgent ? '<span class="text-rose-600 mr-1">[緊急]</span>' : ''}${a.text}</p>
+                        ${(a.start || a.end) ? `<p class="text-[11px] text-slate-500">排程：${a.start || '即日起'} ~ ${a.end || '無期限'}</p>` : ''}
+                    </div>
+                    <button onclick="deleteAnnounce(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 shrink-0">刪除</button>
+                </div>`;
+            }).join('');
+
+            renderPublicCarousel();
             if (window.lucide) lucide.createIcons();
         }
 
