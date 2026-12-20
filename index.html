@@ -65,6 +65,9 @@
                 <span class="flex items-center gap-2.5"><i data-lucide="clipboard-list" class="w-4 h-4"></i> 陳情處理 SOP</span>
                 <span id="badge-pending" class="text-[11px] font-bold bg-rose-500 text-white px-2 py-0.5 rounded-full">0</span>
             </button>
+            <button onclick="switchTab('proposals')" id="tab-proposals" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap">
+                <i data-lucide="file-text" class="w-4 h-4"></i> 提案管理
+            </button>
             <button onclick="switchTab('schedule')" id="tab-schedule" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap">
                 <i data-lucide="calendar-days" class="w-4 h-4"></i> 行程登記與管理
             </button>
@@ -236,6 +239,10 @@
                                 <div><span class="text-slate-400">聯絡電話：</span><strong id="sop-phone"></strong></div>
                                 <div><span class="text-slate-400">電子信箱：</span><strong id="sop-email"></strong></div>
                             </div>
+                            <label class="no-print flex items-center gap-2 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 cursor-pointer w-fit">
+                                <input id="sop-rep-applicant" type="checkbox" onchange="updateCurrentPetition()" class="rounded border-sky-300 text-sky-600">
+                                以呂文松代表為申請人（公文顯示代表名義）
+                            </label>
 
                             <!-- 主責單位（正本） -->
                             <div class="no-print space-y-1.5">
@@ -371,11 +378,80 @@
                 <h2 class="text-xl font-black text-slate-800">活動照片與 AI 發文助理</h2>
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
                     <input id="ai-topic" type="text" placeholder="輸入活動主題（例：北苗里公園路燈照明會勘圓滿完成）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <button onclick="generateAIPost()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-2 text-sm font-bold flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i> 一鍵生成臉書貼文草稿
-                    </button>
-                    <textarea id="ai-result" rows="5" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50" placeholder="生成的貼文草稿將顯示於此..."></textarea>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
+                            <i data-lucide="image-plus" class="w-4 h-4"></i> 上傳活動照片（選填，Gemini 會看圖寫文）
+                            <input id="ai-post-file" type="file" accept="image/*" onchange="handleAIPostFile(event)" class="hidden">
+                        </label>
+                        <button id="btn-gen-ai-post" onclick="generateAIPost()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-2 text-sm font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> 一鍵生成臉書貼文草稿
+                        </button>
+                        <button type="button" onclick="copyAIPost()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-3 py-2 text-xs font-bold border border-slate-300">
+                            複製貼文
+                        </button>
+                    </div>
+                    <div id="ai-post-file-preview" class="hidden flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-slate-600"></div>
+                    <textarea id="ai-result" rows="7" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 leading-relaxed" placeholder="生成的貼文草稿將顯示於此..."></textarea>
                 </div>
+            </section>
+
+            <!-- 7. 提案管理 -->
+            <section id="panel-proposals" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-xl font-black text-slate-800">代表會提案管理</h2>
+                    <button type="button" onclick="generateInterpellationReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> AI 彙整資料與產出質詢方案
+                    </button>
+                </div>
+
+                <!-- AI 質詢彙整與解決方案分析面板 -->
+                <div id="ai-interpellation-box" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-5 space-y-3 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-indigo-900 flex items-center gap-1.5">
+                                <i data-lucide="brain-circuit" class="w-4 h-4 text-indigo-600"></i> AI 質詢資料彙整與解決方案建議
+                            </h3>
+                            <p id="ai-inter-summary" class="text-xs text-indigo-700 mt-0.5"></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="copyInterpellationReport()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">複製講稿</button>
+                            <button type="button" onclick="document.getElementById('ai-interpellation-box').classList.add('hidden')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold">收合</button>
+                        </div>
+                    </div>
+                    <textarea id="ai-inter-result" rows="12" class="w-full border border-indigo-200 rounded-xl p-3.5 text-sm leading-relaxed bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <select id="prop-type" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                            <option value="一般提案">一般提案</option>
+                            <option value="臨時動議">臨時動議</option>
+                            <option value="緊急提案">緊急提案</option>
+                        </select>
+                        <select id="prop-district" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                            <option>全區</option><option>北苗里</option><option>上苗里</option><option>嘉盛里</option>
+                            <option>嘉新里</option><option>福安里</option><option>清華里</option><option>福星里</option><option>其他里別</option>
+                        </select>
+                        <select id="prop-status" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                            <option value="研議中">研議中</option>
+                            <option value="已送件">已送件</option>
+                            <option value="審議中">審議中</option>
+                            <option value="已通過執行">已通過執行</option>
+                            <option value="已結案">已結案</option>
+                        </select>
+                    </div>
+                    <input id="prop-title" type="text" placeholder="輸入提案案由（例：建請增設北苗里公園夜間照明設備）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <input id="prop-unit" type="text" placeholder="辦理單位（例：苗栗市公所工務課）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-slate-600">提案說明與建議辦法</label>
+                            <button type="button" onclick="aiFillProposalDesc()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition">✨ AI 自動產生說明與建議辦法</button>
+                        </div>
+                        <textarea id="prop-desc" rows="3" placeholder="輸入提案說明與建議辦法..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+                    </div>
+                    <button onclick="addProposal()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-5 py-2 text-sm font-bold">+ 新增提案</button>
+                </div>
+                <div id="proposal-list" class="space-y-2.5"></div>
             </section>
 
         </main>
@@ -525,6 +601,7 @@
 
         let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
             petitions: [],
+            proposals: [],
             customUnits: [],
             schedules: [],
             banners: [{ text: '歡迎使用呂文松市民代表 AI 智慧辦公室', img: '', start: '', end: '' }],
@@ -532,6 +609,7 @@
             bannerIntervalSec: 10,
             announceIntervalSec: 10
         };
+        if (!Array.isArray(state.proposals)) state.proposals = [];
         if (!state.bannerIntervalSec) state.bannerIntervalSec = 10;
         if (!state.announceIntervalSec) state.announceIntervalSec = 10;
         let pendingSchFile = null;
@@ -671,7 +749,7 @@
         }
 
         function switchTab(tab) {
-            ['dashboard', 'petitions', 'schedule', 'banner', 'announce', 'ai-post'].forEach(t => {
+            ['dashboard', 'petitions', 'proposals', 'schedule', 'banner', 'announce', 'ai-post'].forEach(t => {
                 document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-${t}`);
                 btn.className = t === tab
@@ -772,7 +850,11 @@
             const mask = document.getElementById('sop-mask-pii')?.checked;
             const piiEl = document.getElementById('doc-pii');
             if (piiEl) {
-                piiEl.textContent = mask ? '（個資已依規定遮蔽）' : `${p.name}（電話：${p.phone}｜Email：${p.email}）`;
+                if (p.isRepApplicant) {
+                    piiEl.textContent = '呂文松 市民代表';
+                } else {
+                    piiEl.textContent = mask ? '（個資已依規定遮蔽）' : `${p.name}（電話：${p.phone}｜Email：${p.email}）`;
+                }
             }
         }
 
@@ -782,6 +864,7 @@
             p.status = document.getElementById('sop-status').value;
             p.primaryUnit = document.getElementById('sop-primary-unit').value;
             p.secondaryUnit = document.getElementById('sop-secondary-unit').value;
+            p.isRepApplicant = !!document.getElementById('sop-rep-applicant')?.checked;
             saveState();
             openPetition(p.id);
             renderDashboard();
@@ -873,6 +956,8 @@
             document.getElementById('sop-name').textContent = p.name;
             document.getElementById('sop-phone').textContent = p.phone;
             document.getElementById('sop-email').textContent = p.email;
+            const repChk = document.getElementById('sop-rep-applicant');
+            if (repChk) repChk.checked = !!p.isRepApplicant;
             document.getElementById('sop-primary-unit').value = p.primaryUnit || '苗栗市公所工務課';
             document.getElementById('sop-secondary-unit').value = p.secondaryUnit || '無';
             document.getElementById('doc-primary').textContent = p.primaryUnit || '苗栗市公所工務課';
@@ -1103,25 +1188,264 @@
             if (editingAnnounceIdx === idx) cancelEditAnnounce();
             saveState(); renderAll();
         }
-        function generateAIPost() {
-            const topic = document.getElementById('ai-topic').value.trim() || '苗栗市第三選區服務會勘';
-            document.getElementById('ai-result').value = `【服務處日常｜${topic}】\n各位鄉親好！今日文松與團隊前往現場關心「${topic}」，已第一時間邀集相關單位共同研議改善方案。\n感謝大家的反映與支持，有任何地方建議歡迎隨時透過線上陳情系統告訴我們！\n#苗栗市民代表 #呂文松 #第三選區`;
+
+        function addProposal() {
+            const title = document.getElementById('prop-title').value.trim();
+            if (!title) return;
+            state.proposals.unshift({
+                id: 'PROP-' + Date.now().toString().slice(-5),
+                type: document.getElementById('prop-type').value,
+                district: document.getElementById('prop-district').value,
+                status: document.getElementById('prop-status').value,
+                title,
+                unit: document.getElementById('prop-unit').value.trim() || '苗栗市公所',
+                desc: document.getElementById('prop-desc').value.trim(),
+                createdAt: new Date().toLocaleDateString('zh-Hant')
+            });
+            ['prop-title', 'prop-unit', 'prop-desc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            saveState();
+            renderAll();
+        }
+        function updateProposalStatus(idx, status) {
+            if (!state.proposals[idx]) return;
+            state.proposals[idx].status = status;
+            saveState();
+            renderAll();
+        }
+        function deleteProposal(idx) {
+            state.proposals.splice(idx, 1);
+            saveState();
+            renderAll();
+        }
+
+        function aiFillProposalDesc() {
+            const title = document.getElementById('prop-title').value.trim();
+            const dist = document.getElementById('prop-district').value || '本市';
+            const unit = document.getElementById('prop-unit').value.trim() || '苗栗市公所相關課室';
+            const descEl = document.getElementById('prop-desc');
+            if (!title) {
+                document.getElementById('prop-title').focus();
+                return;
+            }
+            let detail = `【說明】\n一、接獲${dist}鄉親反映「${title}」需求，攸關社區公共安全與居民生活品質。\n二、為提升市政服務效能，建請重視地方基層心聲並儘速研議處理。`;
+            let action = `【建議辦法】\n一、建請${unit}儘速派員前往現場會勘並評估可行性。\n二、請優先納入年度預算或相關補助計畫辦理，並將辦理進度回覆本代表會。`;
+            if (/路燈|照明|暗|燈不亮/.test(title)) {
+                detail = `【說明】\n一、${dist}「${title}」周邊夜間照明不足，影響行人及用路人通行安全。\n二、接獲地方民眾多次反映，亟需改善照明亮度以降低夜間事故風險。`;
+                action = `【建議辦法】\n一、建請${unit}派員實地檢測並增設或汰換為節能 LED 路燈。\n二、請列入近期路燈修繕排程，並建立定期巡檢機制。`;
+            } else if (/坑洞|路面|柏油|道路|人行道|塌陷/.test(title)) {
+                detail = `【說明】\n一、${dist}「${title}」路段出現破損不平，危及往來汽機車與行人安全。\n二、長期未修繕恐擴大損壞範圍，影響市容與通行品質。`;
+                action = `【建議辦法】\n一、建請${unit}儘速辦理現場會勘，針對危險處先行緊急修補。\n二、建議評估納入路平專案重新刨鋪，確保施工品質。`;
+            } else if (/水溝|排水|淹水|阻塞|積水|溝蓋/.test(title)) {
+                detail = `【說明】\n一、${dist}「${title}」排水設施疑有淤積或損壞情形，強降雨時易造成積水。\n二、積水不僅影響交通，亦恐孳生蚊蟲影響社區環境衛生。`;
+                action = `【建議辦法】\n一、建請${unit}儘速安排水溝清淤及溝蓋檢修工程。\n二、建議於汛期前完成全面健檢，強化地方防汛能量。`;
+            }
+            descEl.value = `${detail}\n\n${action}`;
+            descEl.focus();
+        }
+
+        function analyzeSingleProposal(idx) {
+            const pr = state.proposals[idx];
+            if (!pr) return;
+            const text = `${pr.title || ''} ${pr.desc || ''}`;
+            const relatedCount = (state.petitions || []).filter(p =>
+                (pr.district === '全區' || p.district === pr.district) &&
+                (p.title && pr.title && (p.title.includes(pr.title.slice(0, 2)) || pr.title.includes(p.title.slice(0, 2))))
+            ).length;
+
+            let issueType = '綜合民生建設';
+            let solution = '建請權責單位成立跨課室工作小組，明確訂定會勘、評估、發包與完工時程表，並定期向代表會回報進度。';
+            let benefit = '有效回應基層民眾需求、提升行政效能並強化市民對市政服務的信任感。';
+            if (/路燈|照明|暗|燈不亮/.test(text)) {
+                issueType = '公共照明與夜間安全';
+                solution = '建議優先汰換老舊燈具為高亮度節能 LED，並將該路段納入夜間巡檢重點，確保照明不中斷。';
+                benefit = '提升夜間通行能見度、減少交通事故與治安死角，同時降低長期電費與維護成本。';
+            } else if (/坑洞|路面|柏油|道路|人行道|塌陷/.test(text)) {
+                issueType = '道路品質與人車安全';
+                solution = '短期先進行坑洞緊急修補以維安全，中長期建議納入年度路平專案整體刨鋪，並落實管線回填監造。';
+                benefit = '消除用路人跌倒與爆胎風險，延長道路使用壽命，提升市容整體品質。';
+            } else if (/水溝|排水|淹水|阻塞|積水|溝蓋/.test(text)) {
+                issueType = '排水防汛與環境衛生';
+                solution = '建請於汛期前完成清淤與結構檢修，針對易積水點評估加大排水斷面或增設截水溝。';
+                benefit = '預防豪雨積水致災，改善周邊環境衛生，保障居民財產與生活安全。';
+            } else if (/交通|違停|號誌|紅綠燈|標線|斑馬線/.test(text)) {
+                issueType = '交通動線與路口安全';
+                solution = '建請會同警察局交通隊及相關單位現勘，檢討號誌秒差、重繪模糊標線並視需要增設警示設施。';
+                benefit = '有效降低路口肇事率，改善人車爭道問題，打造友善安全的交通環境。';
+            }
+
+            const report = `【AI 單案分析報告｜提供代表會說明使用】
+提案編號：${pr.id}（${pr.type}）
+提案里別：${pr.district}｜目前狀態：${pr.status}
+建議權責單位：${pr.unit}
+系統關聯陳情數：約 ${relatedCount} 件相似／同區案件
+
+一、案情核心分析
+本案屬「${issueType}」議題，案由為「${pr.title}」。
+${pr.desc ? `原始說明摘要：\n${pr.desc}` : '（目前尚未填寫詳細說明，建議補齊現場位置與問題現況以利強化說服力。）'}
+
+二、代表會口頭說明講稿（建議發言）
+主席、市長、各位主管與同仁大家好：
+本席今天提出「${pr.title}」一案（${pr.type}／${pr.district}）。這項問題是地方鄉親非常關心的${issueType}需求，直接影響社區居民的日常生活與安全。
+建請 ${pr.unit} 務必正視基層反映，儘速排定會勘並給予明確的改善時程與處置回覆。
+
+三、AI 建議執行辦法
+${solution}
+
+四、預期改善效益
+${benefit}`;
+
+            const box = document.getElementById('ai-interpellation-box');
+            const summary = document.getElementById('ai-inter-summary');
+            const result = document.getElementById('ai-inter-result');
+            if (summary) summary.textContent = `已完成提案「${pr.title}」的單案深度分析與代表會說明講稿，可直接編輯或複製使用。`;
+            if (result) result.value = report;
+            if (box) {
+                box.classList.remove('hidden');
+                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function copyInterpellationReport() {
+            const el = document.getElementById('ai-inter-result');
+            if (!el) return;
+            el.select();
+            try {
+                navigator.clipboard?.writeText(el.value);
+            } catch (e) {
+                document.execCommand('copy');
+            }
+        }
+
+        // === Gemini AI 生成臉書貼文草稿 ===
+        let pendingAIPostImg = null; // { base64, mimeType, name, dataUrl }
+
+        function handleAIPostFile(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const dataUrl = ev.target.result;
+                const base64 = dataUrl.split(',')[1];
+                pendingAIPostImg = { base64, mimeType: file.type || 'image/jpeg', name: file.name, dataUrl };
+                const pv = document.getElementById('ai-post-file-preview');
+                if (pv) {
+                    pv.innerHTML = `<img src="${dataUrl}" class="w-12 h-12 rounded-lg object-cover border"><span>已載入照片：<strong>${file.name}</strong>（生成時將交由 Gemini 看圖撰寫）</span><button type="button" onclick="clearAIPostFile()" class="ml-auto text-rose-600 font-bold">移除</button>`;
+                    pv.classList.remove('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAIPostFile() {
+            pendingAIPostImg = null;
+            const fileInput = document.getElementById('ai-post-file');
+            if (fileInput) fileInput.value = '';
+            const pv = document.getElementById('ai-post-file-preview');
+            if (pv) { pv.innerHTML = ''; pv.classList.add('hidden'); }
+        }
+
+        async function callGeminiWithRetry(payload, maxRetries = 3) {
+            const apiKey = ""; // Canvas 環境將自動注入
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                    throw new Error('Empty response');
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                }
+            }
+        }
+
+        async function generateAIPost() {
+            const topic = (document.getElementById('ai-topic')?.value || '').trim();
+            const resultEl = document.getElementById('ai-result');
+            const btn = document.getElementById('btn-gen-ai-post');
+
+            if (!topic && !pendingAIPostImg) {
+                resultEl.value = '請先輸入「活動主題」或上傳一張活動照片，再點擊生成！';
+                document.getElementById('ai-topic')?.focus();
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '⏳ Gemini 生成中...';
+            }
+            resultEl.value = '正在呼叫 Gemini AI 為呂文松代表撰寫臉書貼文草稿，請稍候...';
+
+            const systemPrompt = '你是苗栗市第三選區「呂文松市民代表服務處」的社群小編。請用親切、接地氣、正向且有服務熱忱的繁體中文撰寫一篇 Facebook 貼文，適度搭配表情符號（Emoji）、清楚分段、結尾附上 3～5 個相關 Hashtags（例如 #呂文松市民代表 #苗栗市 #服務處日常）。不要使用 Markdown 粗體星號。';
+            const userPrompt = topic
+                ? `請根據以下活動主題撰寫臉書貼文草稿：「${topic}」${pendingAIPostImg ? '，並參考附圖中的現場畫面細節一起寫入。' : '。'}`
+                : '請仔細觀察這張活動照片中的畫面細節，為呂文松市民代表撰寫一篇臉書貼文草稿。';
+
+            const parts = [{ text: userPrompt }];
+            if (pendingAIPostImg) {
+                parts.push({
+                    inlineData: {
+                        mimeType: pendingAIPostImg.mimeType,
+                        data: pendingAIPostImg.base64
+                    }
+                });
+            }
+
+            const payload = {
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                contents: [{ role: 'user', parts }]
+            };
+
+            try {
+                const text = await callGeminiWithRetry(payload);
+                resultEl.value = text.trim();
+            } catch (e) {
+                resultEl.value = `【Gemini 連線暫時異常，已為您產生備用草稿】\n\n各位苗栗的鄉親大家好！\n\n今天與團隊前往關心「${topic || '地方服務現場'}」，聽取第一線鄉親寶貴的心聲與建議。💪\n\n每一件地方的大小事，都是文松最掛心的事。我們會持續追蹤相關進度，督促權責單位妥善處理，讓苗栗市變得更安全、更宜居！\n\n有任何需要服務的地方，歡迎隨時透過「呂文松市民代表服務處」與我們聯繫！\n\n#呂文松市民代表 #苗栗市 #第三選區 #基層服務 #用心為鄉親`;
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> 一鍵生成臉書貼文草稿';
+                    if (window.lucide) lucide.createIcons();
+                }
+            }
+        }
+
+        function copyAIPost() {
+            const el = document.getElementById('ai-result');
+            if (!el || !el.value.trim()) return;
+            el.select();
+            try {
+                navigator.clipboard?.writeText(el.value);
+            } catch (e) {
+                document.execCommand('copy');
+            }
         }
 
         function autoFillPetitionDesc() {
-            const district = document.getElementById('pub-district').value || '本市';
-            const title = document.getElementById('pub-title').value.trim();
+            const district = document.getElementById('pub-district')?.value || '本市';
+            const title = (document.getElementById('pub-title')?.value || '').trim();
             const descEl = document.getElementById('pub-desc');
-            const existing = descEl.value.trim();
             const errEl = document.getElementById('pub-error');
+            if (!descEl) return;
+            const existing = descEl.value.trim();
 
             if (!title) {
-                errEl.textContent = '請先輸入「案件主旨」，再點擊 AI 自動修改／帶入說明。';
-                errEl.classList.remove('hidden');
-                document.getElementById('pub-title').focus();
+                if (errEl) {
+                    errEl.textContent = '請先輸入「案件主旨」，再點擊 AI 自動修改／帶入說明。';
+                    errEl.classList.remove('hidden');
+                }
+                document.getElementById('pub-title')?.focus();
                 return;
             }
-            errEl.classList.add('hidden');
+            if (errEl) errEl.classList.add('hidden');
 
             let draft = '';
             if (/路燈|照明|暗|燈不亮/.test(title)) {
@@ -1204,6 +1528,33 @@
                     </div>
                 </div>`;
             }).join('');
+
+            const propBox = document.getElementById('proposal-list');
+            if (propBox) {
+                propBox.innerHTML = state.proposals.length === 0
+                    ? '<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-xl border border-slate-200">目前尚無提案紀錄</p>'
+                    : state.proposals.map((pr, i) => `
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 text-sm space-y-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">${pr.type}</span>
+                                    <span class="text-[10px] font-bold bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full">${pr.district}</span>
+                                    <span class="text-[11px] text-slate-400">${pr.id}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <select onchange="updateProposalStatus(${i}, this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white">
+                                        ${['研議中','已送件','審議中','已通過執行','已結案'].map(st => `<option value="${st}" ${pr.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                                    </select>
+                                    <button onclick="analyzeSingleProposal(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200">✨ AI 分析</button>
+                                    <button onclick="deleteProposal(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">刪除</button>
+                                </div>
+                            </div>
+                            <p class="font-bold text-slate-800">${pr.title}</p>
+                            <p class="text-xs text-slate-500">辦理單位：${pr.unit}｜建立日期：${pr.createdAt || ''}</p>
+                            ${pr.desc ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg p-2.5 whitespace-pre-wrap">${pr.desc}</p>` : ''}
+                        </div>
+                    `).join('');
+            }
 
             renderPublicCarousel();
             if (window.lucide) lucide.createIcons();
