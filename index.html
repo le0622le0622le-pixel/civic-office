@@ -258,13 +258,27 @@
                             </div>
 
                             <!-- 正式公文預覽 -->
-                            <div id="formal-doc-preview" class="border border-slate-300 rounded-xl p-5 bg-slate-50/50 space-y-2 text-sm leading-relaxed">
+                            <div id="formal-doc-preview" class="border border-slate-300 rounded-xl p-5 bg-slate-50/50 space-y-2.5 text-sm leading-relaxed">
+                                <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200">
+                                    <span class="text-xs font-bold text-slate-600">正式公文函稿（可直接編輯主旨與說明，並自動儲存）</span>
+                                    <button type="button" onclick="aiPolishFormalDoc()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1 rounded-lg transition flex items-center gap-1">
+                                        ✨ AI 一鍵潤飾公文
+                                    </button>
+                                </div>
                                 <p class="text-center font-black text-base tracking-widest">苗栗市代表會 呂文松代表服務處 函</p>
                                 <p><strong>正本：</strong><span id="doc-primary"></span></p>
                                 <p><strong>副本：</strong><span id="doc-secondary"></span></p>
                                 <p><strong>陳情人：</strong><span id="doc-pii"></span></p>
-                                <p><strong>主旨：</strong>有關 <span id="doc-district"></span>「<span id="doc-title"></span>」一案，請 貴單位惠予派員會勘並妥善處置，請 查照。</p>
-                                <p><strong>說明：</strong><span id="doc-desc"></span></p>
+                                <div class="flex items-start gap-1">
+                                    <strong class="shrink-0">主旨：</strong>
+                                    <textarea id="doc-subject-input" rows="2" oninput="saveFormalDocEdits()" class="no-print flex-1 border border-slate-300 rounded-lg px-2 py-1 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                                    <span id="doc-subject-print" class="hidden print:inline"></span>
+                                </div>
+                                <div class="flex items-start gap-1">
+                                    <strong class="shrink-0">說明：</strong>
+                                    <textarea id="doc-desc-input" rows="4" oninput="saveFormalDocEdits()" class="no-print flex-1 border border-slate-300 rounded-lg px-2 py-1 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                                    <span id="doc-desc-print" class="hidden print:inline whitespace-pre-wrap"></span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -863,11 +877,64 @@
             document.getElementById('sop-secondary-unit').value = p.secondaryUnit || '無';
             document.getElementById('doc-primary').textContent = p.primaryUnit || '苗栗市公所工務課';
             document.getElementById('doc-secondary').textContent = (p.secondaryUnit && p.secondaryUnit !== '無') ? `${p.secondaryUnit}、苗栗市代表會` : '苗栗市代表會';
-            document.getElementById('doc-district').textContent = p.district;
-            document.getElementById('doc-title').textContent = p.title;
-            document.getElementById('doc-desc').textContent = p.desc || '詳如民眾陳情內容。';
+
+            const defaultSubject = `有關 ${p.district}「${p.title}」一案，請 貴單位惠予派員會勘並妥善處置，請 查照。`;
+            const defaultDesc = p.desc || '詳如民眾陳情內容。';
+            const docSubject = p.docSubject !== undefined ? p.docSubject : defaultSubject;
+            const docDesc = p.docDesc !== undefined ? p.docDesc : defaultDesc;
+
+            const subjInput = document.getElementById('doc-subject-input');
+            const descInput = document.getElementById('doc-desc-input');
+            const subjPrint = document.getElementById('doc-subject-print');
+            const descPrint = document.getElementById('doc-desc-print');
+            if (subjInput) subjInput.value = docSubject;
+            if (descInput) descInput.value = docDesc;
+            if (subjPrint) subjPrint.textContent = docSubject;
+            if (descPrint) descPrint.textContent = docDesc;
+
             updateCurrentPetitionPreview();
             renderPetitionList();
+        }
+
+        function saveFormalDocEdits() {
+            const p = state.petitions.find(x => x.id === selectedPetitionId);
+            if (!p) return;
+            const subjVal = document.getElementById('doc-subject-input')?.value || '';
+            const descVal = document.getElementById('doc-desc-input')?.value || '';
+            p.docSubject = subjVal;
+            p.docDesc = descVal;
+            const subjPrint = document.getElementById('doc-subject-print');
+            const descPrint = document.getElementById('doc-desc-print');
+            if (subjPrint) subjPrint.textContent = subjVal;
+            if (descPrint) descPrint.textContent = descVal;
+            saveState();
+        }
+
+        function aiPolishFormalDoc() {
+            const p = state.petitions.find(x => x.id === selectedPetitionId);
+            if (!p) return;
+            const dist = p.district || '本市';
+            const title = p.title || '地方陳情案件';
+            const unit = p.primaryUnit || '貴單位';
+            const origDesc = (document.getElementById('doc-desc-input')?.value || p.desc || '').trim();
+
+            const subject = `建請 ${unit} 派員會勘本市${dist}「${title}」改善事宜，請 查照惠復。`;
+            let body = '';
+            if (/路燈|照明|暗|燈不亮/.test(title + origDesc)) {
+                body = `一、本服務處接獲民眾反映，${dist}「${title}」周邊夜間照明不足，恐影響用路人及居民通行安全。\n二、建請 貴單位儘速派員前往現場勘查檢修，以維公共安全並保障市民權益。\n三、隨案檢附陳情摘要：${origDesc || '請詳閱現場實況。'}`;
+            } else if (/坑洞|路面|柏油|道路|人行道|塌陷/.test(title + origDesc)) {
+                body = `一、本服務處接獲民眾反映，${dist}「${title}」路段出現破損不平情事，危及往來人車安全。\n二、建請 貴單位優先安排現場會勘並辦理修繕工程，以確保道路通行平順安全。\n三、隨案檢附陳情摘要：${origDesc || '請詳閱現場實況。'}`;
+            } else if (/水溝|排水|淹水|阻塞|積水|溝蓋/.test(title + origDesc)) {
+                body = `一、本服務處接獲民眾反映，${dist}「${title}」排水設施疑有阻塞或損壞情形，遇雨恐致積水影響環境衛生。\n二、建請 貴單位派員進行清淤及設施檢修，避免災情發生並維護社區居住品質。\n三、隨案檢附陳情摘要：${origDesc || '請詳閱現場實況。'}`;
+            } else {
+                body = `一、本服務處接獲民眾陳情，反映${dist}「${title}」相關事宜，攸關周邊居民生活品質與社區安全。\n二、建請 貴單位本於權責儘速派員實地了解、研議改善方案並妥善處置。\n三、隨案檢附陳情摘要：${origDesc || '請詳閱現場實況。'}`;
+            }
+
+            const subjInput = document.getElementById('doc-subject-input');
+            const descInput = document.getElementById('doc-desc-input');
+            if (subjInput) subjInput.value = subject;
+            if (descInput) descInput.value = body;
+            saveFormalDocEdits();
         }
         function handleScheduleFile(e) {
             const file = e.target.files?.[0];
