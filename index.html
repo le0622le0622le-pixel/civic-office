@@ -47,15 +47,15 @@
                     <p class="text-[11px] text-sky-200/80">苗栗市第三選區・數位服務系統</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <button onclick="switchMode('admin')" id="btn-mode-admin" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">後台管理系統</button>
-                <button onclick="switchMode('public')" id="btn-mode-public" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">前台：我要陳情</button>
+            <div id="mode-switcher" class="hidden flex items-center gap-2">
+                <button onclick="switchMode('admin')" id="btn-mode-admin" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">後台管理系統</button>
+                <button onclick="switchMode('public')" id="btn-mode-public" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">前台：我要陳情</button>
             </div>
         </div>
     </header>
 
-    <!-- 後台主容器 -->
-    <div id="view-admin" class="flex-1 flex flex-col md:flex-row max-w-7xl w-full mx-auto">
+    <!-- 後台主容器（預設隱藏） -->
+    <div id="view-admin" class="hidden flex-1 flex flex-col md:flex-row max-w-7xl w-full mx-auto">
         <!-- 左側功能選單 -->
         <aside class="no-print w-full md:w-60 bg-white border-r border-slate-200 p-4 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible shrink-0">
             <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-sky-50 text-sky-700 whitespace-nowrap">
@@ -462,8 +462,8 @@
         </main>
     </div>
 
-    <!-- 前台：民眾陳情網（強制驗證個資） -->
-    <div id="view-public" class="hidden w-full py-6 space-y-6">
+    <!-- 前台：民眾陳情網（預設顯示，強制驗證個資） -->
+    <div id="view-public" class="w-full py-6 space-y-6">
         <!-- 前台輪播公告（全版面，點擊可檢視詳情與連結） -->
         <div class="w-full px-4 sm:px-6 lg:px-8">
             <div onclick="openAnnounceModal()" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm w-full cursor-pointer transition">
@@ -1577,7 +1577,19 @@ ${benefit}`;
             if (window.lucide) lucide.createIcons();
         }
 
-        window.onload = renderAll;
+        window.onload = function () {
+            renderAll();
+            const params = new URLSearchParams(window.location.search);
+            const isAdminUrl = params.get('mode') === 'admin';
+            const switcher = document.getElementById('mode-switcher');
+            if (isAdminUrl) {
+                if (switcher) switcher.classList.remove('hidden');
+                switchMode('admin');
+            } else {
+                if (switcher) switcher.classList.add('hidden');
+                switchMode('public');
+            }
+        };
     </script>
 </body>
 </html>
