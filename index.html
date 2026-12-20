@@ -377,6 +377,11 @@
             <section id="panel-ai-post" class="hidden space-y-5">
                 <h2 class="text-xl font-black text-slate-800">活動照片與 AI 發文助理</h2>
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                        <span class="font-bold text-slate-600 shrink-0">Gemini API Key（選填）：</span>
+                        <input id="ai-api-key" type="password" onchange="saveGeminiApiKey()" placeholder="預覽環境可留空；正式網址/GitHub Pages 請填入您的 Key" class="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-2.5 py-1 bg-white">
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-bold shrink-0">取得免費 Key ↗</a>
+                    </div>
                     <input id="ai-topic" type="text" placeholder="輸入活動主題（例：北苗里公園路燈照明會勘圓滿完成）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     <div class="flex flex-wrap items-center gap-3">
                         <label class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
@@ -1320,6 +1325,17 @@ ${benefit}`;
         // === Gemini AI 生成臉書貼文草稿 ===
         let pendingAIPostImg = null; // { base64, mimeType, name, dataUrl }
 
+        function saveGeminiApiKey() {
+            const k = (document.getElementById('ai-api-key')?.value || '').trim();
+            try { localStorage.setItem('civic_gemini_api_key', k); } catch (e) {}
+        }
+
+        function loadGeminiApiKey() {
+            const el = document.getElementById('ai-api-key');
+            if (!el) return;
+            try { el.value = localStorage.getItem('civic_gemini_api_key') || ''; } catch (e) {}
+        }
+
         function handleAIPostFile(e) {
             const file = e.target.files?.[0];
             if (!file) return;
@@ -1346,7 +1362,7 @@ ${benefit}`;
         }
 
         async function callGeminiWithRetry(payload, maxRetries = 3) {
-            const apiKey = ""; // Canvas 環境將自動注入
+            const apiKey = (document.getElementById('ai-api-key')?.value || '').trim() || localStorage.getItem('civic_gemini_api_key') || "";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
@@ -1557,6 +1573,7 @@ ${benefit}`;
             }
 
             renderPublicCarousel();
+            loadGeminiApiKey();
             if (window.lucide) lucide.createIcons();
         }
 
