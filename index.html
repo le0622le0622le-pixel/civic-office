@@ -202,7 +202,10 @@
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                     <!-- 案件清單 -->
                     <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 max-h-[600px] overflow-y-auto">
-                        <h3 class="text-xs font-bold text-slate-500 uppercase">陳情案件列表</h3>
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-slate-500 uppercase">陳情案件列表</h3>
+                            <button type="button" onclick="clearAllPetitions()" class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold border border-rose-200 transition">清空列表</button>
+                        </div>
                         <input id="sop-search" type="text" oninput="renderPetitionList()" placeholder="搜尋案號、主旨或里別..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
                         <select id="sop-filter-status" onchange="renderPetitionList()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
                             <option value="全部">全部狀態</option>
@@ -839,375 +842,41 @@
                 return;
             }
             box.innerHTML = filtered.map(p => `
-                <button onclick="openPetition('${p.id}')" class="w-full text-left p-3 rounded-xl border ${p.id === selectedPetitionId ? 'border-sky-500 bg-sky-50' : 'border-slate-200 hover:bg-slate-50'}">
-                    <div class="flex justify-between text-[11px] font-bold">
+                <div onclick="openPetition('${p.id}')" class="w-full text-left p-3 rounded-xl border cursor-pointer transition ${p.id === selectedPetitionId ? 'border-sky-500 bg-sky-50' : 'border-slate-200 hover:bg-slate-50'}">
+                    <div class="flex items-center justify-between text-[11px] font-bold">
                         <span class="text-sky-700">${p.district}</span>
-                        <span class="text-slate-500">${p.status}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-slate-500">${p.status}</span>
+                            <button type="button" onclick="event.stopPropagation(); deletePetitionById('${p.id}')" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold border border-rose-200">刪除</button>
+                        </div>
                     </div>
                     <p class="text-sm font-bold text-slate-800 truncate mt-0.5">${p.title}</p>
-                </button>
+                </div>
             `).join('');
         }
 
-        function updateCurrentPetitionPreview() {
-            const p = state.petitions.find(x => x.id === selectedPetitionId);
-            if (!p) return;
-            const mask = document.getElementById('sop-mask-pii')?.checked;
-            const piiEl = document.getElementById('doc-pii');
-            if (piiEl) {
-                if (p.isRepApplicant) {
-                    piiEl.textContent = '呂文松 市民代表';
-                } else {
-                    piiEl.textContent = mask ? '（個資已依規定遮蔽）' : `${p.name}（電話：${p.phone}｜Email：${p.email}）`;
-                }
+        function deletePetitionById(id) {
+            state.petitions = state.petitions.filter(x => x.id !== id);
+            if (selectedPetitionId === id) {
+                selectedPetitionId = null;
+                document.getElementById('petition-detail-box')?.classList.add('hidden');
+                document.getElementById('petition-detail-empty')?.classList.remove('hidden');
             }
-        }
-
-        function updateCurrentPetition() {
-            const p = state.petitions.find(x => x.id === selectedPetitionId);
-            if (!p) return;
-            p.status = document.getElementById('sop-status').value;
-            p.primaryUnit = document.getElementById('sop-primary-unit').value;
-            p.secondaryUnit = document.getElementById('sop-secondary-unit').value;
-            p.isRepApplicant = !!document.getElementById('sop-rep-applicant')?.checked;
             saveState();
-            openPetition(p.id);
-            renderDashboard();
-        }
-
-        function selectDistrict(key) {
-            selectedDistrictKey = DIST_MAP[key] ? key : 'beimiao';
-            const distName = DIST_MAP[selectedDistrictKey];
-            const distCases = state.petitions.filter(p => String(p.district || '').includes(distName));
-
-            Object.keys(DIST_MAP).forEach(k => {
-                const rect = document.getElementById(`rect-${k}`);
-                if (rect) rect.setAttribute('stroke-width', k === selectedDistrictKey ? '4' : '2');
-            });
-
-            const nameEl = document.getElementById('map-detail-name');
-            const countEl = document.getElementById('map-detail-count');
-            const listEl = document.getElementById('map-detail-list');
-            if (nameEl) nameEl.textContent = distName;
-            if (countEl) countEl.textContent = `目前案件：${distCases.length} 件`;
-            if (listEl) {
-                if (distCases.length === 0) {
-                    listEl.innerHTML = `<li class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-400 text-center">${distName}目前無陳情案件</li>`;
-                } else {
-                    listEl.innerHTML = distCases.map(c => `
-                        <li class="bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-between gap-2">
-                            <span class="truncate font-bold text-slate-700">${String(c.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
-                            <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">${c.status || '新進'}</span>
-                        </li>
-                    `).join('');
-                }
-            }
-        }
-
-        function renderDashboard() {
-            const total = state.petitions.length;
-            const closed = state.petitions.filter(p => p.status === '已結案').length;
-            const active = total - closed;
-            const pending = state.petitions.filter(p => p.status === '新進').length;
-
-            const kpiTotal = document.getElementById('kpi-total');
-            const kpiActive = document.getElementById('kpi-active');
-            const kpiClosed = document.getElementById('kpi-closed');
-            const kpiSchedules = document.getElementById('kpi-schedules');
-            const badgePending = document.getElementById('badge-pending');
-
-            if (kpiTotal) kpiTotal.textContent = total;
-            if (kpiActive) kpiActive.textContent = active;
-            if (kpiClosed) kpiClosed.textContent = closed;
-            if (kpiSchedules) kpiSchedules.textContent = state.schedules.length;
-            if (badgePending) badgePending.textContent = pending;
-
-            Object.keys(DIST_MAP).forEach(k => {
-                const name = DIST_MAP[k];
-                const c = state.petitions.filter(p => String(p.district || '').includes(name)).length;
-                const countEl = document.getElementById(`count-${k}`);
-                if (countEl) countEl.textContent = `${c} 件`;
-                const rect = document.getElementById(`rect-${k}`);
-                if (rect) {
-                    if (c >= 5) { rect.setAttribute('fill', '#fda4af'); rect.setAttribute('stroke', '#e11d48'); }
-                    else if (c >= 3) { rect.setAttribute('fill', '#fde68a'); rect.setAttribute('stroke', '#d97706'); }
-                    else if (c >= 1) { rect.setAttribute('fill', '#bae6fd'); rect.setAttribute('stroke', '#0284c7'); }
-                    else { rect.setAttribute('fill', '#f1f5f9'); rect.setAttribute('stroke', '#94a3b8'); }
-                }
-            });
-
-            selectDistrict(selectedDistrictKey);
+            renderAll();
         }
 
         function deleteCurrentPetition() {
             if (!selectedPetitionId) return;
-            state.petitions = state.petitions.filter(x => x.id !== selectedPetitionId);
+            deletePetitionById(selectedPetitionId);
+        }
+
+        function clearAllPetitions() {
+            if (!state.petitions.length) return;
+            state.petitions = [];
             selectedPetitionId = null;
-            document.getElementById('petition-detail-box').classList.add('hidden');
-            document.getElementById('petition-detail-empty').classList.remove('hidden');
-            saveState(); renderAll();
-        }
-
-        function openPetition(id) {
-            selectedPetitionId = id;
-            const p = state.petitions.find(x => x.id === id);
-            if (!p) return;
-            document.getElementById('petition-detail-empty').classList.add('hidden');
-            document.getElementById('petition-detail-box').classList.remove('hidden');
-            renderUnitSelects();
-            document.getElementById('sop-case-id').textContent = p.id;
-            document.getElementById('sop-case-title').textContent = p.title;
-            document.getElementById('sop-status').value = p.status;
-            document.getElementById('sop-name').textContent = p.name;
-            document.getElementById('sop-phone').textContent = p.phone;
-            document.getElementById('sop-email').textContent = p.email;
-            const repChk = document.getElementById('sop-rep-applicant');
-            if (repChk) repChk.checked = !!p.isRepApplicant;
-            document.getElementById('sop-primary-unit').value = p.primaryUnit || '苗栗市公所工務課';
-            document.getElementById('sop-secondary-unit').value = p.secondaryUnit || '無';
-            document.getElementById('doc-primary').textContent = p.primaryUnit || '苗栗市公所工務課';
-            document.getElementById('doc-secondary').textContent = (p.secondaryUnit && p.secondaryUnit !== '無') ? `${p.secondaryUnit}、苗栗市代表會` : '苗栗市代表會';
-
-            const defaultSubject = `有關 ${p.district}「${p.title}」一案，請 貴單位惠予派員會勘並妥善處置，請 查照。`;
-            const defaultDesc = p.desc || '詳如民眾陳情內容。';
-            const docSubject = p.docSubject !== undefined ? p.docSubject : defaultSubject;
-            const docDesc = p.docDesc !== undefined ? p.docDesc : defaultDesc;
-
-            const subjInput = document.getElementById('doc-subject-input');
-            const descInput = document.getElementById('doc-desc-input');
-            const subjPrint = document.getElementById('doc-subject-print');
-            const descPrint = document.getElementById('doc-desc-print');
-            if (subjInput) subjInput.value = docSubject;
-            if (descInput) descInput.value = docDesc;
-            if (subjPrint) subjPrint.textContent = docSubject;
-            if (descPrint) descPrint.textContent = docDesc;
-
-            updateCurrentPetitionPreview();
-            renderPetitionList();
-        }
-
-        function saveFormalDocEdits() {
-            const p = state.petitions.find(x => x.id === selectedPetitionId);
-            if (!p) return;
-            const subjVal = document.getElementById('doc-subject-input')?.value || '';
-            const descVal = document.getElementById('doc-desc-input')?.value || '';
-            p.docSubject = subjVal;
-            p.docDesc = descVal;
-            const subjPrint = document.getElementById('doc-subject-print');
-            const descPrint = document.getElementById('doc-desc-print');
-            if (subjPrint) subjPrint.textContent = subjVal;
-            if (descPrint) descPrint.textContent = descVal;
-            saveState();
-        }
-
-        function aiPolishFormalDoc() {
-            const p = state.petitions.find(x => x.id === selectedPetitionId);
-            if (!p) return;
-            const dist = p.district || '本市';
-            const title = p.title || '地方陳情案件';
-            const unit = p.primaryUnit || '貴單位';
-            const origDesc = (document.getElementById('doc-desc-input')?.value || p.desc || '').trim();
-
-            const subject = `建請 ${unit} 派員會勘本市${dist}「${title}」改善事宜，請 查照惠復。`;
-            let body = '';
-            if (/路燈|照明|暗|燈不亮/.test(title + origDesc)) {
-                body = `一、本服務處接獲民眾反映，${dist}「${title}」周邊夜間照明不足，恐影響用路人及居民通行安全。\n二、建請 貴單位儘速派員前往現場勘查檢修，以維公共安全並保障市民權益。\n三、隨案檢附陳情摘要：${origDesc || '請詳閱現場實況。'}`;
-            } else if (/坑洞|路面|柏油|道路|人行道|塌陷/.test(title + origDesc)) {
-                body = `一、本服務處接獲民眾反映，${dist}「${title}」路段出現破損不平情事，危及往來人車安全。\n二、建請 貴單位優先安排現場會勘並辦理修繕工程，以確保道路通行平順安全。\n三、隨案檢附陳情摘要：${origDesc || '請詳閱現場實況。'}`;
-            } else if (/水溝|排水|淹水|阻塞|積水|溝蓋/.test(title + origDesc)) {
-                body = `一、本服務處接獲民眾反映，${dist}「${title}」排水設施疑有阻塞或損壞情形，遇雨恐致積水影響環境衛生。\n二、建請 貴單位派員進行清淤及設施檢修，避免災情發生並維護社區居住品質。\n三、隨案檢附陳情摘要：${origDesc || '請詳閱現場實況。'}`;
-            } else {
-                body = `一、本服務處接獲民眾陳情，反映${dist}「${title}」相關事宜，攸關周邊居民生活品質與社區安全。\n二、建請 貴單位本於權責儘速派員實地了解、研議改善方案並妥善處置。\n三、隨案檢附陳情摘要：${origDesc || '請詳閱現場實況。'}`;
-            }
-
-            const subjInput = document.getElementById('doc-subject-input');
-            const descInput = document.getElementById('doc-desc-input');
-            if (subjInput) subjInput.value = subject;
-            if (descInput) descInput.value = body;
-            saveFormalDocEdits();
-        }
-        function handleScheduleFile(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const baseName = file.name.replace(/\.[^.]+$/, '');
-            const titleEl = document.getElementById('sch-title');
-            if (!titleEl.value.trim()) titleEl.value = baseName;
-
-            const preview = document.getElementById('sch-file-preview');
-            if (file.type.startsWith('image/')) {
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    pendingSchFile = { name: file.name, data: ev.target.result, isImg: true };
-                    preview.innerHTML = `<img src="${ev.target.result}" class="w-12 h-12 rounded-lg object-cover border"><span>已匯入圖片：<strong>${file.name}</strong></span>`;
-                    preview.classList.remove('hidden');
-                };
-                reader.readAsDataURL(file);
-            } else {
-                pendingSchFile = { name: file.name, data: '', isImg: false };
-                preview.innerHTML = `<span>已匯入檔案：<strong>${file.name}</strong></span>`;
-                preview.classList.remove('hidden');
-            }
-        }
-
-        function addSchedule() {
-            const date = document.getElementById('sch-date').value;
-            const time = document.getElementById('sch-time').value;
-            const location = document.getElementById('sch-location').value.trim();
-            const title = document.getElementById('sch-title').value.trim();
-            const note = document.getElementById('sch-note').value.trim();
-            if (!title) return;
-            state.schedules.unshift({
-                id: 'SCH-' + Date.now().toString().slice(-5),
-                date: date || '未定日期',
-                time: time || '',
-                location: location || '',
-                title,
-                note,
-                status: '預定',
-                file: pendingSchFile
-            });
-            pendingSchFile = null;
-            ['sch-title','sch-time','sch-location','sch-note','sch-file'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-            document.getElementById('sch-file-preview').classList.add('hidden');
-            saveState(); renderAll();
-        }
-        function toggleCancelSchedule(idx) {
-            const s = state.schedules[idx];
-            if (!s) return;
-            s.status = s.status === '已取消' ? '預定' : '已取消';
-            saveState(); renderAll();
-        }
-        function deleteSchedule(idx) {
-            state.schedules.splice(idx, 1);
-            saveState(); renderAll();
-        }
-
-        function handleBannerFile(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                pendingBannerImg = ev.target.result;
-                const pv = document.getElementById('banner-file-preview');
-                pv.textContent = `已匯入圖片：${file.name}`;
-                pv.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        }
-        function addBanner() {
-            const t = document.getElementById('banner-text').value.trim();
-            const start = document.getElementById('banner-start').value;
-            const end = document.getElementById('banner-end').value;
-            if (!t && !pendingBannerImg) return;
-            const item = { text: t || '服務處活動宣傳', img: pendingBannerImg, start, end };
-            if (editingBannerIdx >= 0) {
-                state.banners[editingBannerIdx] = item;
-                editingBannerIdx = -1;
-                document.getElementById('banner-submit-btn').textContent = '+ 新增輪播';
-                document.getElementById('banner-cancel-edit').classList.add('hidden');
-            } else {
-                state.banners.unshift(item);
-            }
-            pendingBannerImg = '';
-            ['banner-text','banner-start','banner-end','banner-file'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-            document.getElementById('banner-file-preview').classList.add('hidden');
-            saveState(); renderAll();
-        }
-        function editBanner(idx) {
-            const b = normalizeBanner(state.banners[idx]);
-            editingBannerIdx = idx;
-            document.getElementById('banner-text').value = b.text || '';
-            document.getElementById('banner-start').value = b.start || '';
-            document.getElementById('banner-end').value = b.end || '';
-            pendingBannerImg = b.img || '';
-            const pv = document.getElementById('banner-file-preview');
-            if (pendingBannerImg) {
-                pv.innerHTML = `<div class="flex items-center gap-2"><img src="${pendingBannerImg}" class="w-16 h-10 object-cover rounded border"><span>目前使用已儲存圖片（重新選擇檔案可更換）</span></div>`;
-                pv.classList.remove('hidden');
-            } else {
-                pv.classList.add('hidden');
-            }
-            document.getElementById('banner-submit-btn').textContent = '儲存修改';
-            document.getElementById('banner-cancel-edit').classList.remove('hidden');
-            document.getElementById('banner-text').focus();
-        }
-        function cancelEditBanner() {
-            editingBannerIdx = -1;
-            pendingBannerImg = '';
-            ['banner-text','banner-start','banner-end','banner-file'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-            document.getElementById('banner-file-preview').classList.add('hidden');
-            document.getElementById('banner-submit-btn').textContent = '+ 新增輪播';
-            document.getElementById('banner-cancel-edit').classList.add('hidden');
-        }
-        function deleteBanner(idx) {
-            state.banners.splice(idx, 1);
-            if (editingBannerIdx === idx) cancelEditBanner();
-            saveState(); renderAll();
-        }
-
-        function addAnnounce() {
-            const t = document.getElementById('announce-text').value.trim();
-            const content = document.getElementById('announce-content').value.trim();
-            const link = document.getElementById('announce-link').value.trim();
-            const start = document.getElementById('announce-start').value;
-            const end = document.getElementById('announce-end').value;
-            const urgent = document.getElementById('announce-urgent').checked;
-            if (!t) return;
-            const item = { text: t, content, link, start, end, urgent };
-            if (editingAnnounceIdx >= 0) {
-                state.announces[editingAnnounceIdx] = item;
-                editingAnnounceIdx = -1;
-                document.getElementById('announce-submit-btn').textContent = '+ 發布公告';
-                document.getElementById('announce-cancel-edit').classList.add('hidden');
-            } else if (urgent) {
-                state.announces.unshift(item);
-            } else {
-                state.announces.push(item);
-            }
-            ['announce-text','announce-content','announce-link','announce-start','announce-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-            document.getElementById('announce-urgent').checked = false;
-            saveState(); renderAll();
-        }
-        function editAnnounce(idx) {
-            const a = normalizeAnnounce(state.announces[idx]);
-            editingAnnounceIdx = idx;
-            document.getElementById('announce-text').value = a.text || '';
-            document.getElementById('announce-content').value = a.content || '';
-            document.getElementById('announce-link').value = a.link || '';
-            document.getElementById('announce-start').value = a.start || '';
-            document.getElementById('announce-end').value = a.end || '';
-            document.getElementById('announce-urgent').checked = !!a.urgent;
-            document.getElementById('announce-submit-btn').textContent = '儲存修改';
-            document.getElementById('announce-cancel-edit').classList.remove('hidden');
-            document.getElementById('announce-text').focus();
-        }
-        function cancelEditAnnounce() {
-            editingAnnounceIdx = -1;
-            ['announce-text','announce-content','announce-link','announce-start','announce-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-            document.getElementById('announce-urgent').checked = false;
-            document.getElementById('announce-submit-btn').textContent = '+ 發布公告';
-            document.getElementById('announce-cancel-edit').classList.add('hidden');
-        }
-        function deleteAnnounce(idx) {
-            state.announces.splice(idx, 1);
-            if (editingAnnounceIdx === idx) cancelEditAnnounce();
-            saveState(); renderAll();
-        }
-
-        function addProposal() {
-            const title = document.getElementById('prop-title').value.trim();
-            if (!title) return;
-            state.proposals.unshift({
-                id: 'PROP-' + Date.now().toString().slice(-5),
-                type: document.getElementById('prop-type').value,
-                district: document.getElementById('prop-district').value,
-                status: document.getElementById('prop-status').value,
-                title,
-                unit: document.getElementById('prop-unit').value.trim() || '苗栗市公所',
-                desc: document.getElementById('prop-desc').value.trim(),
-                createdAt: new Date().toLocaleDateString('zh-Hant')
-            });
-            ['prop-title', 'prop-unit', 'prop-desc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            document.getElementById('petition-detail-box')?.classList.add('hidden');
+            document.getElementById('petition-detail-empty')?.classList.remove('hidden');
             saveState();
             renderAll();
         }
@@ -1484,6 +1153,69 @@ ${benefit}`;
                 descEl.value = draft;
             }
             descEl.focus();
+        }
+
+        function renderDashboard() {
+            const petitions = Array.isArray(state.petitions) ? state.petitions : [];
+            const total = petitions.length;
+            const closed = petitions.filter(p => p.status === '已結案').length;
+            const active = total - closed;
+            const schedules = Array.isArray(state.schedules) ? state.schedules.length : 0;
+
+            const kpiTotal = document.getElementById('kpi-total');
+            const kpiActive = document.getElementById('kpi-active');
+            const kpiClosed = document.getElementById('kpi-closed');
+            const kpiSchedules = document.getElementById('kpi-schedules');
+            const badgePending = document.getElementById('badge-pending');
+
+            if (kpiTotal) kpiTotal.textContent = total;
+            if (kpiActive) kpiActive.textContent = active;
+            if (kpiClosed) kpiClosed.textContent = closed;
+            if (kpiSchedules) kpiSchedules.textContent = schedules;
+            if (badgePending) badgePending.textContent = active;
+
+            Object.keys(DIST_MAP).forEach(key => {
+                const distName = DIST_MAP[key];
+                const count = petitions.filter(p => String(p.district || '').includes(distName)).length;
+                const countEl = document.getElementById(`count-${key}`);
+                const rectEl = document.getElementById(`rect-${key}`);
+                if (countEl) countEl.textContent = `${count} 件`;
+                if (rectEl) {
+                    if (count >= 5) { rectEl.setAttribute('fill', '#fda4af'); rectEl.setAttribute('stroke', '#e11d48'); }
+                    else if (count >= 3) { rectEl.setAttribute('fill', '#fde68a'); rectEl.setAttribute('stroke', '#d97706'); }
+                    else if (count >= 1) { rectEl.setAttribute('fill', '#bae6fd'); rectEl.setAttribute('stroke', '#0284c7'); }
+                    else { rectEl.setAttribute('fill', '#f1f5f9'); rectEl.setAttribute('stroke', '#94a3b8'); }
+                }
+            });
+
+            selectDistrict(selectedDistrictKey || 'beimiao');
+        }
+
+        function selectDistrict(key) {
+            if (!DIST_MAP[key]) return;
+            selectedDistrictKey = key;
+            const distName = DIST_MAP[key];
+            const petitions = Array.isArray(state.petitions) ? state.petitions : [];
+            const list = petitions.filter(p => String(p.district || '').includes(distName));
+
+            Object.keys(DIST_MAP).forEach(k => {
+                const rectEl = document.getElementById(`rect-${k}`);
+                if (rectEl) rectEl.setAttribute('stroke-width', k === key ? '4' : '2');
+            });
+
+            const nameEl = document.getElementById('map-detail-name');
+            const countEl = document.getElementById('map-detail-count');
+            const listEl = document.getElementById('map-detail-list');
+            if (nameEl) nameEl.textContent = distName;
+            if (countEl) countEl.textContent = `目前案件：${list.length} 件`;
+            if (listEl) {
+                listEl.innerHTML = list.length === 0
+                    ? `<li class="text-slate-400 text-center py-4 bg-white rounded-lg border border-slate-200">${distName}目前無案件紀錄</li>`
+                    : list.map(c => `<li class="bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-between gap-2">
+                        <span class="truncate font-bold text-slate-700">${c.title || '未命名案件'}</span>
+                        <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">${c.status || '新進'}</span>
+                    </li>`).join('');
+            }
         }
 
         function renderAll() {
