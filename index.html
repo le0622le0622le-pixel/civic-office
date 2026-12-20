@@ -336,7 +336,9 @@
                     </div>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                    <input id="announce-text" type="text" placeholder="輸入最新服務處公告..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <input id="announce-text" type="text" placeholder="輸入最新服務處公告標題..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <textarea id="announce-content" rows="3" placeholder="輸入公告詳細內容（民眾在前台點擊公告列後可檢視全文）..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+                    <input id="announce-link" type="url" placeholder="輸入超連結網址（選填，例：https://www.miaoli.gov.tw）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
                         <label class="flex items-center gap-2">起日：<input id="announce-start" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
                         <label class="flex items-center gap-2">迄日：<input id="announce-end" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
@@ -367,12 +369,31 @@
 
     <!-- 前台：民眾陳情網（強制驗證個資） -->
     <div id="view-public" class="hidden w-full py-6 space-y-6">
-        <!-- 前台輪播公告（全版面） -->
+        <!-- 前台輪播公告（全版面，點擊可檢視詳情與連結） -->
         <div class="w-full px-4 sm:px-6 lg:px-8">
-            <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm w-full">
+            <div onclick="openAnnounceModal()" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm w-full cursor-pointer transition">
                 <span class="shrink-0 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">最新公告</span>
                 <p id="pub-announce-text" class="text-xs sm:text-sm font-bold text-amber-900 truncate flex-1">載入中...</p>
+                <span class="hidden sm:inline-block text-[11px] font-bold text-amber-700 bg-amber-200/70 px-2 py-0.5 rounded-full shrink-0">點擊看詳情</span>
                 <span id="pub-announce-idx" class="text-[10px] text-amber-600 shrink-0 font-bold">1/1</span>
+            </div>
+        </div>
+
+        <!-- 前台輪播廣告橫幅（全版面，點擊可放大檢視圖片） -->
+        <div class="w-full px-4 sm:px-6 lg:px-8">
+            <div onclick="openBannerModal()" class="bg-gradient-to-r from-slate-900 via-sky-900 to-sky-700 text-white rounded-2xl p-6 sm:p-10 shadow-md relative overflow-hidden w-full cursor-pointer group">
+                <img id="pub-banner-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-55 transition">
+                <div class="relative z-10 flex items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200">服務處宣傳焦點（點擊放大檢視）</span>
+                        <h3 id="pub-banner-text" class="text-lg sm:text-2xl font-black tracking-wide">載入中...</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                        <button onclick="stepPublicBanner(-1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-base font-bold">‹</button>
+                        <button onclick="stepPublicBanner(1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-base font-bold">›</button>
+                    </div>
+                </div>
+                <div id="pub-banner-dots" class="relative z-10 flex items-center gap-1.5 mt-5" onclick="event.stopPropagation()"></div>
             </div>
         </div>
 
@@ -440,6 +461,43 @@
         </div>
     </div>
 
+    <!-- 燈箱 Modal：放大檢視輪播照片 -->
+    <div id="modal-banner" onclick="closeBannerModal()" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50">
+                <h4 id="modal-banner-title" class="text-sm sm:text-base font-black text-slate-800 truncate">服務處宣傳焦點</h4>
+                <button onclick="closeBannerModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center">✕</button>
+            </div>
+            <div class="p-4 bg-slate-900 flex items-center justify-center min-h-[240px] max-h-[75vh]">
+                <img id="modal-banner-img" src="" alt="" class="hidden max-w-full max-h-[70vh] object-contain rounded-lg">
+                <p id="modal-banner-noimg" class="hidden text-slate-300 text-sm py-12">此則宣傳未附圖片</p>
+            </div>
+            <div id="modal-banner-date" class="px-5 py-2.5 text-xs text-slate-500 bg-slate-50 border-t border-slate-200"></div>
+        </div>
+    </div>
+
+    <!-- 彈窗 Modal：公告詳細內容與超連結 -->
+    <div id="modal-announce" onclick="closeAnnounceModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-amber-50">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="modal-announce-urgent" class="hidden shrink-0 text-[10px] font-bold bg-rose-500 text-white px-2 py-0.5 rounded-full">緊急</span>
+                    <h4 id="modal-announce-title" class="text-base font-black text-amber-900 truncate">公告詳情</h4>
+                </div>
+                <button onclick="closeAnnounceModal()" class="w-8 h-8 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 font-bold text-sm flex items-center justify-center shrink-0">✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="modal-announce-content" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></p>
+                <div id="modal-announce-link-wrap" class="hidden pt-2 border-t border-slate-100">
+                    <a id="modal-announce-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">
+                        開啟相關連結 ↗
+                    </a>
+                </div>
+                <p id="modal-announce-date" class="text-[11px] text-slate-400"></p>
+            </div>
+        </div>
+    </div>
+
     <script>
         const DEFAULT_UNITS = [
             '苗栗市公所工務課', '苗栗市公所清潔隊', '苗栗市公所社福課', '苗栗市公所民政課',
@@ -490,7 +548,53 @@
             return typeof b === 'string' ? { text: b, img: '', start: '', end: '' } : b;
         }
         function normalizeAnnounce(a) {
-            return typeof a === 'string' ? { text: a, start: '', end: '', urgent: false } : a;
+            return typeof a === 'string'
+                ? { text: a, content: '', link: '', start: '', end: '', urgent: false }
+                : { text: a.text || '', content: a.content || '', link: a.link || '', start: a.start || '', end: a.end || '', urgent: !!a.urgent };
+        }
+
+        function openBannerModal() {
+            const rawBanners = (state.banners && state.banners.length > 0) ? state.banners : [{ text: '歡迎使用呂文松市民代表 AI 智慧辦公室', img: '' }];
+            const curB = normalizeBanner(rawBanners[((pubBannerIdx % rawBanners.length) + rawBanners.length) % rawBanners.length]);
+            document.getElementById('modal-banner-title').textContent = curB.text || '服務處宣傳焦點';
+            const imgEl = document.getElementById('modal-banner-img');
+            const noImgEl = document.getElementById('modal-banner-noimg');
+            if (curB.img) {
+                imgEl.src = curB.img;
+                imgEl.classList.remove('hidden');
+                noImgEl.classList.add('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                noImgEl.classList.remove('hidden');
+            }
+            const dateEl = document.getElementById('modal-banner-date');
+            dateEl.textContent = (curB.start || curB.end) ? `刊登期間：${curB.start || '即日起'} ~ ${curB.end || '無期限'}` : '服務處常態宣傳';
+            document.getElementById('modal-banner').classList.remove('hidden');
+        }
+        function closeBannerModal() {
+            document.getElementById('modal-banner').classList.add('hidden');
+        }
+
+        function openAnnounceModal() {
+            const rawAnnounces = (state.announces && state.announces.length > 0) ? state.announces : [{ text: '目前無最新公告', content: '', link: '', urgent: false }];
+            const curA = normalizeAnnounce(rawAnnounces[((pubAnnounceIdx % rawAnnounces.length) + rawAnnounces.length) % rawAnnounces.length]);
+            document.getElementById('modal-announce-title').textContent = curA.text || '服務處公告';
+            document.getElementById('modal-announce-urgent').classList.toggle('hidden', !curA.urgent);
+            document.getElementById('modal-announce-content').textContent = curA.content || curA.text || '尚無詳細說明內容。';
+            const linkWrap = document.getElementById('modal-announce-link-wrap');
+            const linkEl = document.getElementById('modal-announce-link');
+            if (curA.link && curA.link.trim()) {
+                const url = curA.link.trim();
+                linkEl.href = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+                linkWrap.classList.remove('hidden');
+            } else {
+                linkWrap.classList.add('hidden');
+            }
+            document.getElementById('modal-announce-date').textContent = (curA.start || curA.end) ? `公告期間：${curA.start || '即日起'} ~ ${curA.end || '無期限'}` : '';
+            document.getElementById('modal-announce').classList.remove('hidden');
+        }
+        function closeAnnounceModal() {
+            document.getElementById('modal-announce').classList.add('hidden');
         }
 
         function updateCarouselIntervals() {
@@ -891,11 +995,13 @@
 
         function addAnnounce() {
             const t = document.getElementById('announce-text').value.trim();
+            const content = document.getElementById('announce-content').value.trim();
+            const link = document.getElementById('announce-link').value.trim();
             const start = document.getElementById('announce-start').value;
             const end = document.getElementById('announce-end').value;
             const urgent = document.getElementById('announce-urgent').checked;
             if (!t) return;
-            const item = { text: t, start, end, urgent };
+            const item = { text: t, content, link, start, end, urgent };
             if (editingAnnounceIdx >= 0) {
                 state.announces[editingAnnounceIdx] = item;
                 editingAnnounceIdx = -1;
@@ -906,7 +1012,7 @@
             } else {
                 state.announces.push(item);
             }
-            ['announce-text','announce-start','announce-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            ['announce-text','announce-content','announce-link','announce-start','announce-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
             document.getElementById('announce-urgent').checked = false;
             saveState(); renderAll();
         }
@@ -914,6 +1020,8 @@
             const a = normalizeAnnounce(state.announces[idx]);
             editingAnnounceIdx = idx;
             document.getElementById('announce-text').value = a.text || '';
+            document.getElementById('announce-content').value = a.content || '';
+            document.getElementById('announce-link').value = a.link || '';
             document.getElementById('announce-start').value = a.start || '';
             document.getElementById('announce-end').value = a.end || '';
             document.getElementById('announce-urgent').checked = !!a.urgent;
@@ -923,7 +1031,7 @@
         }
         function cancelEditAnnounce() {
             editingAnnounceIdx = -1;
-            ['announce-text','announce-start','announce-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            ['announce-text','announce-content','announce-link','announce-start','announce-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
             document.getElementById('announce-urgent').checked = false;
             document.getElementById('announce-submit-btn').textContent = '+ 發布公告';
             document.getElementById('announce-cancel-edit').classList.add('hidden');
@@ -993,8 +1101,10 @@
             document.getElementById('announce-list').innerHTML = state.announces.map((raw, i) => {
                 const a = normalizeAnnounce(raw);
                 return `<div class="bg-white border ${a.urgent ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'} rounded-xl p-3 text-sm flex items-center justify-between gap-3">
-                    <div class="min-w-0">
+                    <div class="min-w-0 space-y-0.5">
                         <p class="font-bold text-slate-800">${a.urgent ? '<span class="text-rose-600 mr-1">[緊急]</span>' : ''}${a.text}</p>
+                        ${a.content ? `<p class="text-xs text-slate-600 truncate">${a.content}</p>` : ''}
+                        ${a.link ? `<a href="${/^https?:\/\//i.test(a.link) ? a.link : 'https://' + a.link}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-600 hover:underline inline-block truncate max-w-full">🔗 ${a.link}</a>` : ''}
                         ${(a.start || a.end) ? `<p class="text-[11px] text-slate-500">排程：${a.start || '即日起'} ~ ${a.end || '無期限'}</p>` : ''}
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
