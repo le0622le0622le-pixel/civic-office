@@ -43,8 +43,8 @@
                     <i data-lucide="landmark" class="w-5 h-5 text-sky-300"></i>
                 </div>
                 <div>
-                    <h1 class="text-sm sm:text-base font-bold tracking-wide">呂文松市民代表 AI 智慧辦公室</h1>
-                    <p class="text-[11px] text-slate-300">苗栗市第三選區｜全功能整合正式版</p>
+                    <h1 class="text-sm sm:text-base font-black tracking-wide leading-tight">呂文松市民代表 AI 智慧辦公室</h1>
+                    <p class="text-[11px] text-sky-200/80">苗栗市第三選區・數位服務系統</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
@@ -401,13 +401,22 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
                 <h2 class="text-xl font-black text-slate-800">線上民眾陳情表單</h2>
                 <p class="text-xs text-rose-600 font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-                    ※ 提醒：為利後續案件追蹤與回報，姓名、聯絡電話（至少 7 碼數字）、電子信箱皆為必填個資，未填寫完整無法受理陳情。
+                    ※ 提醒：為利後續案件追蹤與回報，姓名與聯絡電話（至少 7 碼數字）為必填個資，電子信箱為選填。
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="text-xs font-bold text-slate-700">稱呼（姓名） *</label>
                         <input id="pub-name" type="text" placeholder="例：王小明" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
                     </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700">聯絡電話 *</label>
+                        <input id="pub-phone" type="tel" placeholder="例：0912345678" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-700">電子信箱 Email（選填）</label>
+                    <input id="pub-email" type="email" placeholder="例：example@gmail.com（可不填）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+                </div>
                     <div>
                         <label class="text-xs font-bold text-slate-700">聯絡電話 *</label>
                         <input id="pub-phone" type="tel" placeholder="例：0912345678" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
@@ -423,6 +432,7 @@
                         <select id="pub-district" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1 bg-white">
                             <option>北苗里</option><option>上苗里</option><option>嘉盛里</option>
                             <option>嘉新里</option><option>福安里</option><option>清華里</option><option>福星里</option>
+                            <option>其他里別</option>
                         </select>
                     </div>
                     <div>
@@ -431,8 +441,11 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-700">詳細說明</label>
-                    <textarea id="pub-desc" rows="3" placeholder="請描述問題位置與狀況..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1"></textarea>
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700">詳細說明</label>
+                        <button type="button" onclick="autoFillPetitionDesc()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition">✨ AI 自動修改／帶入說明</button>
+                    </div>
+                    <textarea id="pub-desc" rows="3" placeholder="可先簡單描述狀況或留空，再點擊上方「AI 自動修改／帶入說明」自動潤飾成正式陳情內容..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1"></textarea>
                 </div>
                 <p id="pub-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-2.5 rounded-lg"></p>
                 <p id="pub-success" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg"></p>
@@ -694,14 +707,14 @@
             err.classList.add('hidden'); ok.classList.add('hidden');
 
             const digits = phone.replace(/\D/g, '');
-            if (!name || digits.length < 7 || !email || !title) {
-                err.textContent = '未留完整個資無法受理陳情！請確認已填寫稱呼、聯絡電話（至少 7 碼數字）、電子信箱與案件主旨。';
+            if (!name || digits.length < 7 || !title) {
+                err.textContent = '請確認已填寫稱呼、聯絡電話（至少 7 碼數字）與案件主旨。';
                 err.classList.remove('hidden');
                 return;
             }
             const newItem = {
                 id: 'CASE-' + Date.now().toString().slice(-6),
-                name, phone, email, district, title, desc,
+                name, phone, email: email || '未提供', district, title, desc,
                 status: '新進',
                 primaryUnit: '苗栗市公所工務課',
                 secondaryUnit: '無',
@@ -1027,14 +1040,43 @@
             const topic = document.getElementById('ai-topic').value.trim() || '苗栗市第三選區服務會勘';
             document.getElementById('ai-result').value = `【服務處日常｜${topic}】\n各位鄉親好！今日文松與團隊前往現場關心「${topic}」，已第一時間邀集相關單位共同研議改善方案。\n感謝大家的反映與支持，有任何地方建議歡迎隨時透過線上陳情系統告訴我們！\n#苗栗市民代表 #呂文松 #第三選區`;
         }
-        function exportCSV() {
-            const header = '案號,日期,里別,主旨,陳情人,電話,Email,狀態,正本,副本\n';
-            const rows = state.petitions.map(p => `${p.id},${p.createdAt},${p.district},"${p.title}",${p.name},${p.phone},${p.email},${p.status},${p.primaryUnit},${p.secondaryUnit}`).join('\n');
-            const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = '苗栗市第三選區陳情清單.csv';
-            a.click();
+
+        function autoFillPetitionDesc() {
+            const district = document.getElementById('pub-district').value || '本市';
+            const title = document.getElementById('pub-title').value.trim();
+            const descEl = document.getElementById('pub-desc');
+            const existing = descEl.value.trim();
+            const errEl = document.getElementById('pub-error');
+
+            if (!title) {
+                errEl.textContent = '請先輸入「案件主旨」，再點擊 AI 自動修改／帶入說明。';
+                errEl.classList.remove('hidden');
+                document.getElementById('pub-title').focus();
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            let draft = '';
+            if (/路燈|照明|暗|燈不亮/.test(title)) {
+                draft = `於${district}「${title}」處，夜間照明不足影響通行與用路人安全，建請服務處協助聯繫苗栗市公所工務課或台電相關單位派員檢修並恢復照明。`;
+            } else if (/坑洞|路面|柏油|道路|人行道|塌陷/.test(title)) {
+                draft = `於${district}「${title}」處，路面出現破損不平情形，恐危及汽機車與行人安全，建請協助通報相關權責單位儘速派員會勘並修補路面。`;
+            } else if (/水溝|排水|淹水|阻塞|積水|溝蓋/.test(title)) {
+                draft = `於${district}「${title}」處，排水設施疑似阻塞或損壞，遇雨恐造成積水並影響周邊環境衛生，建請協助安排清潔隊或工務單位清淤檢修。`;
+            } else if (/垃圾|環境|雜草|髒亂|蚊蟲|消毒/.test(title)) {
+                draft = `於${district}「${title}」周邊，環境衛生有待改善，恐影響居民生活品質與市容整潔，建請協助聯繫清潔隊或環保局前往清理與環境維護。`;
+            } else if (/交通|違停|號誌|紅綠燈|標線|斑馬線/.test(title)) {
+                draft = `於${district}「${title}」處，交通動線或號誌標線有改善需求，為維護用路人安全，建請協助轉請相關單位辦理現場會勘與評估改善。`;
+            } else {
+                draft = `謹反映${district}「${title}」相關事宜，該問題影響周邊居民日常生活與社區品質，建請服務處協助邀集相關權責單位派員了解、會勘並妥善處置。`;
+            }
+
+            if (existing) {
+                descEl.value = `${draft}\n【補充說明】${existing}`;
+            } else {
+                descEl.value = draft;
+            }
+            descEl.focus();
         }
 
         function renderAll() {
