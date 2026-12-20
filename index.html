@@ -46,7 +46,15 @@
         @media print {
             header, aside, .no-print, #toast-container, #lightbox-modal { display: none !important; }
             body, main { background: #fff !important; padding: 0 !important; margin: 0 !important; }
-            #print-area { display: block !important; width: 100% !important; box-shadow: none !important; border: none !important; }
+            #print-area { display: block !important; width: 100% !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+            #official-print-doc {
+                display: block !important;
+                font-family: "DFKai-SB", "BiauKai", "標楷體", "Noto Serif TC", serif !important;
+                color: #000 !important;
+                padding: 18mm 20mm !important;
+                line-height: 1.9 !important;
+                font-size: 14pt !important;
+            }
         }
     </style>
 </head>
@@ -142,21 +150,21 @@
         </div>
 
         <!-- 前台分頁 1：我要陳情表單 -->
-        <div id="public-submit-section" class="civic-card w-full rounded-3xl p-5 sm:p-8 lg:p-10 shadow-lg space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div id="public-submit-section" class="civic-card w-full rounded-3xl p-5 sm:p-8 lg:p-10 shadow-lg space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">您的稱呼（必填）</label>
-                    <input type="text" id="pub-name" placeholder="例如：陳小姐 / 王先生" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-500 focus:bg-white">
+                    <label class="block text-sm sm:text-base font-bold text-slate-800 mb-2">您的稱呼（必填）</label>
+                    <input type="text" id="pub-name" placeholder="例如：陳小姐 / 王先生" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-lg focus:outline-none focus:border-civic-500 focus:bg-white">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">聯絡電話（必填，供查詢進度用）</label>
-                    <input type="text" id="pub-phone" placeholder="例如：0912-345-678" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-500 focus:bg-white">
+                    <label class="block text-sm sm:text-base font-bold text-slate-800 mb-2">聯絡電話（必填，供查詢進度用）</label>
+                    <input type="text" id="pub-phone" placeholder="例如：0912-345-678" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-lg focus:outline-none focus:border-civic-500 focus:bg-white">
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">所在里別</label>
-                    <select id="pub-district" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-500 focus:bg-white">
+                    <label class="block text-sm sm:text-base font-bold text-slate-800 mb-2">所在里別</label>
+                    <select id="pub-district" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-lg focus:outline-none focus:border-civic-500 focus:bg-white">
                         <option value="北苗里">北苗里</option>
                         <option value="上苗里">上苗里</option>
                         <option value="嘉盛里">嘉盛里</option>
@@ -168,22 +176,22 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">發生地點 / 路段（必填）</label>
-                    <input type="text" id="pub-location" placeholder="例如：中山路與中正路口" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-500 focus:bg-white">
+                    <label class="block text-sm sm:text-base font-bold text-slate-800 mb-2">發生地點 / 路段（必填）</label>
+                    <input type="text" id="pub-location" placeholder="例如：中山路與中正路口" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-lg focus:outline-none focus:border-civic-500 focus:bg-white">
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">請描述您遇到的問題（越詳細越好）</label>
-                <textarea id="pub-desc" rows="4" placeholder="例如：我家巷口中山北路二段30號旁邊的路燈已經壞三天了，晚上很暗很危險！" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-civic-500 focus:bg-white"></textarea>
-                <div class="flex flex-wrap gap-2 mt-2">
-                    <span class="text-[11px] text-slate-400 self-center">快速測試：</span>
-                    <button type="button" onclick="fillPublicExample('light')" class="text-[11px] bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-600 px-2.5 py-1 rounded-full">路燈故障範例</button>
-                    <button type="button" onclick="fillPublicExample('flood')" class="text-[11px] bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-600 px-2.5 py-1 rounded-full">地下道淹水範例</button>
-                    <button type="button" onclick="fillPublicExample('trash')" class="text-[11px] bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-600 px-2.5 py-1 rounded-full">垃圾清運範例</button>
+                <label class="block text-sm sm:text-base font-bold text-slate-800 mb-2">請描述您遇到的問題（越詳細越好）</label>
+                <textarea id="pub-desc" rows="4" placeholder="例如：我家巷口中山北路二段30號旁邊的路燈已經壞三天了，晚上很暗很危險！" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 text-base sm:text-lg leading-relaxed focus:outline-none focus:border-civic-500 focus:bg-white"></textarea>
+                <div class="flex flex-wrap gap-2 mt-3">
+                    <span class="text-xs sm:text-sm text-slate-500 self-center font-medium">快速測試：</span>
+                    <button type="button" onclick="fillPublicExample('light')" class="text-xs sm:text-sm bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-700 px-3 py-1.5 rounded-full font-medium">路燈故障範例</button>
+                    <button type="button" onclick="fillPublicExample('flood')" class="text-xs sm:text-sm bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-700 px-3 py-1.5 rounded-full font-medium">地下道淹水範例</button>
+                    <button type="button" onclick="fillPublicExample('trash')" class="text-xs sm:text-sm bg-slate-100 hover:bg-civic-100 hover:text-civic-700 text-slate-700 px-3 py-1.5 rounded-full font-medium">垃圾清運範例</button>
                 </div>
             </div>
-            <button onclick="submitPublicPetition()" class="w-full bg-gradient-to-r from-civic-900 to-civic-600 hover:from-civic-800 hover:to-civic-500 text-white font-bold py-3.5 rounded-2xl shadow-md text-sm flex items-center justify-center gap-2 transition-all">
-                <i data-lucide="send" class="w-4 h-4"></i> AI 幫我整理並正式送出陳情
+            <button onclick="submitPublicPetition()" class="w-full bg-gradient-to-r from-civic-900 to-civic-600 hover:from-civic-800 hover:to-civic-500 text-white font-bold py-4 rounded-2xl shadow-md text-base sm:text-lg flex items-center justify-center gap-2 transition-all">
+                <i data-lucide="send" class="w-5 h-5"></i> AI 幫我整理並正式送出陳情
             </button>
         </div>
 
@@ -1088,17 +1096,17 @@
             const isEmerg = a.category === '緊急通報';
 
             pubList.innerHTML = `
-                <div class="rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2 transition-all animate-fade-in ${isEmerg ? 'bg-rose-50 border-2 border-rose-500 shadow-sm' : 'bg-slate-50 border border-slate-200/80'}">
-                    <div class="space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            ${isEmerg ? '<span class="text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full animate-pulse">🚨 緊急優先</span>' : ''}
-                            ${a.pinned ? '<span class="text-[10px] font-bold bg-civic-600 text-white px-2 py-0.5 rounded">置頂</span>' : ''}
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded ${getAnnBadgeClass(a.category)}">${a.category}</span>
-                            <h4 class="text-xs sm:text-sm font-black ${isEmerg ? 'text-rose-900' : 'text-slate-800'}">${a.title}</h4>
+                <div class="rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 transition-all animate-fade-in ${isEmerg ? 'bg-rose-50 border-2 border-rose-500 shadow-sm' : 'bg-slate-50 border border-slate-200/80'}">
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${isEmerg ? '<span class="text-xs sm:text-sm font-black bg-rose-600 text-white px-2.5 py-0.5 rounded-full animate-pulse">🚨 緊急優先</span>' : ''}
+                            ${a.pinned ? '<span class="text-xs sm:text-sm font-bold bg-civic-600 text-white px-2.5 py-0.5 rounded">置頂</span>' : ''}
+                            <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded ${getAnnBadgeClass(a.category)}">${a.category}</span>
+                            <h4 class="text-base sm:text-lg lg:text-xl font-black ${isEmerg ? 'text-rose-900' : 'text-slate-800'}">${a.title}</h4>
                         </div>
-                        <p class="text-xs leading-relaxed ${isEmerg ? 'text-rose-800 font-medium' : 'text-slate-600'}">${a.content}</p>
+                        <p class="text-sm sm:text-base leading-relaxed ${isEmerg ? 'text-rose-800 font-medium' : 'text-slate-700'}">${a.content}</p>
                     </div>
-                    <span class="text-[11px] shrink-0 ${isEmerg ? 'text-rose-600 font-bold' : 'text-slate-400'}">${a.date}</span>
+                    <span class="text-xs sm:text-sm shrink-0 ${isEmerg ? 'text-rose-600 font-bold' : 'text-slate-400'}">${a.date}</span>
                 </div>
             `;
 
@@ -1194,18 +1202,18 @@
             if (pubCount) pubCount.textContent = `${list.length} 則公告`;
             if (pubList) {
                 pubList.innerHTML = list.length === 0
-                    ? '<p class="text-xs text-slate-400 text-center py-3">目前暫無最新公告</p>'
+                    ? '<p class="text-sm text-slate-400 text-center py-4">目前暫無最新公告</p>'
                     : list.map(a => `
-                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                            <div class="space-y-1">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    ${a.pinned ? '<span class="text-[10px] font-bold bg-civic-600 text-white px-2 py-0.5 rounded">置頂</span>' : ''}
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${getAnnBadgeClass(a.category)}">${a.category}</span>
-                                    <h4 class="text-xs sm:text-sm font-bold text-slate-800">${a.title}</h4>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${a.pinned ? '<span class="text-xs sm:text-sm font-bold bg-civic-600 text-white px-2.5 py-0.5 rounded">置頂</span>' : ''}
+                                    <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded ${getAnnBadgeClass(a.category)}">${a.category}</span>
+                                    <h4 class="text-base sm:text-lg lg:text-xl font-bold text-slate-800">${a.title}</h4>
                                 </div>
-                                <p class="text-xs text-slate-600 leading-relaxed">${a.content}</p>
+                                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${a.content}</p>
                             </div>
-                            <span class="text-[11px] text-slate-400 shrink-0">${a.date}</span>
+                            <span class="text-xs sm:text-sm text-slate-400 shrink-0">${a.date}</span>
                         </div>
                     `).join('');
             }
@@ -1300,9 +1308,9 @@
                     </div>
                 </div>
 
-                <div>
+                <div class="no-print">
                     <h3 class="text-lg font-black text-slate-800">${p.title}</h3>
-                    <p class="text-xs text-slate-500 mt-1">陳情人：${p.name} ｜ 電話：${p.phone} ｜ 地點：${p.district} ${p.location}</p>
+                    <p class="text-xs text-slate-500 mt-1">陳情人：${p.name} ｜ 電話：${p.phone} ｜ 地點：${p.district} ${p.location} <span class="text-emerald-600 font-bold ml-1">（列印時自動隱藏個資）</span></p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
@@ -1325,12 +1333,43 @@
                     <input type="text" value="${p.replyNote || ''}" onchange="updatePetitionField('${p.id}', 'replyNote', this.value)" placeholder="輸入會勘日期或結案說明，按 Enter 自動儲存..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
                 </div>
 
-                <div>
-                    <div class="flex items-center justify-between mb-1 no-print">
-                        <span class="text-xs font-bold text-slate-700">正式公文草稿</span>
+                <div class="no-print">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-slate-700">正式公文草稿（列印時將自動套用標準 A4 標楷體公文格式，且隱藏陳情人個資）</span>
                         <button onclick="copyText('official-doc-text')" class="text-xs text-civic-600 font-bold hover:underline">一鍵複製公文全文</button>
                     </div>
                     <textarea id="official-doc-text" rows="11" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs font-mono leading-relaxed text-slate-800">${docText}</textarea>
+                </div>
+
+                <!-- 專供 A4 列印的標準正式公文格式（不含任何申請人個資） -->
+                <div id="official-print-doc" class="hidden">
+                    <div style="text-align:center; font-size:24pt; font-weight:bold; letter-spacing:4px; border-bottom:3px double #000; padding-bottom:10px; margin-bottom:22px;">
+                        苗栗市民代表會呂文松　函
+                    </div>
+                    <div style="margin-bottom:20px; font-size:13pt;">
+                        <p><strong>受文者：</strong>${p.primaryUnit}</p>
+                        <p><strong>發文日期：</strong>中華民國115年12月20日</p>
+                        <p><strong>發文字號：</strong>苗市代呂字第115000${p.id.replace('-', '')}號</p>
+                        <p><strong>速別：</strong>最速件</p>
+                        <p><strong>密等及解密條件或保密期限：</strong>普通</p>
+                        <p><strong>附件：</strong>無</p>
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <p><strong>主旨：</strong>有關本市${p.district}${p.location}「${p.title}」乙案，建請貴單位儘速派員研處，請查照。</p>
+                    </div>
+                    <div style="margin-bottom:28px;">
+                        <p><strong>說明：</strong></p>
+                        <p style="padding-left:2em; text-indent:-1.5em;">一、據本市${p.district}鄉親反映，位於${p.location}發生「${p.desc}」等情，影響市民生活品質與通行安全。</p>
+                        <p style="padding-left:2em; text-indent:-1.5em;">二、本案建請 ${p.primaryUnit} 主辦、${p.coUnit} 協辦，惠請儘速派員現勘改善，並將辦理結果函復本服務處。</p>
+                        <p style="padding-left:2em; text-indent:-1.5em;">三、為保護陳情鄉親個人資料，本案相關聯絡資訊由本服務處留存備查。</p>
+                    </div>
+                    <div style="margin-bottom:36px; font-size:13pt;">
+                        <p><strong>正本：</strong>${p.primaryUnit}</p>
+                        <p><strong>副本：</strong>苗栗市代表會、${p.coUnit}</p>
+                    </div>
+                    <div style="text-align:right; font-size:18pt; font-weight:bold; letter-spacing:3px; margin-top:48px;">
+                        苗栗市民代表　呂文松
+                    </div>
                 </div>
             `;
             if (window.lucide) lucide.createIcons();
