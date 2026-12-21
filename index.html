@@ -304,7 +304,18 @@
                         <input id="sch-time" type="time" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
                         <input id="sch-location" type="text" placeholder="地點（如：北苗里活動中心）" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
-                    <input id="sch-title" type="text" placeholder="行程名稱（匯入檔案或圖片將自動帶入檔名）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input id="sch-title" type="text" placeholder="行程名稱（匯入檔案或圖片將自動帶入檔名）" class="sm:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        <select id="sch-action" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-bold text-slate-700">
+                            <option value="親自到場">親自到場</option>
+                            <option value="送花籃">送花籃</option>
+                            <option value="送花圈">送花圈</option>
+                            <option value="送罐頭塔">送罐頭塔</option>
+                            <option value="送中堂／喜幛／輓聯">送中堂／喜幛／輓聯</option>
+                            <option value="派員代表">派員代表</option>
+                            <option value="致電／致意">致電／致意</option>
+                        </select>
+                    </div>
                     <textarea id="sch-note" rows="2" placeholder="備註事項、聯絡人或會勘重點..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-2">
@@ -1099,25 +1110,30 @@
             if (!Array.isArray(state.announces)) state.announces = [];
             if (editingAnnounceIdx >= 0 && state.announces[editingAnnounceIdx]) {
                 state.announces[editingAnnounceIdx] = item;
-                editingAnnounceIdx = -1;
+                cancelEditAnnounce();
             } else {
                 state.announces.unshift(item);
+                document.getElementById('announce-text').value = '';
+                document.getElementById('announce-content').value = '';
+                document.getElementById('announce-link').value = '';
+                document.getElementById('announce-start').value = '';
+                document.getElementById('announce-end').value = '';
+                document.getElementById('announce-urgent').checked = false;
             }
-            cancelEditAnnounce();
             saveState();
             renderAll();
         }
 
         function editAnnounce(idx) {
-            const raw = state.announces[idx];
+            const raw = state.announces?.[idx];
             if (!raw) return;
             const a = normalizeAnnounce(raw);
             editingAnnounceIdx = idx;
-            document.getElementById('announce-text').value = a.text || '';
-            document.getElementById('announce-content').value = a.content || '';
-            document.getElementById('announce-link').value = a.link || '';
-            document.getElementById('announce-start').value = a.start || '';
-            document.getElementById('announce-end').value = a.end || '';
+            document.getElementById('announce-text').value = a.text;
+            document.getElementById('announce-content').value = a.content;
+            document.getElementById('announce-link').value = a.link;
+            document.getElementById('announce-start').value = a.start;
+            document.getElementById('announce-end').value = a.end;
             document.getElementById('announce-urgent').checked = !!a.urgent;
             const submitBtn = document.getElementById('announce-submit-btn');
             const cancelBtn = document.getElementById('announce-cancel-edit');
@@ -1128,13 +1144,12 @@
 
         function cancelEditAnnounce() {
             editingAnnounceIdx = -1;
-            const ids = ['announce-text', 'announce-content', 'announce-link', 'announce-start', 'announce-end'];
-            ids.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = '';
-            });
-            const urgentEl = document.getElementById('announce-urgent');
-            if (urgentEl) urgentEl.checked = false;
+            document.getElementById('announce-text').value = '';
+            document.getElementById('announce-content').value = '';
+            document.getElementById('announce-link').value = '';
+            document.getElementById('announce-start').value = '';
+            document.getElementById('announce-end').value = '';
+            document.getElementById('announce-urgent').checked = false;
             const submitBtn = document.getElementById('announce-submit-btn');
             const cancelBtn = document.getElementById('announce-cancel-edit');
             if (submitBtn) submitBtn.textContent = '+ 發布公告';
@@ -1144,76 +1159,127 @@
         function deleteAnnounce(idx) {
             if (!Array.isArray(state.announces)) return;
             state.announces.splice(idx, 1);
-            if (editingAnnounceIdx === idx) {
-                cancelEditAnnounce();
-            } else if (editingAnnounceIdx > idx) {
-                editingAnnounceIdx -= 1;
-            }
-            if (pubAnnounceIdx >= state.announces.length) {
-                pubAnnounceIdx = 0;
-            }
+            if (editingAnnounceIdx === idx) cancelEditAnnounce();
             saveState();
             renderAll();
         }
 
-        // === 行程登記：拍照／匯入檔案自動帶入與管理 ===
-        function handleScheduleFile(e) {
+        // === 行程登記：拍照／匯入檔案自動帶入與紅白帖 AI 智慧辨識 ===
+        async function handleScheduleFile(e) {
             const file = e.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = ev => {
+            reader.onload = async ev => {
+                const dataUrl = ev.target.result;
                 const isImg = (file.type || '').startsWith('image/');
                 pendingSchFile = {
                     name: file.name,
                     type: file.type || 'application/octet-stream',
                     isImg,
-                    data: ev.target.result
+                    data: dataUrl
                 };
 
-                // 自動帶入行程名稱（去掉副檔名）
-                const titleEl = document.getElementById('sch-title');
+                const pv = document.getElementById('sch-file-preview');
                 const baseName = file.name.replace(/\.[^/.]+$/, '');
-                if (titleEl && !titleEl.value.trim()) {
-                    titleEl.value = baseName || '現場拍照行程紀錄';
+                const dateEl = document.getElementById('sch-date');
+                const timeEl = document.getElementById('sch-time');
+                const locEl = document.getElementById('sch-location');
+                const titleEl = document.getElementById('sch-title');
+                const noteEl = document.getElementById('sch-note');
+
+                // 先顯示辨識中狀態
+                if (pv) {
+                    pv.innerHTML = isImg
+                        ? `<img src="${dataUrl}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-indigo-600 font-bold">⏳ AI 正在辨識紅白帖／通知單上的人名、單位、時間與地點...</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`
+                        : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已載入檔案，正在帶入基本資訊...</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
+                    pv.classList.remove('hidden');
                 }
 
-                // 自動帶入地點（優先從檔名辨識里別或地點，若無則帶入預設提示）
-                const locEl = document.getElementById('sch-location');
-                if (locEl && !locEl.value.trim()) {
-                    const districtNames = ['北苗里', '上苗里', '嘉盛里', '嘉新里', '福安里', '清華里', '福星里'];
-                    const matchedDist = districtNames.find(d => baseName.includes(d));
-                    if (matchedDist) {
-                        locEl.value = `苗栗市${matchedDist}`;
-                    } else if (baseName.includes('公所') || baseName.includes('代表會') || baseName.includes('活動中心') || baseName.includes('公園')) {
-                        locEl.value = baseName;
-                    } else {
-                        locEl.value = '現場拍照地點（請確認）';
+                let aiParsed = null;
+
+                // 若為圖片，優先呼叫 Gemini 看圖辨識紅白帖（喜帖／訃聞／開會通知）
+                if (isImg) {
+                    try {
+                        const base64 = dataUrl.split(',')[1];
+                        const prompt = `請仔細辨識這張圖片（可能是紅帖喜宴喜帖、白帖喪禮訃聞、或公文/活動通知單）。
+請判斷並回傳以下 JSON 格式（不要加 markdown 標記或額外文字，純 JSON 即可）：
+{
+  "type": "紅帖喜宴" 或 "白帖公祭" 或 "會議活動",
+  "target": "主辦單位或新郎新娘/往生者/喪家姓名（請簡短明確）",
+  "date": "西元 YYYY-MM-DD（若是民國年請加 1911 換算，例如民國115年5月10日 -> 2026-05-10；無法辨識則留空字串）",
+  "time": "24小時制 HH:mm（例如下午2點 -> 14:00；若有公祭時間優先抓公祭時間；無法辨識則留空字串）",
+  "location": "完整地點、餐廳、殯儀館廳別或地址（無法辨識則留空字串）",
+  "note": "其他重要資訊簡述，如聯絡人、電話、禮廳或桌次"
+}`;
+                        const payload = {
+                            contents: [{
+                                role: 'user',
+                                parts: [
+                                    { text: prompt },
+                                    { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
+                                ]
+                            }]
+                        };
+                        const rawText = await callGeminiWithRetry(payload, 1);
+                        const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+                        const match = cleaned.match(/\{[\s\S]*\}/);
+                        if (match) {
+                            aiParsed = JSON.parse(match[0]);
+                        }
+                    } catch (err) {
+                        console.warn('Gemini 紅白帖辨識略過，改用檔名備用帶入：', err);
                     }
                 }
 
-                // 自動帶入目前日期與時間（若原本為空）
-                const now = new Date();
-                const dateEl = document.getElementById('sch-date');
-                if (dateEl && !dateEl.value) {
-                    const y = now.getFullYear();
-                    const m = String(now.getMonth() + 1).padStart(2, '0');
-                    const d = String(now.getDate()).padStart(2, '0');
-                    dateEl.value = `${y}-${m}-${d}`;
-                }
-                const timeEl = document.getElementById('sch-time');
-                if (timeEl && !timeEl.value) {
-                    const hh = String(now.getHours()).padStart(2, '0');
-                    const mm = String(now.getMinutes()).padStart(2, '0');
-                    timeEl.value = `${hh}:${mm}`;
-                }
-
-                // 顯示預覽
-                const pv = document.getElementById('sch-file-preview');
-                if (pv) {
-                    pv.innerHTML = isImg
-                        ? `<img src="${ev.target.result}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間、地點與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`
-                        : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間、地點與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
-                    pv.classList.remove('hidden');
+                if (aiParsed) {
+                    // 套用 AI 辨識結果
+                    if (titleEl) {
+                        const prefix = aiParsed.type ? `【${aiParsed.type}】` : '';
+                        titleEl.value = `${prefix}${aiParsed.target || baseName || '行程紀錄'}`;
+                    }
+                    if (dateEl && aiParsed.date && /^\d{4}-\d{2}-\d{2}$/.test(aiParsed.date)) {
+                        dateEl.value = aiParsed.date;
+                    }
+                    if (timeEl && aiParsed.time && /^\d{2}:\d{2}$/.test(aiParsed.time)) {
+                        timeEl.value = aiParsed.time;
+                    }
+                    if (locEl && aiParsed.location) {
+                        locEl.value = aiParsed.location;
+                    }
+                    if (noteEl && aiParsed.note) {
+                        noteEl.value = aiParsed.note;
+                    }
+                    if (pv) {
+                        pv.innerHTML = `<img src="${dataUrl}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600 font-bold">✅ AI 已自動辨識紅白帖／通知單（${aiParsed.type || '行程'}）並填入人名/單位、日期、時間與地點！</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
+                    }
+                } else {
+                    // 備用邏輯：從檔名與當下時間帶入
+                    if (titleEl && !titleEl.value.trim()) {
+                        titleEl.value = baseName || '現場拍照行程紀錄';
+                    }
+                    if (locEl && !locEl.value.trim()) {
+                        const districtNames = ['北苗里', '上苗里', '嘉盛里', '嘉新里', '福安里', '清華里', '福星里'];
+                        const matchedDist = districtNames.find(d => baseName.includes(d));
+                        if (matchedDist) {
+                            locEl.value = `苗栗市${matchedDist}`;
+                        } else if (baseName.includes('公所') || baseName.includes('代表會') || baseName.includes('活動中心') || baseName.includes('公園')) {
+                            locEl.value = baseName;
+                        } else {
+                            locEl.value = '現場拍照地點（請確認）';
+                        }
+                    }
+                    const now = new Date();
+                    if (dateEl && !dateEl.value) {
+                        dateEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                    }
+                    if (timeEl && !timeEl.value) {
+                        timeEl.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                    }
+                    if (pv) {
+                        pv.innerHTML = isImg
+                            ? `<img src="${dataUrl}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-amber-600">已帶入基本資訊（若要開啟紅白帖 AI 看圖辨識，請先於「AI 發文」頁填寫 Gemini API Key）</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`
+                            : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間、地點與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
+                    }
                 }
             };
             reader.readAsDataURL(file);
@@ -1234,6 +1300,7 @@
             const time = document.getElementById('sch-time')?.value || '';
             const location = (document.getElementById('sch-location')?.value || '').trim();
             const title = (document.getElementById('sch-title')?.value || '').trim();
+            const action = document.getElementById('sch-action')?.value || '親自到場';
             const note = (document.getElementById('sch-note')?.value || '').trim();
 
             if (!title) {
@@ -1246,6 +1313,7 @@
                 time,
                 location,
                 title,
+                action,
                 note,
                 status: '預定',
                 file: pendingSchFile
@@ -1254,8 +1322,16 @@
             document.getElementById('sch-time').value = '';
             document.getElementById('sch-location').value = '';
             document.getElementById('sch-title').value = '';
+            document.getElementById('sch-action').value = '親自到場';
             document.getElementById('sch-note').value = '';
             clearScheduleFile();
+            saveState();
+            renderAll();
+        }
+
+        function updateScheduleAction(idx, action) {
+            if (!state.schedules || !state.schedules[idx]) return;
+            state.schedules[idx].action = action;
             saveState();
             renderAll();
         }
@@ -1747,11 +1823,15 @@ ${benefit}`;
             document.getElementById('schedule-list').innerHTML = state.schedules.map((s, i) => `
                 <div class="bg-white border ${s.status === '已取消' ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200'} rounded-xl p-3.5 text-sm space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="font-bold ${s.status === '已取消' ? 'line-through text-slate-400' : 'text-slate-800'}">${s.title}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${s.action || '親自到場'}</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.status === '已取消' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'}">${s.status || '預定'}</span>
                         </div>
-                        <div class="flex items-center gap-1.5 text-xs">
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <select onchange="updateScheduleAction(${i}, this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white text-slate-700">
+                                ${['親自到場','送花籃','送花圈','送罐頭塔','送中堂／喜幛／輓聯','派員代表','致電／致意'].map(opt => `<option value="${opt}" ${(s.action || '親自到場') === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                            </select>
                             <button onclick="toggleCancelSchedule(${i})" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold border border-amber-200">${s.status === '已取消' ? '恢復行程' : '取消行程'}</button>
                             <button onclick="deleteSchedule(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200">刪除</button>
                         </div>
