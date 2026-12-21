@@ -1172,9 +1172,23 @@
 
                 // 自動帶入行程名稱（去掉副檔名）
                 const titleEl = document.getElementById('sch-title');
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
                 if (titleEl && !titleEl.value.trim()) {
-                    const baseName = file.name.replace(/\.[^/.]+$/, '');
                     titleEl.value = baseName || '現場拍照行程紀錄';
+                }
+
+                // 自動帶入地點（優先從檔名辨識里別或地點，若無則帶入預設提示）
+                const locEl = document.getElementById('sch-location');
+                if (locEl && !locEl.value.trim()) {
+                    const districtNames = ['北苗里', '上苗里', '嘉盛里', '嘉新里', '福安里', '清華里', '福星里'];
+                    const matchedDist = districtNames.find(d => baseName.includes(d));
+                    if (matchedDist) {
+                        locEl.value = `苗栗市${matchedDist}`;
+                    } else if (baseName.includes('公所') || baseName.includes('代表會') || baseName.includes('活動中心') || baseName.includes('公園')) {
+                        locEl.value = baseName;
+                    } else {
+                        locEl.value = '現場拍照地點（請確認）';
+                    }
                 }
 
                 // 自動帶入目前日期與時間（若原本為空）
@@ -1197,8 +1211,8 @@
                 const pv = document.getElementById('sch-file-preview');
                 if (pv) {
                     pv.innerHTML = isImg
-                        ? `<img src="${ev.target.result}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`
-                        : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
+                        ? `<img src="${ev.target.result}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間、地點與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`
+                        : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間、地點與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
                     pv.classList.remove('hidden');
                 }
             };
