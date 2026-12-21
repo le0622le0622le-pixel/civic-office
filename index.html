@@ -495,61 +495,247 @@
             </div>
         </div>
 
-        <div class="max-w-3xl w-full mx-auto px-4">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <!-- 前台雙欄主內容區（左：服務進度＋選民服務；右：功能切換區） -->
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- 左側欄：服務進度 & 選民服務 -->
+            <div class="lg:col-span-5 space-y-5">
+                <!-- 服務進度 -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-black text-slate-800">服務進度</h2>
+                        <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> 即時更新
+                        </span>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 text-center">
+                        <p id="pub-kpi-total" class="text-4xl font-black text-sky-700 leading-none">0</p>
+                        <p class="text-xs font-bold text-slate-600 mt-1.5">累計受理案件</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 text-white text-center">
+                        <div class="bg-sky-600 rounded-2xl py-3.5 px-2 shadow-sm">
+                            <p id="pub-kpi-received" class="text-2xl font-black leading-none">0</p>
+                            <p class="text-[11px] font-bold mt-1 opacity-95">已收件</p>
+                        </div>
+                        <div class="bg-amber-500 rounded-2xl py-3.5 px-2 shadow-sm">
+                            <p id="pub-kpi-active" class="text-2xl font-black leading-none">0</p>
+                            <p class="text-[11px] font-bold mt-1 opacity-95">辦理中</p>
+                        </div>
+                        <div class="bg-emerald-600 rounded-2xl py-3.5 px-2 shadow-sm">
+                            <p id="pub-kpi-closed" class="text-2xl font-black leading-none">0</p>
+                            <p class="text-[11px] font-bold mt-1 opacity-95">已完成</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 選民服務選單 -->
+                <div class="space-y-2.5">
+                    <h2 class="text-base font-black text-slate-800">選民服務</h2>
+                    <button type="button" onclick="switchPublicTab('track')" id="pub-nav-track" class="w-full text-left bg-white rounded-2xl border-2 border-sky-600 p-3.5 flex items-center justify-between gap-3 shadow-sm transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center text-xl shrink-0">🔍</span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-black text-slate-800">查詢案件</p>
+                                <p class="text-xs text-slate-500 truncate">使用案件編號追蹤最新辦理進度</p>
+                            </div>
+                        </div>
+                        <span class="text-sky-600 font-bold text-lg shrink-0">›</span>
+                    </button>
+                    <button type="button" onclick="switchPublicTab('public-cases')" id="pub-nav-public-cases" class="w-full text-left bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-3 shadow-sm transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-xl shrink-0">📋</span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-black text-slate-800">公共案件辦理</p>
+                                <p class="text-xs text-slate-500 truncate">查看公共案件最新進度與完整辦理歷程</p>
+                            </div>
+                        </div>
+                        <span class="text-slate-400 font-bold text-lg shrink-0">›</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右側欄：功能內容區 -->
+            <div class="lg:col-span-7 w-full">
+                <!-- 1. 查詢案件 -->
+                <div id="pub-panel-track" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                    <h2 class="text-xl font-black text-slate-800">查詢案件進度</h2>
+                    <p class="text-xs text-slate-500">請輸入您送出陳情時取得的案件編號（例如：<code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">CASE-063907</code>）或主旨關鍵字。</p>
+                    <div class="flex gap-2">
+                        <input id="pub-track-input" type="text" placeholder="輸入案件編號或關鍵字..." class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                        <button type="button" onclick="trackPublicCase()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2 rounded-xl text-sm shrink-0">查詢</button>
+                    </div>
+                    <div id="pub-track-result" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 3. 公共案件辦理 -->
+                <div id="pub-panel-public-cases" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xl font-black text-slate-800">公共案件辦理進度</h2>
+                        <span class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">個資已去識別化</span>
+                    </div>
+                    <div id="pub-cases-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 線上民眾陳情表單（位於個人資料蒐集告知上方） -->
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
                 <h2 class="text-xl font-black text-slate-800">線上民眾陳情表單</h2>
-                <p class="text-xs text-rose-600 font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                <div class="bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5 text-xs font-bold text-rose-700">
                     ※ 提醒：為利後續案件追蹤與回報，姓名與聯絡電話（至少 7 碼數字）為必填個資，電子信箱為選填。
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-xs font-bold text-slate-700">稱呼（姓名） *</label>
-                        <input id="pub-name" type="text" placeholder="例：王小明" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
-                    </div>
-                    <div>
-                        <label class="text-xs font-bold text-slate-700">聯絡電話 *</label>
-                        <input id="pub-phone" type="tel" placeholder="例：0912345678" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
-                    </div>
                 </div>
-                <div>
-                    <label class="text-xs font-bold text-slate-700">電子信箱 Email（選填）</label>
-                    <input id="pub-email" type="email" placeholder="例：example@gmail.com（可不填）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
-                </div>
-                    <div>
-                        <label class="text-xs font-bold text-slate-700">聯絡電話 *</label>
-                        <input id="pub-phone" type="tel" placeholder="例：0912345678" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label for="pub-name" class="block text-xs font-bold text-slate-700">稱呼（姓名） *</label>
+                        <input id="pub-name" type="text" placeholder="例：王小明" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="pub-phone" class="block text-xs font-bold text-slate-700">聯絡電話 *</label>
+                        <input id="pub-phone" type="tel" placeholder="例：0912345678" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
                     </div>
                 </div>
-                <div>
-                    <label class="text-xs font-bold text-slate-700">電子信箱 Email *</label>
-                    <input id="pub-email" type="email" placeholder="例：example@gmail.com" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+
+                <div class="space-y-1">
+                    <label for="pub-email" class="block text-xs font-bold text-slate-700">電子信箱 Email（選填）</label>
+                    <input id="pub-email" type="email" placeholder="例：example@gmail.com（可不填）" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-xs font-bold text-slate-700">里別</label>
-                        <select id="pub-district" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1 bg-white">
-                            <option>北苗里</option><option>上苗里</option><option>嘉盛里</option>
-                            <option>嘉新里</option><option>福安里</option><option>清華里</option><option>福星里</option>
-                            <option>其他里別</option>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label for="pub-district" class="block text-xs font-bold text-slate-700">里別</label>
+                        <select id="pub-district" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="北苗里">北苗里</option>
+                            <option value="上苗里">上苗里</option>
+                            <option value="嘉盛里">嘉盛里</option>
+                            <option value="嘉新里">嘉新里</option>
+                            <option value="福安里">福安里</option>
+                            <option value="清華里">清華里</option>
+                            <option value="福星里">福星里</option>
+                            <option value="其他里別">其他里別（請於下方說明註明）</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="text-xs font-bold text-slate-700">案件主旨 *</label>
-                        <input id="pub-title" type="text" placeholder="例：國華地下道旁路燈不亮" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+                    <div class="space-y-1">
+                        <label for="pub-title" class="block text-xs font-bold text-slate-700">案件主旨 *</label>
+                        <input id="pub-title" type="text" placeholder="例：國華地下道旁路燈不亮" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
                     </div>
                 </div>
-                <div>
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-bold text-slate-700">詳細說明</label>
-                        <button type="button" onclick="autoFillPetitionDesc()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition">✨ AI 自動修改／帶入說明</button>
+
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="pub-desc" class="block text-xs font-bold text-slate-700">詳細說明</label>
+                        <button type="button" onclick="autoFillPetitionDesc()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1 rounded-lg transition">
+                            ✨ AI 自動修改／帶入說明
+                        </button>
                     </div>
-                    <textarea id="pub-desc" rows="3" placeholder="可先簡單描述狀況或留空，再點擊上方「AI 自動修改／帶入說明」自動潤飾成正式陳情內容..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1"></textarea>
+                    <textarea id="pub-desc" rows="4" placeholder="可先簡單描述狀況或留空，再點擊上方「AI 自動修改／帶入說明」自動潤飾成正式陳情內容..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                 </div>
-                <p id="pub-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-2.5 rounded-lg"></p>
-                <p id="pub-success" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg"></p>
-                <button onclick="submitPetition()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">
+
+                <p id="pub-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2"></p>
+                <p id="pub-success" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"></p>
+
+                <button type="button" onclick="submitPublicPetition()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-black text-sm py-3 rounded-xl shadow-sm transition">
                     確認送出陳情
                 </button>
+            </div>
+        </div>
+
+        <!-- 個人資料蒐集、處理及利用告知 -->
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
+                <div class="space-y-1">
+                    <h3 class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-1.5">
+                        <span class="text-amber-500">🔒</span> 個人資料蒐集、處理及利用告知
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        本服務系統將蒐集您所提供的姓名、手機號碼、地址及陳情內容，僅於陳情受理、案件聯繫、轉介協調、進度追蹤及案件管理等必要範圍內使用。
+                    </p>
+                </div>
+
+                <button type="button" onclick="togglePrivacyNotice()" id="btn-privacy-toggle" class="text-xs font-bold text-sky-700 hover:text-sky-800 flex items-center gap-1 transition">
+                    <span id="privacy-toggle-icon">▲</span>
+                    <span id="privacy-toggle-text">收合完整告知事項</span>
+                </button>
+
+                <div id="privacy-notice-detail" class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 text-xs text-slate-700 leading-relaxed space-y-3">
+                    <p class="font-bold text-slate-800 text-sm">個人資料蒐集、處理及利用告知暨同意事項</p>
+                    <p>為辦理民眾陳情、選民服務、案件聯繫、案件轉介、協調處理、進度追蹤及案件管理，本服務系統將於必要範圍內蒐集、處理及利用 您所提供的個人資料。</p>
+
+                    <div>
+                        <p class="font-bold text-slate-800">一、蒐集者</p>
+                        <p>苗栗選民服務站。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">二、蒐集目的</p>
+                        <p>民眾陳情受理、案件聯繫、案件確認、案件分類、案件轉介、協調處理、進度追蹤、結果通知及案件管理。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">三、蒐集之個人資料</p>
+                        <p>包括姓名、聯絡電話、地址或案件地點、案件標題、陳情內容，以及您主動提供之 其他相關案件資料。</p>
+                        <p class="mt-1.5 text-slate-600">請避免於陳情內容中提供與案件無關之 身分證字號、金融帳戶、醫療資料或其他 高度敏感之個人資料。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">四、個人資料利用期間</p>
+                        <p>自案件送出日起，於案件受理、聯繫、協調、追蹤、結案及必要案件紀錄保存期間內利用。當蒐集目的消失、保存期限屆滿或已無繼續保存 必要時，將依相關法令及實際業務需要停止利用 或刪除。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">五、個人資料利用地區</p>
+                        <p>原則上於中華民國境內利用。本系統所使用之資訊系統、資料庫或雲端服務 如涉及境外資料處理或儲存，將於提供服務所 必要範圍內處理並採取適當之安全措施。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">六、個人資料利用對象</p>
+                        <p>原則上僅供本服務系統授權管理人員於案件 處理必要範圍內使用。</p>
+                        <p class="mt-1.5">如案件處理需要，可能於必要範圍內提供相關 案件資料予具有案件權責之政府機關、公所、警察、學校、公營事業、相關單位或實際承辦 案件之人員。</p>
+                        <p class="mt-1.5">本服務不會因商業行銷目的任意出售、交換或提供您的個人資料。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">七、個人資料利用方式</p>
+                        <p>包括以電子化或非電子化方式進行案件建檔、聯繫、查證、分類、轉介、協調、追蹤、統計及結案管理。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">八、當事人權利</p>
+                        <p>您得依相關法令，就本人個人資料請求查詢 或閱覽、製給複製本、補充或更正、停止蒐集、處理或利用，以及請求刪除。</p>
+                        <p class="mt-1.5">但依法令規定、案件處理、爭議處理或必要 紀錄保存而有繼續保存必要者，依相關規定辦理。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">九、不提供個人資料之影響</p>
+                        <p>您可自由選擇是否提供個人資料。如未提供姓名、聯絡電話或案件處理所必要之 資訊，本服務可能無法確認案件、與您聯繫、查證事實、轉介案件或提供後續案件進度，因而可能無法完成陳情受理或後續服務。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">十、案件資料轉介</p>
+                        <p>如案件需要轉介具有權責之政府機關、公所或其他相關單位，僅於案件處理必要範圍 內提供必要之案件內容及聯絡資料。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">十一、公開資料及個資保護</p>
+                        <p>對外公開案件處理進度或統計資訊時，原則上不公開陳情人的姓名、完整電話、完整地址、內部處理備註及其他非必要之 私人資料。</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">十二、系統性質說明</p>
+                        <p>本系統為民眾陳情及選民服務案件管理平台，並非苗栗縣政府或其他政府機關之官方陳情系統。</p>
+                    </div>
+                </div>
+
+                <!-- 同意勾選區 -->
+                <div class="pt-3 border-t border-slate-200 space-y-1.5">
+                    <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                        <input id="privacy-agree-checkbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                        <span class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">
+                            我已閱讀並瞭解上述個人資料蒐集、處理及利用告知事項，並同意於本次 陳情案件處理必要範圍內蒐集、處理 及利用本人所提供之個人資料。
+                        </span>
+                    </label>
+                    <p class="text-[11px] font-bold text-rose-600 pl-6">※ 請閱讀個資告知事項並勾選同意後，才能送出陳情。</p>
+                </div>
             </div>
         </div>
     </div>
@@ -692,6 +878,16 @@
             document.getElementById('modal-announce').classList.add('hidden');
         }
 
+        function togglePrivacyNotice() {
+            const detail = document.getElementById('privacy-notice-detail');
+            const icon = document.getElementById('privacy-toggle-icon');
+            const text = document.getElementById('privacy-toggle-text');
+            if (!detail) return;
+            const isHidden = detail.classList.toggle('hidden');
+            if (icon) icon.textContent = isHidden ? '▼' : '▲';
+            if (text) text.textContent = isHidden ? '展開完整告知事項' : '收合完整告知事項';
+        }
+
         function updateCarouselIntervals() {
             const bi = parseInt(document.getElementById('banner-interval').value, 10);
             const ai = parseInt(document.getElementById('announce-interval').value, 10);
@@ -739,118 +935,86 @@
             if (pubBannerTimer) clearInterval(pubBannerTimer);
             if (pubAnnounceTimer) clearInterval(pubAnnounceTimer);
             renderPublicCarousel();
+            renderPublicProgress();
             pubBannerTimer = setInterval(() => { pubBannerIdx += 1; renderPublicCarousel(); }, (state.bannerIntervalSec || 10) * 1000);
             pubAnnounceTimer = setInterval(() => { pubAnnounceIdx += 1; renderPublicCarousel(); }, (state.announceIntervalSec || 10) * 1000);
         }
 
-        function switchMode(mode) {
-            document.getElementById('view-admin').classList.toggle('hidden', mode !== 'admin');
-            document.getElementById('view-public').classList.toggle('hidden', mode !== 'public');
-            document.getElementById('btn-mode-admin').className = mode === 'admin'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition'
-                : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
-            document.getElementById('btn-mode-public').className = mode === 'public'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition'
-                : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
-            if (mode === 'admin') renderAll();
-            else startPublicCarousel();
+        function renderPublicProgress() {
+            const list = Array.isArray(state.petitions) ? state.petitions : [];
+            const total = list.length;
+            const received = list.filter(p => p.status === '新進').length;
+            const closed = list.filter(p => p.status === '已結案').length;
+            const active = Math.max(0, total - received - closed);
+
+            const tEl = document.getElementById('pub-kpi-total');
+            const rEl = document.getElementById('pub-kpi-received');
+            const aEl = document.getElementById('pub-kpi-active');
+            const cEl = document.getElementById('pub-kpi-closed');
+            if (tEl) tEl.textContent = total;
+            if (rEl) rEl.textContent = received;
+            if (aEl) aEl.textContent = active;
+            if (cEl) cEl.textContent = closed;
         }
 
-        function switchTab(tab) {
-            ['dashboard', 'petitions', 'proposals', 'schedule', 'banner', 'announce', 'ai-post'].forEach(t => {
-                document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
-                const btn = document.getElementById(`tab-${t}`);
-                btn.className = t === tab
-                    ? 'nav-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-sky-50 text-sky-700 whitespace-nowrap'
-                    : 'nav-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap';
+        function switchPublicTab(tab) {
+            ['track', 'public-cases'].forEach(t => {
+                const panel = document.getElementById(`pub-panel-${t}`);
+                const btn = document.getElementById(`pub-nav-${t}`);
+                if (panel) panel.classList.toggle('hidden', t !== tab);
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'w-full text-left bg-white rounded-2xl border-2 border-sky-600 p-3.5 flex items-center justify-between gap-3 shadow-sm transition'
+                        : 'w-full text-left bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-3 shadow-sm transition';
+                }
             });
-            renderAll();
+            if (tab === 'public-cases') renderPublicCasesList();
         }
 
-        function getAllUnits() {
-            return [...new Set([...DEFAULT_UNITS, ...(state.customUnits || [])])];
-        }
-
-        function renderUnitSelects() {
-            const units = getAllUnits();
-            const pri = document.getElementById('sop-primary-unit');
-            const sec = document.getElementById('sop-secondary-unit');
-            pri.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
-            sec.innerHTML = `<option value="無">無</option>` + units.map(u => `<option value="${u}">${u}</option>`).join('');
-        }
-
-        function addCustomUnit(type) {
-            const input = document.getElementById(type === 'primary' ? 'new-primary-unit' : 'new-secondary-unit');
-            const val = input.value.trim();
-            if (!val) return;
-            if (!state.customUnits.includes(val)) state.customUnits.push(val);
-            input.value = '';
-            renderUnitSelects();
-            const p = state.petitions.find(x => x.id === selectedPetitionId);
-            if (p) {
-                if (type === 'primary') p.primaryUnit = val;
-                else p.secondaryUnit = val;
-                saveState();
-                openPetition(p.id);
-            }
-        }
-
-        function submitPetition() {
-            const name = document.getElementById('pub-name').value.trim();
-            const phone = document.getElementById('pub-phone').value.trim();
-            const email = document.getElementById('pub-email').value.trim();
-            const district = document.getElementById('pub-district').value;
-            const title = document.getElementById('pub-title').value.trim();
-            const desc = document.getElementById('pub-desc').value.trim();
-            const err = document.getElementById('pub-error');
-            const ok = document.getElementById('pub-success');
-            err.classList.add('hidden'); ok.classList.add('hidden');
-
-            const digits = phone.replace(/\D/g, '');
-            if (!name || digits.length < 7 || !title) {
-                err.textContent = '請確認已填寫稱呼、聯絡電話（至少 7 碼數字）與案件主旨。';
-                err.classList.remove('hidden');
+        function trackPublicCase() {
+            const kw = (document.getElementById('pub-track-input')?.value || '').trim().toLowerCase();
+            const box = document.getElementById('pub-track-result');
+            if (!box) return;
+            if (!kw) {
+                box.innerHTML = '<p class="text-xs text-rose-600 font-bold bg-rose-50 p-3 rounded-xl">請輸入案件編號或關鍵字。</p>';
                 return;
             }
-            const newItem = {
-                id: 'CASE-' + Date.now().toString().slice(-6),
-                name, phone, email: email || '未提供', district, title, desc,
-                status: '新進',
-                primaryUnit: '苗栗市公所工務課',
-                secondaryUnit: '無',
-                createdAt: new Date().toLocaleDateString('zh-Hant')
-            };
-            state.petitions.unshift(newItem);
-            saveState();
-            ['pub-name','pub-phone','pub-email','pub-title','pub-desc'].forEach(id => document.getElementById(id).value = '');
-            ok.textContent = `陳情已受理（案號：${newItem.id}），服務處將儘速處理並與您聯繫。`;
-            ok.classList.remove('hidden');
-            renderAll();
-        }
-
-        function renderPetitionList() {
-            const box = document.getElementById('petition-list');
-            const kw = (document.getElementById('sop-search')?.value || '').trim().toLowerCase();
-            const fStatus = document.getElementById('sop-filter-status')?.value || '全部';
-            const filtered = state.petitions.filter(p => {
-                const matchStatus = fStatus === '全部' || p.status === fStatus;
-                const matchKw = !kw || [p.id, p.title, p.district, p.name].some(v => String(v || '').toLowerCase().includes(kw));
-                return matchStatus && matchKw;
-            });
-            if (filtered.length === 0) {
-                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">無符合條件的陳情案件</p>';
+            const matches = (state.petitions || []).filter(p =>
+                String(p.id || '').toLowerCase().includes(kw) ||
+                String(p.title || '').toLowerCase().includes(kw)
+            );
+            if (matches.length === 0) {
+                box.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 p-4 rounded-xl text-center">查無符合條件的案件紀錄，請確認案件編號是否正確。</p>';
                 return;
             }
-            box.innerHTML = filtered.map(p => `
-                <div onclick="openPetition('${p.id}')" class="w-full text-left p-3 rounded-xl border cursor-pointer transition ${p.id === selectedPetitionId ? 'border-sky-500 bg-sky-50' : 'border-slate-200 hover:bg-slate-50'}">
-                    <div class="flex items-center justify-between text-[11px] font-bold">
-                        <span class="text-sky-700">${p.district}</span>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-slate-500">${p.status}</span>
-                            <button type="button" onclick="event.stopPropagation(); deletePetitionById('${p.id}')" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold border border-rose-200">刪除</button>
-                        </div>
+            box.innerHTML = matches.map(p => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5 text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">${p.id}</span>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full ${p.status === '已結案' ? 'bg-emerald-100 text-emerald-700' : p.status === '新進' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span>
                     </div>
-                    <p class="text-sm font-bold text-slate-800 truncate mt-0.5">${p.title}</p>
+                    <p class="font-bold text-slate-800">${p.title}</p>
+                    <p class="text-xs text-slate-500">里別：${p.district}｜主責單位：${p.primaryUnit || '評估分派中'}｜受理日期：${p.createdAt || ''}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderPublicCasesList() {
+            const box = document.getElementById('pub-cases-list');
+            if (!box) return;
+            const list = state.petitions || [];
+            if (list.length === 0) {
+                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-8 bg-slate-50 rounded-xl border border-slate-200">目前尚無公開案件紀錄</p>';
+                return;
+            }
+            box.innerHTML = list.map(p => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1 text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-600">${p.id}・${p.district}</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${p.status === '已結案' ? 'bg-emerald-100 text-emerald-700' : p.status === '新進' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span>
+                    </div>
+                    <p class="font-bold text-slate-800">${p.title}</p>
+                    <p class="text-xs text-slate-500">權責單位：${p.primaryUnit || '評估分派中'}｜${p.createdAt || ''}</p>
                 </div>
             `).join('');
         }
@@ -1155,6 +1319,77 @@ ${benefit}`;
             descEl.focus();
         }
 
+        function submitPublicPetition() {
+            const name = (document.getElementById('pub-name')?.value || '').trim();
+            const phone = (document.getElementById('pub-phone')?.value || '').trim();
+            const email = (document.getElementById('pub-email')?.value || '').trim();
+            const district = document.getElementById('pub-district')?.value || '北苗里';
+            const title = (document.getElementById('pub-title')?.value || '').trim();
+            const desc = (document.getElementById('pub-desc')?.value || '').trim();
+            const agreed = !!document.getElementById('privacy-agree-checkbox')?.checked;
+            const errEl = document.getElementById('pub-error');
+            const okEl = document.getElementById('pub-success');
+
+            if (errEl) errEl.classList.add('hidden');
+            if (okEl) okEl.classList.add('hidden');
+
+            if (!name) {
+                if (errEl) { errEl.textContent = '請填寫您的稱呼（姓名）。'; errEl.classList.remove('hidden'); }
+                document.getElementById('pub-name')?.focus();
+                return;
+            }
+            const phoneDigits = phone.replace(/\D/g, '');
+            if (phoneDigits.length < 7) {
+                if (errEl) { errEl.textContent = '請填寫有效的聯絡電話（至少 7 碼數字）。'; errEl.classList.remove('hidden'); }
+                document.getElementById('pub-phone')?.focus();
+                return;
+            }
+            if (!title) {
+                if (errEl) { errEl.textContent = '請填寫案件主旨。'; errEl.classList.remove('hidden'); }
+                document.getElementById('pub-title')?.focus();
+                return;
+            }
+            if (!agreed) {
+                if (errEl) { errEl.textContent = '請先閱讀下方「個人資料蒐集、處理及利用告知」並勾選同意後，再送出陳情。'; errEl.classList.remove('hidden'); }
+                document.getElementById('privacy-agree-checkbox')?.focus();
+                return;
+            }
+
+            const newId = 'CASE-' + String(Date.now()).slice(-6);
+            const today = new Date().toISOString().slice(0, 10);
+            const newCase = {
+                id: newId,
+                name,
+                phone,
+                email,
+                district,
+                title,
+                desc,
+                status: '新進',
+                primaryUnit: '評估分派中',
+                secondaryUnit: '苗栗市代表會',
+                createdAt: today
+            };
+
+            if (!Array.isArray(state.petitions)) state.petitions = [];
+            state.petitions.unshift(newCase);
+            saveState();
+            renderAll();
+            renderPublicProgress();
+
+            if (okEl) {
+                okEl.textContent = `陳情已成功送出！您的案件編號為：${newId}，您可於上方「查詢案件」輸入案號追蹤進度。`;
+                okEl.classList.remove('hidden');
+            }
+            document.getElementById('pub-name').value = '';
+            document.getElementById('pub-phone').value = '';
+            document.getElementById('pub-email').value = '';
+            document.getElementById('pub-title').value = '';
+            document.getElementById('pub-desc').value = '';
+            const cb = document.getElementById('privacy-agree-checkbox');
+            if (cb) cb.checked = false;
+        }
+
         function renderDashboard() {
             const petitions = Array.isArray(state.petitions) ? state.petitions : [];
             const total = petitions.length;
@@ -1178,44 +1413,100 @@ ${benefit}`;
                 const distName = DIST_MAP[key];
                 const count = petitions.filter(p => String(p.district || '').includes(distName)).length;
                 const countEl = document.getElementById(`count-${key}`);
-                const rectEl = document.getElementById(`rect-${key}`);
                 if (countEl) countEl.textContent = `${count} 件`;
-                if (rectEl) {
-                    if (count >= 5) { rectEl.setAttribute('fill', '#fda4af'); rectEl.setAttribute('stroke', '#e11d48'); }
-                    else if (count >= 3) { rectEl.setAttribute('fill', '#fde68a'); rectEl.setAttribute('stroke', '#d97706'); }
-                    else if (count >= 1) { rectEl.setAttribute('fill', '#bae6fd'); rectEl.setAttribute('stroke', '#0284c7'); }
-                    else { rectEl.setAttribute('fill', '#f1f5f9'); rectEl.setAttribute('stroke', '#94a3b8'); }
+
+                const rect = document.getElementById(`rect-${key}`);
+                if (rect) {
+                    if (count >= 5) {
+                        rect.setAttribute('fill', '#fda4af');
+                        rect.setAttribute('stroke', '#e11d48');
+                    } else if (count >= 3) {
+                        rect.setAttribute('fill', '#fde68a');
+                        rect.setAttribute('stroke', '#d97706');
+                    } else if (count >= 1) {
+                        rect.setAttribute('fill', '#bae6fd');
+                        rect.setAttribute('stroke', '#0284c7');
+                    } else {
+                        rect.setAttribute('fill', '#f1f5f9');
+                        rect.setAttribute('stroke', '#94a3b8');
+                    }
                 }
             });
 
-            selectDistrict(selectedDistrictKey || 'beimiao');
+            selectDistrict(selectedDistrictKey);
         }
 
         function selectDistrict(key) {
-            if (!DIST_MAP[key]) return;
-            selectedDistrictKey = key;
             const distName = DIST_MAP[key];
-            const petitions = Array.isArray(state.petitions) ? state.petitions : [];
-            const list = petitions.filter(p => String(p.district || '').includes(distName));
+            if (!distName) return;
+            selectedDistrictKey = key;
 
             Object.keys(DIST_MAP).forEach(k => {
-                const rectEl = document.getElementById(`rect-${k}`);
-                if (rectEl) rectEl.setAttribute('stroke-width', k === key ? '4' : '2');
+                const rect = document.getElementById(`rect-${k}`);
+                if (rect) rect.setAttribute('stroke-width', k === key ? '4' : '2');
             });
+
+            const petitions = (Array.isArray(state.petitions) ? state.petitions : [])
+                .filter(p => String(p.district || '').includes(distName));
 
             const nameEl = document.getElementById('map-detail-name');
             const countEl = document.getElementById('map-detail-count');
             const listEl = document.getElementById('map-detail-list');
+
             if (nameEl) nameEl.textContent = distName;
-            if (countEl) countEl.textContent = `目前案件：${list.length} 件`;
+            if (countEl) countEl.textContent = `目前案件：${petitions.length} 件`;
             if (listEl) {
-                listEl.innerHTML = list.length === 0
-                    ? `<li class="text-slate-400 text-center py-4 bg-white rounded-lg border border-slate-200">${distName}目前無案件紀錄</li>`
-                    : list.map(c => `<li class="bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-between gap-2">
-                        <span class="truncate font-bold text-slate-700">${c.title || '未命名案件'}</span>
-                        <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">${c.status || '新進'}</span>
-                    </li>`).join('');
+                if (petitions.length === 0) {
+                    listEl.innerHTML = `<li class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-400 text-center">${distName}目前無案件紀錄</li>`;
+                } else {
+                    listEl.innerHTML = petitions.map(p => `
+                        <li class="bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-between gap-2">
+                            <span class="truncate font-medium text-slate-700">${p.title || '未命名案件'}</span>
+                            <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${p.status || '新進'}</span>
+                        </li>
+                    `).join('');
+                }
             }
+        }
+
+        function renderPetitionList() {
+            const box = document.getElementById('petition-list');
+            if (!box) return;
+            const kw = (document.getElementById('sop-search')?.value || '').trim().toLowerCase();
+            const filterStatus = document.getElementById('sop-filter-status')?.value || '全部';
+            const list = (Array.isArray(state.petitions) ? state.petitions : []).filter(p => {
+                const matchStatus = filterStatus === '全部' || p.status === filterStatus;
+                const matchKw = !kw ||
+                    String(p.id || '').toLowerCase().includes(kw) ||
+                    String(p.title || '').toLowerCase().includes(kw) ||
+                    String(p.district || '').toLowerCase().includes(kw);
+                return matchStatus && matchKw;
+            });
+
+            if (list.length === 0) {
+                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-slate-200">目前無符合條件的陳情案件</p>';
+                return;
+            }
+
+            box.innerHTML = list.map(p => {
+                const isSelected = selectedPetitionId === p.id;
+                const statusCls = p.status === '已結案'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : p.status === '新進'
+                        ? 'bg-sky-100 text-sky-700'
+                        : 'bg-amber-100 text-amber-700';
+                return `<div onclick="if(typeof selectPetition==='function') selectPetition('${p.id}')" class="p-3 rounded-xl border ${isSelected ? 'border-sky-500 bg-sky-50/70' : 'border-slate-200 bg-white hover:bg-slate-50'} cursor-pointer transition space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-sky-700">${p.district || ''}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${statusCls}">${p.status || '新進'}</span>
+                            <button type="button" onclick="event.stopPropagation(); deletePetitionById('${p.id}')" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold border border-rose-200">刪除</button>
+                        </div>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800 truncate">${p.title || '未命名案件'}</p>
+                    <p class="text-[10px] text-slate-400">${p.id || ''}</p>
+                </div>`;
+            }).join('');
         }
 
         function renderAll() {
@@ -1306,6 +1597,51 @@ ${benefit}`;
 
             renderPublicCarousel();
             loadGeminiApiKey();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function switchMode(mode) {
+            const isAdmin = mode === 'admin';
+            const adminView = document.getElementById('view-admin');
+            const publicView = document.getElementById('view-public');
+            const btnAdmin = document.getElementById('btn-mode-admin');
+            const btnPublic = document.getElementById('btn-mode-public');
+
+            if (adminView) adminView.classList.toggle('hidden', !isAdmin);
+            if (publicView) publicView.classList.toggle('hidden', isAdmin);
+
+            if (btnAdmin && btnPublic) {
+                btnAdmin.className = isAdmin
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                btnPublic.className = !isAdmin
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+            }
+
+            if (isAdmin) {
+                renderAll();
+            } else {
+                startPublicCarousel();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function switchTab(tab) {
+            const tabs = ['dashboard', 'petitions', 'proposals', 'schedule', 'banner', 'announce', 'ai-post'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (panel) panel.classList.toggle('hidden', t !== tab);
+                if (btn) {
+                    const base = t === 'petitions'
+                        ? 'nav-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm whitespace-nowrap'
+                        : 'nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm whitespace-nowrap';
+                    btn.className = t === tab
+                        ? `${base} font-bold bg-sky-50 text-sky-700`
+                        : `${base} font-medium text-slate-600 hover:bg-slate-50`;
+                }
+            });
             if (window.lucide) lucide.createIcons();
         }
 
