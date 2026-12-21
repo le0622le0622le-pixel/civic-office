@@ -307,10 +307,16 @@
                     <input id="sch-title" type="text" placeholder="行程名稱（匯入檔案或圖片將自動帶入檔名）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     <textarea id="sch-note" rows="2" placeholder="備註事項、聯絡人或會勘重點..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <label class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
-                            <i data-lucide="upload" class="w-4 h-4"></i> 匯入檔案／圖片／照片（自動帶入）
-                            <input id="sch-file" type="file" accept="image/*,.pdf,.doc,.docx" onchange="handleScheduleFile(event)" class="hidden">
-                        </label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
+                                <i data-lucide="camera" class="w-4 h-4"></i> 拍照匯入（自動帶入）
+                                <input id="sch-camera" type="file" accept="image/*" capture="environment" onchange="handleScheduleFile(event)" class="hidden">
+                            </label>
+                            <label class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
+                                <i data-lucide="upload" class="w-4 h-4"></i> 匯入檔案／圖片／照片（自動帶入）
+                                <input id="sch-file" type="file" accept="image/*,.pdf,.doc,.docx" onchange="handleScheduleFile(event)" class="hidden">
+                            </label>
+                        </div>
                         <button onclick="addSchedule()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-5 py-2 text-sm font-bold">+ 新增行程</button>
                     </div>
                     <div id="sch-file-preview" class="hidden flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs"></div>
@@ -1150,15 +1156,117 @@
             renderAll();
         }
 
-        function aiFillProposalDesc() {
-            const title = document.getElementById('prop-title').value.trim();
-            const dist = document.getElementById('prop-district').value || '本市';
-            const unit = document.getElementById('prop-unit').value.trim() || '苗栗市公所相關課室';
-            const descEl = document.getElementById('prop-desc');
+        // === 行程登記：拍照／匯入檔案自動帶入與管理 ===
+        function handleScheduleFile(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const isImg = (file.type || '').startsWith('image/');
+                pendingSchFile = {
+                    name: file.name,
+                    type: file.type || 'application/octet-stream',
+                    isImg,
+                    data: ev.target.result
+                };
+
+                // 自動帶入行程名稱（去掉副檔名）
+                const titleEl = document.getElementById('sch-title');
+                if (titleEl && !titleEl.value.trim()) {
+                    const baseName = file.name.replace(/\.[^/.]+$/, '');
+                    titleEl.value = baseName || '現場拍照行程紀錄';
+                }
+
+                // 自動帶入目前日期與時間（若原本為空）
+                const now = new Date();
+                const dateEl = document.getElementById('sch-date');
+                if (dateEl && !dateEl.value) {
+                    const y = now.getFullYear();
+                    const m = String(now.getMonth() + 1).padStart(2, '0');
+                    const d = String(now.getDate()).padStart(2, '0');
+                    dateEl.value = `${y}-${m}-${d}`;
+                }
+                const timeEl = document.getElementById('sch-time');
+                if (timeEl && !timeEl.value) {
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    timeEl.value = `${hh}:${mm}`;
+                }
+
+                // 顯示預覽
+                const pv = document.getElementById('sch-file-preview');
+                if (pv) {
+                    pv.innerHTML = isImg
+                        ? `<img src="${ev.target.result}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`
+                        : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
+                    pv.classList.remove('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        function clearScheduleFile() {
+            pendingSchFile = null;
+            const pv = document.getElementById('sch-file-preview');
+            if (pv) {
+                pv.innerHTML = '';
+                pv.classList.add('hidden');
+            }
+        }
+
+        function addSchedule() {
+            const date = document.getElementById('sch-date')?.value || new Date().toISOString().slice(0, 10);
+            const time = document.getElementById('sch-time')?.value || '';
+            const location = (document.getElementById('sch-location')?.value || '').trim();
+            const title = (document.getElementById('sch-title')?.value || '').trim();
+            const note = (document.getElementById('sch-note')?.value || '').trim();
+
             if (!title) {
-                document.getElementById('prop-title').focus();
+                document.getElementById('sch-title')?.focus();
                 return;
             }
+            if (!Array.isArray(state.schedules)) state.schedules = [];
+            state.schedules.unshift({
+                date,
+                time,
+                location,
+                title,
+                note,
+                status: '預定',
+                file: pendingSchFile
+            });
+            document.getElementById('sch-date').value = '';
+            document.getElementById('sch-time').value = '';
+            document.getElementById('sch-location').value = '';
+            document.getElementById('sch-title').value = '';
+            document.getElementById('sch-note').value = '';
+            clearScheduleFile();
+            saveState();
+            renderAll();
+        }
+
+        function toggleCancelSchedule(idx) {
+            if (!state.schedules || !state.schedules[idx]) return;
+            state.schedules[idx].status = state.schedules[idx].status === '已取消' ? '預定' : '已取消';
+            saveState();
+            renderAll();
+        }
+
+        function deleteSchedule(idx) {
+            if (!Array.isArray(state.schedules)) return;
+            state.schedules.splice(idx, 1);
+            saveState();
+            renderAll();
+        }
+
+        function aiFillProposalDesc() {
+            const title = (document.getElementById('prop-title')?.value || '').trim() || '地方民生建設改善';
+            const dist = document.getElementById('prop-district')?.value || '全區';
+            const unit = (document.getElementById('prop-unit')?.value || '').trim() || '相關權責單位';
+            const descEl = document.getElementById('prop-desc');
+            if (!descEl) return;
+
             let detail = `【說明】\n一、接獲${dist}鄉親反映「${title}」需求，攸關社區公共安全與居民生活品質。\n二、為提升市政服務效能，建請重視地方基層心聲並儘速研議處理。`;
             let action = `【建議辦法】\n一、建請${unit}儘速派員前往現場會勘並評估可行性。\n二、請優先納入年度預算或相關補助計畫辦理，並將辦理進度回覆本代表會。`;
             if (/路燈|照明|暗|燈不亮/.test(title)) {
