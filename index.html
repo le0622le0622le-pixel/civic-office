@@ -631,6 +631,26 @@
                     <textarea id="pub-desc" rows="4" placeholder="可先簡單描述狀況或留空，再點擊上方「AI 自動修改／帶入說明」自動潤飾成正式陳情內容..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                 </div>
 
+                <!-- 現場拍照、圖片與檔案上傳 -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">現場拍照／圖片／檔案上傳（選填，可多選）</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold cursor-pointer transition">
+                            <i data-lucide="camera" class="w-4 h-4"></i> 拍照上傳
+                            <input id="pub-camera-input" type="file" accept="image/*" capture="environment" onchange="handlePublicAttachments(event)" class="hidden">
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold cursor-pointer transition">
+                            <i data-lucide="image-plus" class="w-4 h-4"></i> 上傳圖片
+                            <input id="pub-image-input" type="file" accept="image/*" multiple onchange="handlePublicAttachments(event)" class="hidden">
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer transition">
+                            <i data-lucide="paperclip" class="w-4 h-4"></i> 上傳檔案
+                            <input id="pub-file-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" multiple onchange="handlePublicAttachments(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div id="pub-attachments-preview" class="hidden flex flex-wrap gap-2.5 pt-1"></div>
+                </div>
+
                 <p id="pub-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2"></p>
                 <p id="pub-success" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"></p>
 
@@ -653,11 +673,11 @@
                 </div>
 
                 <button type="button" onclick="togglePrivacyNotice()" id="btn-privacy-toggle" class="text-xs font-bold text-sky-700 hover:text-sky-800 flex items-center gap-1 transition">
-                    <span id="privacy-toggle-icon">▲</span>
-                    <span id="privacy-toggle-text">收合完整告知事項</span>
+                    <span id="privacy-toggle-icon">▼</span>
+                    <span id="privacy-toggle-text">展開完整告知事項</span>
                 </button>
 
-                <div id="privacy-notice-detail" class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 text-xs text-slate-700 leading-relaxed space-y-3">
+                <div id="privacy-notice-detail" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 text-xs text-slate-700 leading-relaxed space-y-3">
                     <p class="font-bold text-slate-800 text-sm">個人資料蒐集、處理及利用告知暨同意事項</p>
                     <p>為辦理民眾陳情、選民服務、案件聯繫、案件轉介、協調處理、進度追蹤及案件管理，本服務系統將於必要範圍內蒐集、處理及利用 您所提供的個人資料。</p>
 
@@ -808,6 +828,7 @@
         if (!state.announceIntervalSec) state.announceIntervalSec = 10;
         let pendingSchFile = null;
         let pendingBannerImg = '';
+        let pendingPublicFiles = [];
         let editingBannerIdx = -1;
         let editingAnnounceIdx = -1;
         let selectedPetitionId = null;
@@ -1278,45 +1299,53 @@ ${benefit}`;
             }
         }
 
-        function autoFillPetitionDesc() {
-            const district = document.getElementById('pub-district')?.value || '本市';
-            const title = (document.getElementById('pub-title')?.value || '').trim();
-            const descEl = document.getElementById('pub-desc');
-            const errEl = document.getElementById('pub-error');
-            if (!descEl) return;
-            const existing = descEl.value.trim();
+        function handlePublicAttachments(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    pendingPublicFiles.push({
+                        name: file.name,
+                        type: file.type || 'application/octet-stream',
+                        isImg: (file.type || '').startsWith('image/'),
+                        size: file.size,
+                        data: ev.target.result
+                    });
+                    renderPublicAttachmentsPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        }
 
-            if (!title) {
-                if (errEl) {
-                    errEl.textContent = '請先輸入「案件主旨」，再點擊 AI 自動修改／帶入說明。';
-                    errEl.classList.remove('hidden');
-                }
-                document.getElementById('pub-title')?.focus();
+        function removePublicAttachment(idx) {
+            pendingPublicFiles.splice(idx, 1);
+            renderPublicAttachmentsPreview();
+        }
+
+        function renderPublicAttachmentsPreview() {
+            const box = document.getElementById('pub-attachments-preview');
+            if (!box) return;
+            if (!pendingPublicFiles.length) {
+                box.innerHTML = '';
+                box.classList.add('hidden');
                 return;
             }
-            if (errEl) errEl.classList.add('hidden');
-
-            let draft = '';
-            if (/路燈|照明|暗|燈不亮/.test(title)) {
-                draft = `於${district}「${title}」處，夜間照明不足影響通行與用路人安全，建請服務處協助聯繫苗栗市公所工務課或台電相關單位派員檢修並恢復照明。`;
-            } else if (/坑洞|路面|柏油|道路|人行道|塌陷/.test(title)) {
-                draft = `於${district}「${title}」處，路面出現破損不平情形，恐危及汽機車與行人安全，建請協助通報相關權責單位儘速派員會勘並修補路面。`;
-            } else if (/水溝|排水|淹水|阻塞|積水|溝蓋/.test(title)) {
-                draft = `於${district}「${title}」處，排水設施疑似阻塞或損壞，遇雨恐造成積水並影響周邊環境衛生，建請協助安排清潔隊或工務單位清淤檢修。`;
-            } else if (/垃圾|環境|雜草|髒亂|蚊蟲|消毒/.test(title)) {
-                draft = `於${district}「${title}」周邊，環境衛生有待改善，恐影響居民生活品質與市容整潔，建請協助聯繫清潔隊或環保局前往清理與環境維護。`;
-            } else if (/交通|違停|號誌|紅綠燈|標線|斑馬線/.test(title)) {
-                draft = `於${district}「${title}」處，交通動線或號誌標線有改善需求，為維護用路人安全，建請協助轉請相關單位辦理現場會勘與評估改善。`;
-            } else {
-                draft = `謹反映${district}「${title}」相關事宜，該問題影響周邊居民日常生活與社區品質，建請服務處協助邀集相關權責單位派員了解、會勘並妥善處置。`;
-            }
-
-            if (existing) {
-                descEl.value = `${draft}\n【補充說明】${existing}`;
-            } else {
-                descEl.value = draft;
-            }
-            descEl.focus();
+            box.classList.remove('hidden');
+            box.innerHTML = pendingPublicFiles.map((f, i) => `
+                <div class="relative flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2 pr-7 text-xs max-w-[220px]">
+                    ${f.isImg
+                        ? `<img src="${f.data}" alt="${f.name}" class="w-10 h-10 object-cover rounded-lg border shrink-0">`
+                        : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div>`
+                    }
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-700 truncate">${f.name}</p>
+                        <p class="text-[10px] text-slate-400">${Math.max(1, Math.round((f.size || 0) / 1024))} KB</p>
+                    </div>
+                    <button type="button" onclick="removePublicAttachment(${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-600 font-bold text-[10px] flex items-center justify-center">✕</button>
+                </div>
+            `).join('');
         }
 
         function submitPublicPetition() {
@@ -1365,6 +1394,7 @@ ${benefit}`;
                 district,
                 title,
                 desc,
+                attachments: pendingPublicFiles.slice(),
                 status: '新進',
                 primaryUnit: '評估分派中',
                 secondaryUnit: '苗栗市代表會',
@@ -1386,6 +1416,8 @@ ${benefit}`;
             document.getElementById('pub-email').value = '';
             document.getElementById('pub-title').value = '';
             document.getElementById('pub-desc').value = '';
+            pendingPublicFiles = [];
+            renderPublicAttachmentsPreview();
             const cb = document.getElementById('privacy-agree-checkbox');
             if (cb) cb.checked = false;
         }
