@@ -48,6 +48,11 @@
                 </div>
             </div>
             <div id="mode-switcher" class="hidden flex items-center gap-2">
+                <button type="button" onclick="exportAllDataBackup()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1" title="將所有陳情、提案、行程、公告與輪播備份成檔案">💾 備份資料</button>
+                <label class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition flex items-center gap-1 cursor-pointer" title="從備份檔還原所有資料">
+                    📂 還原備份
+                    <input type="file" accept=".json,application/json" onchange="importAllDataBackup(event)" class="hidden">
+                </label>
                 <button onclick="switchMode('admin')" id="btn-mode-admin" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">後台管理系統</button>
                 <button onclick="switchMode('public')" id="btn-mode-public" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">前台：我要陳情</button>
             </div>
@@ -344,29 +349,18 @@
             <section id="panel-banner" class="hidden space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="text-xl font-black text-slate-800">廣告輪播排程</h2>
-                    <div class="flex items-center gap-2 text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-1.5">
-                        <span class="text-slate-600">輪播秒數（預設 10 秒）</span>
-                        <input id="banner-interval" type="number" min="2" max="60" value="10" onchange="updateCarouselIntervals()" class="w-14 border border-slate-300 rounded-lg px-2 py-0.5 text-center">
-                        <span class="text-slate-500">秒</span>
-                    </div>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                    <input id="banner-text" type="text" placeholder="輸入前台輪播標題文字..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <label class="flex items-center gap-2">起日：<input id="banner-start" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
-                        <label class="flex items-center gap-2">迄日：<input id="banner-end" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <label class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
-                            <i data-lucide="image-plus" class="w-4 h-4"></i> 匯入廣告圖片／照片
-                            <input id="banner-file" type="file" accept="image/*" onchange="handleBannerFile(event)" class="hidden">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportSectionData('banners')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">匯出廣告</button>
+                        <label class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
+                            匯入廣告
+                            <input type="file" accept=".json,application/json" onchange="importSectionData(event, 'banners')" class="hidden">
                         </label>
-                        <div class="flex items-center gap-2">
-                            <button id="banner-cancel-edit" onclick="cancelEditBanner()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl px-4 py-2 text-sm font-bold">取消修改</button>
-                            <button id="banner-submit-btn" onclick="addBanner()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-5 py-2 text-sm font-bold">+ 新增輪播</button>
+                        <div class="flex items-center gap-2 text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-1.5">
+                            <span class="text-slate-600">輪播秒數（預設 10 秒）</span>
+                            <input id="banner-interval" type="number" min="2" max="60" value="10" onchange="updateCarouselIntervals()" class="w-14 border border-slate-300 rounded-lg px-2 py-0.5 text-center">
+                            <span class="text-slate-500">秒</span>
                         </div>
                     </div>
-                    <div id="banner-file-preview" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2"></div>
                 </div>
                 <div id="banner-list" class="space-y-2"></div>
             </section>
@@ -375,176 +369,50 @@
             <section id="panel-announce" class="hidden space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="text-xl font-black text-slate-800">公告欄管理</h2>
-                    <div class="flex items-center gap-2 text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-1.5">
-                        <span class="text-slate-600">輪播秒數（預設 10 秒）</span>
-                        <input id="announce-interval" type="number" min="2" max="60" value="10" onchange="updateCarouselIntervals()" class="w-14 border border-slate-300 rounded-lg px-2 py-0.5 text-center">
-                        <span class="text-slate-500">秒</span>
-                    </div>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                    <input id="announce-text" type="text" placeholder="輸入最新服務處公告標題..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <textarea id="announce-content" rows="3" placeholder="輸入公告詳細內容（民眾在前台點擊公告列後可檢視全文）..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
-                    <input id="announce-link" type="url" placeholder="輸入超連結網址（選填，例：https://www.miaoli.gov.tw）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
-                        <label class="flex items-center gap-2">起日：<input id="announce-start" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
-                        <label class="flex items-center gap-2">迄日：<input id="announce-end" type="date" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5"></label>
-                        <label class="flex items-center gap-1.5 font-bold text-rose-600 cursor-pointer"><input id="announce-urgent" type="checkbox" class="rounded"> 緊急置頂公告</label>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button id="announce-submit-btn" onclick="addAnnounce()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-5 py-2 text-sm font-bold">+ 發布公告</button>
-                        <button id="announce-cancel-edit" onclick="cancelEditAnnounce()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl px-4 py-2 text-sm font-bold">取消修改</button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportSectionData('announces')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">匯出公告</button>
+                        <label class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
+                            匯入公告
+                            <input type="file" accept=".json,application/json" onchange="importSectionData(event, 'announces')" class="hidden">
+                        </label>
+                        <div class="flex items-center gap-2 text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-1.5">
+                            <span class="text-slate-600">輪播秒數（預設 10 秒）</span>
+                            <input id="announce-interval" type="number" min="2" max="60" value="10" onchange="updateCarouselIntervals()" class="w-14 border border-slate-300 rounded-lg px-2 py-0.5 text-center">
+                            <span class="text-slate-500">秒</span>
+                        </div>
                     </div>
                 </div>
                 <div id="announce-list" class="space-y-2"></div>
             </section>
-
-            <!-- 6. 活動照片與 AI 發文 -->
-            <section id="panel-ai-post" class="hidden space-y-5">
-                <h2 class="text-xl font-black text-slate-800">活動照片與 AI 發文助理</h2>
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                    <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                        <span class="font-bold text-slate-600 shrink-0">Gemini API Key（選填）：</span>
-                        <input id="ai-api-key" type="password" onchange="saveGeminiApiKey()" placeholder="預覽環境可留空；正式網址/GitHub Pages 請填入您的 Key" class="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-2.5 py-1 bg-white">
-                        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-bold shrink-0">取得免費 Key ↗</a>
-                    </div>
-                    <input id="ai-topic" type="text" placeholder="輸入活動主題（例：北苗里公園路燈照明會勘圓滿完成）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <label class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 cursor-pointer flex items-center gap-1.5">
-                            <i data-lucide="image-plus" class="w-4 h-4"></i> 上傳活動照片（選填，Gemini 會看圖寫文）
-                            <input id="ai-post-file" type="file" accept="image/*" onchange="handleAIPostFile(event)" class="hidden">
-                        </label>
-                        <button id="btn-gen-ai-post" onclick="generateAIPost()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-2 text-sm font-bold flex items-center gap-1.5 transition">
-                            <i data-lucide="sparkles" class="w-4 h-4"></i> 一鍵生成臉書貼文草稿
-                        </button>
-                        <button type="button" onclick="copyAIPost()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-3 py-2 text-xs font-bold border border-slate-300">
-                            複製貼文
-                        </button>
-                    </div>
-                    <div id="ai-post-file-preview" class="hidden flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-slate-600"></div>
-                    <textarea id="ai-result" rows="7" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 leading-relaxed" placeholder="生成的貼文草稿將顯示於此..."></textarea>
-                </div>
-            </section>
-
-            <!-- 7. 提案管理 -->
-            <section id="panel-proposals" class="hidden space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="text-xl font-black text-slate-800">代表會提案管理</h2>
-                    <button type="button" onclick="generateInterpellationReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i> AI 彙整資料與產出質詢方案
-                    </button>
-                </div>
-
-                <!-- AI 質詢彙整與解決方案分析面板 -->
-                <div id="ai-interpellation-box" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-5 space-y-3 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-sm sm:text-base font-black text-indigo-900 flex items-center gap-1.5">
-                                <i data-lucide="brain-circuit" class="w-4 h-4 text-indigo-600"></i> AI 質詢資料彙整與解決方案建議
-                            </h3>
-                            <p id="ai-inter-summary" class="text-xs text-indigo-700 mt-0.5"></p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="copyInterpellationReport()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">複製講稿</button>
-                            <button type="button" onclick="document.getElementById('ai-interpellation-box').classList.add('hidden')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold">收合</button>
-                        </div>
-                    </div>
-                    <textarea id="ai-inter-result" rows="12" class="w-full border border-indigo-200 rounded-xl p-3.5 text-sm leading-relaxed bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <select id="prop-type" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                            <option value="一般提案">一般提案</option>
-                            <option value="臨時動議">臨時動議</option>
-                            <option value="緊急提案">緊急提案</option>
-                        </select>
-                        <select id="prop-district" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                            <option>全區</option><option>北苗里</option><option>上苗里</option><option>嘉盛里</option>
-                            <option>嘉新里</option><option>福安里</option><option>清華里</option><option>福星里</option><option>其他里別</option>
-                        </select>
-                        <select id="prop-status" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                            <option value="研議中">研議中</option>
-                            <option value="已送件">已送件</option>
-                            <option value="審議中">審議中</option>
-                            <option value="已通過執行">已通過執行</option>
-                            <option value="已結案">已結案</option>
-                        </select>
-                    </div>
-                    <input id="prop-title" type="text" placeholder="輸入提案案由（例：建請增設北苗里公園夜間照明設備）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <input id="prop-unit" type="text" placeholder="辦理單位（例：苗栗市公所工務課）" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold text-slate-600">提案說明與建議辦法</label>
-                            <button type="button" onclick="aiFillProposalDesc()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition">✨ AI 自動產生說明與建議辦法</button>
-                        </div>
-                        <textarea id="prop-desc" rows="3" placeholder="輸入提案說明與建議辦法..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
-                    </div>
-                    <button onclick="addProposal()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl px-5 py-2 text-sm font-bold">+ 新增提案</button>
-                </div>
-                <div id="proposal-list" class="space-y-2.5"></div>
-            </section>
-
         </main>
     </div>
 
-    <!-- 前台：民眾陳情網（預設顯示，強制驗證個資） -->
-    <div id="view-public" class="w-full py-6 space-y-6">
-        <!-- 前台輪播公告（全版面，點擊可檢視詳情與連結） -->
-        <div class="w-full px-4 sm:px-6 lg:px-8">
-            <div onclick="openAnnounceModal()" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm w-full cursor-pointer transition">
-                <span class="shrink-0 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">最新公告</span>
-                <p id="pub-announce-text" class="text-xs sm:text-sm font-bold text-amber-900 truncate flex-1">載入中...</p>
-                <span class="hidden sm:inline-block text-[11px] font-bold text-amber-700 bg-amber-200/70 px-2 py-0.5 rounded-full shrink-0">點擊看詳情</span>
-                <span id="pub-announce-idx" class="text-[10px] text-amber-600 shrink-0 font-bold">1/1</span>
-            </div>
-        </div>
-
-        <!-- 前台輪播廣告橫幅（全版面，點擊可放大檢視圖片） -->
-        <div class="w-full px-4 sm:px-6 lg:px-8">
-            <div onclick="openBannerModal()" class="bg-gradient-to-r from-slate-900 via-sky-900 to-sky-700 text-white rounded-2xl p-6 sm:p-10 shadow-md relative overflow-hidden w-full cursor-pointer group">
-                <img id="pub-banner-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-55 transition">
-                <div class="relative z-10 flex items-center justify-between gap-4">
-                    <div class="space-y-1">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200">服務處宣傳焦點（點擊放大檢視）</span>
-                        <h3 id="pub-banner-text" class="text-lg sm:text-2xl font-black tracking-wide">載入中...</h3>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                        <button onclick="stepPublicBanner(-1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-base font-bold">‹</button>
-                        <button onclick="stepPublicBanner(1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-base font-bold">›</button>
-                    </div>
-                </div>
-                <div id="pub-banner-dots" class="relative z-10 flex items-center gap-1.5 mt-5" onclick="event.stopPropagation()"></div>
-            </div>
-        </div>
-
-        <!-- 前台雙欄主內容區（左：服務進度＋選民服務；右：功能切換區） -->
-        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- 左側欄：服務進度 & 選民服務 -->
+    <!-- 前台：民眾陳情與服務進度查詢 -->
+    <div id="view-public" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- 左側欄：服務進度統計 & 選民服務選單 -->
             <div class="lg:col-span-5 space-y-5">
-                <!-- 服務進度 -->
-                <div class="space-y-2.5">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="text-base font-black text-slate-800">服務進度</h2>
-                        <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> 即時更新
-                        </span>
+                        <span class="text-[11px] font-bold text-emerald-600">● 即時更新</span>
                     </div>
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 text-center">
-                        <p id="pub-kpi-total" class="text-4xl font-black text-sky-700 leading-none">0</p>
-                        <p class="text-xs font-bold text-slate-600 mt-1.5">累計受理案件</p>
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-center">
+                        <p id="pub-stat-total" class="text-4xl font-black text-sky-700">0</p>
+                        <p class="text-xs font-bold text-slate-500 mt-1">累計受理案件</p>
                     </div>
-                    <div class="grid grid-cols-3 gap-2.5 text-white text-center">
-                        <div class="bg-sky-600 rounded-2xl py-3.5 px-2 shadow-sm">
-                            <p id="pub-kpi-received" class="text-2xl font-black leading-none">0</p>
-                            <p class="text-[11px] font-bold mt-1 opacity-95">已收件</p>
+                    <div class="grid grid-cols-3 gap-2.5 text-center text-white">
+                        <div class="bg-sky-600 rounded-xl p-3">
+                            <p id="pub-stat-new" class="text-2xl font-black">0</p>
+                            <p class="text-[11px] font-bold opacity-90">已收件</p>
                         </div>
-                        <div class="bg-amber-500 rounded-2xl py-3.5 px-2 shadow-sm">
-                            <p id="pub-kpi-active" class="text-2xl font-black leading-none">0</p>
-                            <p class="text-[11px] font-bold mt-1 opacity-95">辦理中</p>
+                        <div class="bg-amber-500 rounded-xl p-3">
+                            <p id="pub-stat-active" class="text-2xl font-black">0</p>
+                            <p class="text-[11px] font-bold opacity-90">辦理中</p>
                         </div>
-                        <div class="bg-emerald-600 rounded-2xl py-3.5 px-2 shadow-sm">
-                            <p id="pub-kpi-closed" class="text-2xl font-black leading-none">0</p>
-                            <p class="text-[11px] font-bold mt-1 opacity-95">已完成</p>
+                        <div class="bg-emerald-600 rounded-xl p-3">
+                            <p id="pub-stat-closed" class="text-2xl font-black">0</p>
+                            <p class="text-[11px] font-bold opacity-90">已完成</p>
                         </div>
                     </div>
                 </div>
@@ -588,7 +456,7 @@
                     <div id="pub-track-result" class="space-y-2.5"></div>
                 </div>
 
-                <!-- 3. 公共案件辦理 -->
+                <!-- 2. 公共案件辦理 -->
                 <div id="pub-panel-public-cases" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xl font-black text-slate-800">公共案件辦理進度</h2>
@@ -600,12 +468,12 @@
         </div>
 
         <!-- 線上民眾陳情表單（位於個人資料蒐集告知上方） -->
-        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+        <div class="max-w-7xl w-full mx-auto pt-2">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
                 <h2 class="text-xl font-black text-slate-800">線上民眾陳情表單</h2>
-                <div class="bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5 text-xs font-bold text-rose-700">
+                <p class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">
                     ※ 提醒：為利後續案件追蹤與回報，姓名與聯絡電話（至少 7 碼數字）為必填個資，電子信箱為選填。
-                </div>
+                </p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1">
@@ -819,6 +687,96 @@
         </div>
     </div>
 
+    <!-- 雲端自動儲存與即時同步模組 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'miaoli-ai-office';
+        let cloudDb = null;
+        let cloudUser = null;
+        let cloudStateRef = null;
+        let isApplyingRemote = false;
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                cloudDb = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    cloudUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    cloudUser = cred.user;
+                }
+
+                if (!cloudUser) return;
+                cloudStateRef = doc(cloudDb, 'artifacts', appId, 'public', 'data', 'office_state', 'main');
+
+                // 即時監聽雲端資料變更
+                onSnapshot(cloudStateRef, (snap) => {
+                    if (!snap.exists()) {
+                        // 首次連線：將目前畫面資料初始化至雲端
+                        if (window.state) {
+                            setDoc(cloudStateRef, {
+                                payload: JSON.stringify(window.state),
+                                updatedAt: new Date().toISOString()
+                            }, { merge: true }).catch(err => console.error('初始化雲端資料失敗：', err));
+                        }
+                        return;
+                    }
+                    try {
+                        const data = snap.data();
+                        if (!data || !data.payload) return;
+                        const remoteState = JSON.parse(data.payload);
+                        if (remoteState && typeof remoteState === 'object') {
+                            isApplyingRemote = true;
+                            window.state = {
+                                petitions: Array.isArray(remoteState.petitions) ? remoteState.petitions : [],
+                                proposals: Array.isArray(remoteState.proposals) ? remoteState.proposals : [],
+                                customUnits: Array.isArray(remoteState.customUnits) ? remoteState.customUnits : [],
+                                schedules: Array.isArray(remoteState.schedules) ? remoteState.schedules : [],
+                                banners: Array.isArray(remoteState.banners) ? remoteState.banners : [],
+                                announces: Array.isArray(remoteState.announces) ? remoteState.announces : [],
+                                bannerIntervalSec: remoteState.bannerIntervalSec || 10,
+                                announceIntervalSec: remoteState.announceIntervalSec || 10
+                            };
+                            if (typeof window.renderAll === 'function') window.renderAll();
+                            if (typeof window.renderPublicProgress === 'function') window.renderPublicProgress();
+                            isApplyingRemote = false;
+                        }
+                    } catch (err) {
+                        isApplyingRemote = false;
+                        console.error('解析雲端資料失敗：', err);
+                    }
+                }, (error) => {
+                    console.error('雲端監聽錯誤：', error);
+                });
+
+                window.__saveToCloud = async function (currentState) {
+                    if (isApplyingRemote || !cloudUser || !cloudStateRef) return;
+                    try {
+                        await setDoc(cloudStateRef, {
+                            payload: JSON.stringify(currentState),
+                            updatedAt: new Date().toISOString()
+                        }, { merge: true });
+                    } catch (err) {
+                        console.error('雲端儲存失敗：', err);
+                    }
+                };
+            } catch (err) {
+                console.error('雲端連線初始化失敗：', err);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', initCloudSync);
+    </script>
+
     <script>
         const DEFAULT_UNITS = [
             '苗栗市公所工務課', '苗栗市公所清潔隊', '苗栗市公所社福課', '苗栗市公所民政課',
@@ -861,433 +819,112 @@
         let pubAnnounceTimer = null;
 
         function saveState() {
+            if (typeof window.__saveToCloud === 'function') {
+                window.__saveToCloud(state);
+            }
+        }
+
+        // === 一鍵匯出／匯入完整系統備份（避免更新程式或換裝置時資料遺失） ===
+        function exportAllDataBackup() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.error('儲存狀態失敗：', e);
+                const payload = {
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    data: state
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateStr = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `呂文松代表服務處_資料備份_${dateStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('匯出備份失敗：', err);
             }
         }
 
-        function normalizeBanner(b) {
-            return typeof b === 'string' ? { text: b, img: '', start: '', end: '' } : b;
-        }
-        function normalizeAnnounce(a) {
-            return typeof a === 'string'
-                ? { text: a, content: '', link: '', start: '', end: '', urgent: false }
-                : { text: a.text || '', content: a.content || '', link: a.link || '', start: a.start || '', end: a.end || '', urgent: !!a.urgent };
-        }
-
-        function openBannerModal() {
-            const rawBanners = (state.banners && state.banners.length > 0) ? state.banners : [{ text: '歡迎使用呂文松市民代表 AI 智慧辦公室', img: '' }];
-            const curB = normalizeBanner(rawBanners[((pubBannerIdx % rawBanners.length) + rawBanners.length) % rawBanners.length]);
-            document.getElementById('modal-banner-title').textContent = curB.text || '服務處宣傳焦點';
-            const imgEl = document.getElementById('modal-banner-img');
-            const noImgEl = document.getElementById('modal-banner-noimg');
-            if (curB.img) {
-                imgEl.src = curB.img;
-                imgEl.classList.remove('hidden');
-                noImgEl.classList.add('hidden');
-            } else {
-                imgEl.classList.add('hidden');
-                noImgEl.classList.remove('hidden');
-            }
-            const dateEl = document.getElementById('modal-banner-date');
-            dateEl.textContent = (curB.start || curB.end) ? `刊登期間：${curB.start || '即日起'} ~ ${curB.end || '無期限'}` : '服務處常態宣傳';
-            document.getElementById('modal-banner').classList.remove('hidden');
-        }
-        function closeBannerModal() {
-            document.getElementById('modal-banner').classList.add('hidden');
-        }
-
-        function openAnnounceModal() {
-            const rawAnnounces = (state.announces && state.announces.length > 0) ? state.announces : [{ text: '目前無最新公告', content: '', link: '', urgent: false }];
-            const curA = normalizeAnnounce(rawAnnounces[((pubAnnounceIdx % rawAnnounces.length) + rawAnnounces.length) % rawAnnounces.length]);
-            document.getElementById('modal-announce-title').textContent = curA.text || '服務處公告';
-            document.getElementById('modal-announce-urgent').classList.toggle('hidden', !curA.urgent);
-            document.getElementById('modal-announce-content').textContent = curA.content || curA.text || '尚無詳細說明內容。';
-            const linkWrap = document.getElementById('modal-announce-link-wrap');
-            const linkEl = document.getElementById('modal-announce-link');
-            if (curA.link && curA.link.trim()) {
-                const url = curA.link.trim();
-                linkEl.href = /^https?:\/\//i.test(url) ? url : 'https://' + url;
-                linkWrap.classList.remove('hidden');
-            } else {
-                linkWrap.classList.add('hidden');
-            }
-            document.getElementById('modal-announce-date').textContent = (curA.start || curA.end) ? `公告期間：${curA.start || '即日起'} ~ ${curA.end || '無期限'}` : '';
-            document.getElementById('modal-announce').classList.remove('hidden');
-        }
-        function closeAnnounceModal() {
-            document.getElementById('modal-announce').classList.add('hidden');
-        }
-
-        function togglePrivacyNotice() {
-            const detail = document.getElementById('privacy-notice-detail');
-            const icon = document.getElementById('privacy-toggle-icon');
-            const text = document.getElementById('privacy-toggle-text');
-            if (!detail) return;
-            const isHidden = detail.classList.toggle('hidden');
-            if (icon) icon.textContent = isHidden ? '▼' : '▲';
-            if (text) text.textContent = isHidden ? '展開完整告知事項' : '收合完整告知事項';
-        }
-
-        function updateCarouselIntervals() {
-            const bi = parseInt(document.getElementById('banner-interval').value, 10);
-            const ai = parseInt(document.getElementById('announce-interval').value, 10);
-            state.bannerIntervalSec = (bi >= 2 && bi <= 60) ? bi : 10;
-            state.announceIntervalSec = (ai >= 2 && ai <= 60) ? ai : 10;
-            saveState();
-            startPublicCarousel();
-        }
-
-        function renderPublicCarousel() {
-            const rawBanners = (state.banners && state.banners.length > 0) ? state.banners : [{ text: '歡迎使用呂文松市民代表 AI 智慧辦公室', img: '' }];
-            const banners = rawBanners.map(normalizeBanner);
-            const rawAnnounces = (state.announces && state.announces.length > 0) ? state.announces : [{ text: '目前無最新公告', urgent: false }];
-            const announces = rawAnnounces.map(normalizeAnnounce);
-
-            pubBannerIdx = ((pubBannerIdx % banners.length) + banners.length) % banners.length;
-            pubAnnounceIdx = ((pubAnnounceIdx % announces.length) + announces.length) % announces.length;
-
-            const curB = banners[pubBannerIdx];
-            const bText = document.getElementById('pub-banner-text');
-            const bImg = document.getElementById('pub-banner-img');
-            const bDots = document.getElementById('pub-banner-dots');
-            if (bText) bText.textContent = curB.text || '';
-            if (bImg) {
-                if (curB.img) { bImg.src = curB.img; bImg.classList.remove('hidden'); }
-                else { bImg.classList.add('hidden'); }
-            }
-            if (bDots) {
-                bDots.innerHTML = banners.map((_, i) => `<button onclick="pubBannerIdx=${i};renderPublicCarousel()" class="h-1.5 rounded-full transition-all ${i === pubBannerIdx ? 'w-6 bg-white' : 'w-2 bg-white/40'}"></button>`).join('');
-            }
-
-            const curA = announces[pubAnnounceIdx];
-            const aText = document.getElementById('pub-announce-text');
-            const aIdx = document.getElementById('pub-announce-idx');
-            if (aText) aText.textContent = (curA.urgent ? '【緊急】' : '') + (curA.text || '');
-            if (aIdx) aIdx.textContent = `${pubAnnounceIdx + 1}/${announces.length}`;
-        }
-
-        function stepPublicBanner(dir) {
-            pubBannerIdx += dir;
-            renderPublicCarousel();
-        }
-
-        function startPublicCarousel() {
-            if (pubBannerTimer) clearInterval(pubBannerTimer);
-            if (pubAnnounceTimer) clearInterval(pubAnnounceTimer);
-            renderPublicCarousel();
-            renderPublicProgress();
-            pubBannerTimer = setInterval(() => { pubBannerIdx += 1; renderPublicCarousel(); }, (state.bannerIntervalSec || 10) * 1000);
-            pubAnnounceTimer = setInterval(() => { pubAnnounceIdx += 1; renderPublicCarousel(); }, (state.announceIntervalSec || 10) * 1000);
-        }
-
-        function renderPublicProgress() {
-            const list = Array.isArray(state.petitions) ? state.petitions : [];
-            const total = list.length;
-            const received = list.filter(p => p.status === '新進').length;
-            const closed = list.filter(p => p.status === '已結案').length;
-            const active = Math.max(0, total - received - closed);
-
-            const tEl = document.getElementById('pub-kpi-total');
-            const rEl = document.getElementById('pub-kpi-received');
-            const aEl = document.getElementById('pub-kpi-active');
-            const cEl = document.getElementById('pub-kpi-closed');
-            if (tEl) tEl.textContent = total;
-            if (rEl) rEl.textContent = received;
-            if (aEl) aEl.textContent = active;
-            if (cEl) cEl.textContent = closed;
-        }
-
-        function switchPublicTab(tab) {
-            ['track', 'public-cases'].forEach(t => {
-                const panel = document.getElementById(`pub-panel-${t}`);
-                const btn = document.getElementById(`pub-nav-${t}`);
-                if (panel) panel.classList.toggle('hidden', t !== tab);
-                if (btn) {
-                    btn.className = t === tab
-                        ? 'w-full text-left bg-white rounded-2xl border-2 border-sky-600 p-3.5 flex items-center justify-between gap-3 shadow-sm transition'
-                        : 'w-full text-left bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-3 shadow-sm transition';
-                }
-            });
-            if (tab === 'public-cases') renderPublicCasesList();
-        }
-
-        function trackPublicCase() {
-            const kw = (document.getElementById('pub-track-input')?.value || '').trim().toLowerCase();
-            const box = document.getElementById('pub-track-result');
-            if (!box) return;
-            if (!kw) {
-                box.innerHTML = '<p class="text-xs text-rose-600 font-bold bg-rose-50 p-3 rounded-xl">請輸入案件編號或關鍵字。</p>';
-                return;
-            }
-            const matches = (state.petitions || []).filter(p =>
-                String(p.id || '').toLowerCase().includes(kw) ||
-                String(p.title || '').toLowerCase().includes(kw)
-            );
-            if (matches.length === 0) {
-                box.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 p-4 rounded-xl text-center">查無符合條件的案件紀錄，請確認案件編號是否正確。</p>';
-                return;
-            }
-            box.innerHTML = matches.map(p => `
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5 text-sm">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">${p.id}</span>
-                        <span class="text-xs font-bold px-2 py-0.5 rounded-full ${p.status === '已結案' ? 'bg-emerald-100 text-emerald-700' : p.status === '新進' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span>
-                    </div>
-                    <p class="font-bold text-slate-800">${p.title}</p>
-                    <p class="text-xs text-slate-500">里別：${p.district}｜主責單位：${p.primaryUnit || '評估分派中'}｜受理日期：${p.createdAt || ''}</p>
-                </div>
-            `).join('');
-        }
-
-        function renderPublicCasesList() {
-            const box = document.getElementById('pub-cases-list');
-            if (!box) return;
-            const list = state.petitions || [];
-            if (list.length === 0) {
-                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-8 bg-slate-50 rounded-xl border border-slate-200">目前尚無公開案件紀錄</p>';
-                return;
-            }
-            box.innerHTML = list.map(p => `
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1 text-sm">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-600">${p.id}・${p.district}</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${p.status === '已結案' ? 'bg-emerald-100 text-emerald-700' : p.status === '新進' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span>
-                    </div>
-                    <p class="font-bold text-slate-800">${p.title}</p>
-                    <p class="text-xs text-slate-500">權責單位：${p.primaryUnit || '評估分派中'}｜${p.createdAt || ''}</p>
-                </div>
-            `).join('');
-        }
-
-        function deletePetitionById(id) {
-            state.petitions = state.petitions.filter(x => x.id !== id);
-            if (selectedPetitionId === id) {
-                selectedPetitionId = null;
-                document.getElementById('petition-detail-box')?.classList.add('hidden');
-                document.getElementById('petition-detail-empty')?.classList.remove('hidden');
-            }
-            saveState();
-            renderAll();
-        }
-
-        function deleteCurrentPetition() {
-            if (!selectedPetitionId) return;
-            deletePetitionById(selectedPetitionId);
-        }
-
-        function clearAllPetitions() {
-            if (!state.petitions.length) return;
-            state.petitions = [];
-            selectedPetitionId = null;
-            document.getElementById('petition-detail-box')?.classList.add('hidden');
-            document.getElementById('petition-detail-empty')?.classList.remove('hidden');
-            saveState();
-            renderAll();
-        }
-        function updateProposalStatus(idx, status) {
-            if (!state.proposals[idx]) return;
-            state.proposals[idx].status = status;
-            saveState();
-            renderAll();
-        }
-        function deleteProposal(idx) {
-            state.proposals.splice(idx, 1);
-            saveState();
-            renderAll();
-        }
-
-        function addAnnounce() {
-            const text = (document.getElementById('announce-text')?.value || '').trim();
-            const content = (document.getElementById('announce-content')?.value || '').trim();
-            const link = (document.getElementById('announce-link')?.value || '').trim();
-            const start = document.getElementById('announce-start')?.value || '';
-            const end = document.getElementById('announce-end')?.value || '';
-            const urgent = !!document.getElementById('announce-urgent')?.checked;
-
-            if (!text) {
-                document.getElementById('announce-text')?.focus();
-                return;
-            }
-            const item = { text, content, link, start, end, urgent };
-            if (!Array.isArray(state.announces)) state.announces = [];
-            if (editingAnnounceIdx >= 0 && state.announces[editingAnnounceIdx]) {
-                state.announces[editingAnnounceIdx] = item;
-                cancelEditAnnounce();
-            } else {
-                state.announces.unshift(item);
-                document.getElementById('announce-text').value = '';
-                document.getElementById('announce-content').value = '';
-                document.getElementById('announce-link').value = '';
-                document.getElementById('announce-start').value = '';
-                document.getElementById('announce-end').value = '';
-                document.getElementById('announce-urgent').checked = false;
-            }
-            saveState();
-            renderAll();
-        }
-
-        function editAnnounce(idx) {
-            const raw = state.announces?.[idx];
-            if (!raw) return;
-            const a = normalizeAnnounce(raw);
-            editingAnnounceIdx = idx;
-            document.getElementById('announce-text').value = a.text;
-            document.getElementById('announce-content').value = a.content;
-            document.getElementById('announce-link').value = a.link;
-            document.getElementById('announce-start').value = a.start;
-            document.getElementById('announce-end').value = a.end;
-            document.getElementById('announce-urgent').checked = !!a.urgent;
-            const submitBtn = document.getElementById('announce-submit-btn');
-            const cancelBtn = document.getElementById('announce-cancel-edit');
-            if (submitBtn) submitBtn.textContent = '儲存修改';
-            if (cancelBtn) cancelBtn.classList.remove('hidden');
-            document.getElementById('announce-text')?.focus();
-        }
-
-        function cancelEditAnnounce() {
-            editingAnnounceIdx = -1;
-            document.getElementById('announce-text').value = '';
-            document.getElementById('announce-content').value = '';
-            document.getElementById('announce-link').value = '';
-            document.getElementById('announce-start').value = '';
-            document.getElementById('announce-end').value = '';
-            document.getElementById('announce-urgent').checked = false;
-            const submitBtn = document.getElementById('announce-submit-btn');
-            const cancelBtn = document.getElementById('announce-cancel-edit');
-            if (submitBtn) submitBtn.textContent = '+ 發布公告';
-            if (cancelBtn) cancelBtn.classList.add('hidden');
-        }
-
-        function deleteAnnounce(idx) {
-            if (!Array.isArray(state.announces)) return;
-            state.announces.splice(idx, 1);
-            if (editingAnnounceIdx === idx) cancelEditAnnounce();
-            saveState();
-            renderAll();
-        }
-
-        // === 行程登記：拍照／匯入檔案自動帶入與紅白帖 AI 智慧辨識 ===
-        async function handleScheduleFile(e) {
+        function importAllDataBackup(e) {
             const file = e.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = async ev => {
-                const dataUrl = ev.target.result;
-                const isImg = (file.type || '').startsWith('image/');
-                pendingSchFile = {
-                    name: file.name,
-                    type: file.type || 'application/octet-stream',
-                    isImg,
-                    data: dataUrl
-                };
-
-                const pv = document.getElementById('sch-file-preview');
-                const baseName = file.name.replace(/\.[^/.]+$/, '');
-                const dateEl = document.getElementById('sch-date');
-                const timeEl = document.getElementById('sch-time');
-                const locEl = document.getElementById('sch-location');
-                const titleEl = document.getElementById('sch-title');
-                const noteEl = document.getElementById('sch-note');
-
-                // 先顯示辨識中狀態
-                if (pv) {
-                    pv.innerHTML = isImg
-                        ? `<img src="${dataUrl}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-indigo-600 font-bold">⏳ AI 正在辨識紅白帖／通知單上的人名、單位、時間與地點...</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`
-                        : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已載入檔案，正在帶入基本資訊...</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
-                    pv.classList.remove('hidden');
-                }
-
-                let aiParsed = null;
-
-                // 若為圖片，優先呼叫 Gemini 看圖辨識紅白帖（喜帖／訃聞／開會通知）
-                if (isImg) {
-                    try {
-                        const base64 = dataUrl.split(',')[1];
-                        const prompt = `請仔細辨識這張圖片（可能是紅帖喜宴喜帖、白帖喪禮訃聞、或公文/活動通知單）。
-請判斷並回傳以下 JSON 格式（不要加 markdown 標記或額外文字，純 JSON 即可）：
-{
-  "type": "紅帖喜宴" 或 "白帖公祭" 或 "會議活動",
-  "target": "主辦單位或新郎新娘/往生者/喪家姓名（請簡短明確）",
-  "date": "西元 YYYY-MM-DD（若是民國年請加 1911 換算，例如民國115年5月10日 -> 2026-05-10；無法辨識則留空字串）",
-  "time": "24小時制 HH:mm（例如下午2點 -> 14:00；若有公祭時間優先抓公祭時間；無法辨識則留空字串）",
-  "location": "完整地點、餐廳、殯儀館廳別或地址（無法辨識則留空字串）",
-  "note": "其他重要資訊簡述，如聯絡人、電話、禮廳或桌次"
-}`;
-                        const payload = {
-                            contents: [{
-                                role: 'user',
-                                parts: [
-                                    { text: prompt },
-                                    { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
-                                ]
-                            }]
-                        };
-                        const rawText = await callGeminiWithRetry(payload, 1);
-                        const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-                        const match = cleaned.match(/\{[\s\S]*\}/);
-                        if (match) {
-                            aiParsed = JSON.parse(match[0]);
-                        }
-                    } catch (err) {
-                        console.warn('Gemini 紅白帖辨識略過，改用檔名備用帶入：', err);
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const incoming = parsed?.data || parsed;
+                    if (!incoming || typeof incoming !== 'object') {
+                        throw new Error('備份檔格式不正確');
                     }
-                }
-
-                if (aiParsed) {
-                    // 套用 AI 辨識結果
-                    if (titleEl) {
-                        const prefix = aiParsed.type ? `【${aiParsed.type}】` : '';
-                        titleEl.value = `${prefix}${aiParsed.target || baseName || '行程紀錄'}`;
-                    }
-                    if (dateEl && aiParsed.date && /^\d{4}-\d{2}-\d{2}$/.test(aiParsed.date)) {
-                        dateEl.value = aiParsed.date;
-                    }
-                    if (timeEl && aiParsed.time && /^\d{2}:\d{2}$/.test(aiParsed.time)) {
-                        timeEl.value = aiParsed.time;
-                    }
-                    if (locEl && aiParsed.location) {
-                        locEl.value = aiParsed.location;
-                    }
-                    if (noteEl && aiParsed.note) {
-                        noteEl.value = aiParsed.note;
-                    }
-                    if (pv) {
-                        pv.innerHTML = `<img src="${dataUrl}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600 font-bold">✅ AI 已自動辨識紅白帖／通知單（${aiParsed.type || '行程'}）並填入人名/單位、日期、時間與地點！</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
-                    }
-                } else {
-                    // 備用邏輯：從檔名與當下時間帶入
-                    if (titleEl && !titleEl.value.trim()) {
-                        titleEl.value = baseName || '現場拍照行程紀錄';
-                    }
-                    if (locEl && !locEl.value.trim()) {
-                        const districtNames = ['北苗里', '上苗里', '嘉盛里', '嘉新里', '福安里', '清華里', '福星里'];
-                        const matchedDist = districtNames.find(d => baseName.includes(d));
-                        if (matchedDist) {
-                            locEl.value = `苗栗市${matchedDist}`;
-                        } else if (baseName.includes('公所') || baseName.includes('代表會') || baseName.includes('活動中心') || baseName.includes('公園')) {
-                            locEl.value = baseName;
-                        } else {
-                            locEl.value = '現場拍照地點（請確認）';
-                        }
-                    }
-                    const now = new Date();
-                    if (dateEl && !dateEl.value) {
-                        dateEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-                    }
-                    if (timeEl && !timeEl.value) {
-                        timeEl.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                    }
-                    if (pv) {
-                        pv.innerHTML = isImg
-                            ? `<img src="${dataUrl}" class="w-14 h-14 object-cover rounded-lg border shrink-0"><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-amber-600">已帶入基本資訊（若要開啟紅白帖 AI 看圖辨識，請先於「AI 發文」頁填寫 Gemini API Key）</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`
-                            : `<div class="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">FILE</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-700 truncate">${file.name}</p><p class="text-[11px] text-emerald-600">已自動帶入日期、時間、地點與行程名稱</p></div><button type="button" onclick="clearScheduleFile()" class="text-rose-600 font-bold text-xs px-2 py-1 rounded bg-rose-50 border border-rose-200">移除</button>`;
-                    }
+                    state = {
+                        petitions: Array.isArray(incoming.petitions) ? incoming.petitions : [],
+                        proposals: Array.isArray(incoming.proposals) ? incoming.proposals : [],
+                        customUnits: Array.isArray(incoming.customUnits) ? incoming.customUnits : [],
+                        schedules: Array.isArray(incoming.schedules) ? incoming.schedules : [],
+                        banners: Array.isArray(incoming.banners) ? incoming.banners : [],
+                        announces: Array.isArray(incoming.announces) ? incoming.announces : [],
+                        bannerIntervalSec: incoming.bannerIntervalSec || 10,
+                        announceIntervalSec: incoming.announceIntervalSec || 10
+                    };
+                    saveState();
+                    renderAll();
+                    renderPublicProgress();
+                } catch (err) {
+                    console.error('還原備份失敗：', err);
                 }
             };
-            reader.readAsDataURL(file);
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        // === 廣告／公告獨立匯出與匯入（避免更新程式後重新上傳） ===
+        function exportSectionData(section) {
+            try {
+                const isBanner = section === 'banners';
+                const payload = {
+                    section,
+                    exportedAt: new Date().toISOString(),
+                    items: Array.isArray(state[section]) ? state[section] : [],
+                    intervalSec: isBanner ? (state.bannerIntervalSec || 10) : (state.announceIntervalSec || 10)
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateStr = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `呂文松代表服務處_${isBanner ? '廣告輪播' : '公告欄'}_${dateStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('匯出失敗：', err);
+            }
+        }
+
+        function importSectionData(e, section) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : null);
+                    if (!items) throw new Error('檔案格式不正確');
+                    state[section] = items;
+                    if (parsed?.intervalSec) {
+                        if (section === 'banners') state.bannerIntervalSec = Number(parsed.intervalSec) || 10;
+                        if (section === 'announces') state.announceIntervalSec = Number(parsed.intervalSec) || 10;
+                    }
+                    saveState();
+                    renderAll();
+                } catch (err) {
+                    console.error('匯入失敗：', err);
+                }
+            };
+            reader.readAsText(file);
             e.target.value = '';
         }
 
@@ -1820,29 +1457,49 @@ ${benefit}`;
             });
 
             if (list.length === 0) {
-                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-slate-200">目前無符合條件的陳情案件</p>';
+                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">目前無符合條件的陳情案件</p>';
                 return;
             }
 
-            box.innerHTML = list.map(p => {
-                const isSelected = selectedPetitionId === p.id;
-                const statusCls = p.status === '已結案'
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : p.status === '新進'
-                        ? 'bg-sky-100 text-sky-700'
-                        : 'bg-amber-100 text-amber-700';
-                return `<div onclick="if(typeof selectPetition==='function') selectPetition('${p.id}')" class="p-3 rounded-xl border ${isSelected ? 'border-sky-500 bg-sky-50/70' : 'border-slate-200 bg-white hover:bg-slate-50'} cursor-pointer transition space-y-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-sky-700">${p.district || ''}</span>
+            box.innerHTML = list.map(p => `
+                <div onclick="selectPetition('${p.id}')" class="p-3 rounded-xl border cursor-pointer transition ${selectedPetitionId === p.id ? 'border-sky-500 bg-sky-50' : 'border-slate-200 hover:bg-slate-50'}">
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="font-bold text-sky-700">${p.district || '未填里別'}</span>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${statusCls}">${p.status || '新進'}</span>
+                            <span class="font-bold text-slate-500">${p.status || '新進'}</span>
                             <button type="button" onclick="event.stopPropagation(); deletePetitionById('${p.id}')" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold border border-rose-200">刪除</button>
                         </div>
                     </div>
-                    <p class="text-xs font-bold text-slate-800 truncate">${p.title || '未命名案件'}</p>
-                    <p class="text-[10px] text-slate-400">${p.id || ''}</p>
-                </div>`;
-            }).join('');
+                    <p class="text-sm font-bold text-slate-800 mt-1 truncate">${p.title || '未命名案件'}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${p.id || ''}</p>
+                </div>
+            `).join('');
+        }
+
+        function normalizeBanner(raw) {
+            if (typeof raw === 'string') {
+                return { text: raw, img: '', start: '', end: '' };
+            }
+            return {
+                text: (raw && raw.text) || '',
+                img: (raw && raw.img) || '',
+                start: (raw && raw.start) || '',
+                end: (raw && raw.end) || ''
+            };
+        }
+
+        function normalizeAnnounce(raw) {
+            if (typeof raw === 'string') {
+                return { text: raw, content: '', link: '', start: '', end: '', urgent: false };
+            }
+            return {
+                text: (raw && raw.text) || '',
+                content: (raw && raw.content) || '',
+                link: (raw && raw.link) || '',
+                start: (raw && raw.start) || '',
+                end: (raw && raw.end) || '',
+                urgent: !!(raw && raw.urgent)
+            };
         }
 
         function renderAll() {
@@ -1853,89 +1510,71 @@ ${benefit}`;
             if (bInt) bInt.value = state.bannerIntervalSec || 10;
             if (aInt) aInt.value = state.announceIntervalSec || 10;
 
-            document.getElementById('schedule-list').innerHTML = state.schedules.map((s, i) => `
-                <div class="bg-white border ${s.status === '已取消' ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200'} rounded-xl p-3.5 text-sm space-y-1.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-bold ${s.status === '已取消' ? 'line-through text-slate-400' : 'text-slate-800'}">${s.title}</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${s.action || '親自到場'}</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.status === '已取消' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'}">${s.status || '預定'}</span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                            <select onchange="updateScheduleAction(${i}, this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white text-slate-700">
-                                ${['親自到場','送花籃','送花圈','送罐頭塔','送中堂／喜幛／輓聯','派員代表','致電／致意'].map(opt => `<option value="${opt}" ${(s.action || '親自到場') === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-                            </select>
-                            <button onclick="toggleCancelSchedule(${i})" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold border border-amber-200">${s.status === '已取消' ? '恢復行程' : '取消行程'}</button>
-                            <button onclick="deleteSchedule(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200">刪除</button>
-                        </div>
-                    </div>
-                    <p class="text-xs text-slate-500">日期：${s.date} ${s.time || ''} ${s.location ? '｜地點：' + s.location : ''}</p>
-                    ${s.note ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5">備註：${s.note}</p>` : ''}
-                    ${s.file ? (s.file.isImg ? `<img src="${s.file.data}" class="w-24 h-16 object-cover rounded-lg border mt-1">` : `<p class="text-[11px] text-sky-700">📎 附件：${s.file.name}</p>`) : ''}
-                </div>
-            `).join('');
-
-            document.getElementById('banner-list').innerHTML = state.banners.map((raw, i) => {
-                const b = normalizeBanner(raw);
-                return `<div class="bg-white border border-slate-200 rounded-xl p-3 text-sm flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        ${b.img ? `<img src="${b.img}" class="w-16 h-10 object-cover rounded-lg border shrink-0">` : ''}
-                        <div class="min-w-0">
-                            <p class="font-bold text-slate-800 truncate">${b.text}</p>
-                            ${(b.start || b.end) ? `<p class="text-[11px] text-slate-500">排程：${b.start || '即日起'} ~ ${b.end || '無期限'}</p>` : ''}
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="editBanner(${i})" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200">修改</button>
-                        <button onclick="deleteBanner(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">刪除</button>
-                    </div>
-                </div>`;
-            }).join('');
-
-            document.getElementById('announce-list').innerHTML = state.announces.map((raw, i) => {
-                const a = normalizeAnnounce(raw);
-                return `<div class="bg-white border ${a.urgent ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'} rounded-xl p-3 text-sm flex items-center justify-between gap-3">
-                    <div class="min-w-0 space-y-0.5">
-                        <p class="font-bold text-slate-800">${a.urgent ? '<span class="text-rose-600 mr-1">[緊急]</span>' : ''}${a.text}</p>
-                        ${a.content ? `<p class="text-xs text-slate-600 truncate">${a.content}</p>` : ''}
-                        ${a.link ? `<a href="${/^https?:\/\//i.test(a.link) ? a.link : 'https://' + a.link}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-600 hover:underline inline-block truncate max-w-full">🔗 ${a.link}</a>` : ''}
-                        ${(a.start || a.end) ? `<p class="text-[11px] text-slate-500">排程：${a.start || '即日起'} ~ ${a.end || '無期限'}</p>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="editAnnounce(${i})" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200">修改</button>
-                        <button onclick="deleteAnnounce(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">刪除</button>
-                    </div>
-                </div>`;
-            }).join('');
-
-            const propBox = document.getElementById('proposal-list');
-            if (propBox) {
-                propBox.innerHTML = state.proposals.length === 0
-                    ? '<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-xl border border-slate-200">目前尚無提案紀錄</p>'
-                    : state.proposals.map((pr, i) => `
-                        <div class="bg-white border border-slate-200 rounded-xl p-4 text-sm space-y-1.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">${pr.type}</span>
-                                    <span class="text-[10px] font-bold bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full">${pr.district}</span>
-                                    <span class="text-[11px] text-slate-400">${pr.id}</span>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <select onchange="updateProposalStatus(${i}, this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white">
-                                        ${['研議中','已送件','審議中','已通過執行','已結案'].map(st => `<option value="${st}" ${pr.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                                    </select>
-                                    <button onclick="analyzeSingleProposal(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200">✨ AI 分析</button>
-                                    <button onclick="deleteProposal(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">刪除</button>
-                                </div>
+            const scheduleListEl = document.getElementById('schedule-list');
+            if (scheduleListEl) {
+                scheduleListEl.innerHTML = state.schedules.map((s, i) => `
+                    <div class="bg-white border ${s.status === '已取消' ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200'} rounded-xl p-3.5 text-sm space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold ${s.status === '已取消' ? 'line-through text-slate-400' : 'text-slate-800'}">${s.title}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${s.action || '親自到場'}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.status === '已取消' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'}">${s.status || '預定'}</span>
                             </div>
-                            <p class="font-bold text-slate-800">${pr.title}</p>
-                            <p class="text-xs text-slate-500">辦理單位：${pr.unit}｜建立日期：${pr.createdAt || ''}</p>
-                            ${pr.desc ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg p-2.5 whitespace-pre-wrap">${pr.desc}</p>` : ''}
+                            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                                <select onchange="updateScheduleAction(${i}, this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white text-slate-700">
+                                    ${['親自到場','送花籃','送花圈','送罐頭塔','送中堂／喜幛／輓聯','派員代表','致電／致意'].map(opt => `<option value="${opt}" ${(s.action || '親自到場') === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                                </select>
+                                <button onclick="toggleCancelSchedule(${i})" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold border border-amber-200">${s.status === '已取消' ? '恢復行程' : '取消行程'}</button>
+                                <button onclick="deleteSchedule(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200">刪除</button>
+                            </div>
                         </div>
-                    `).join('');
+                        <p class="text-xs text-slate-500">日期：${s.date} ${s.time || ''} ${s.location ? '｜地點：' + s.location : ''}</p>
+                        ${s.note ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5">備註：${s.note}</p>` : ''}
+                        ${s.file ? (s.file.isImg ? `<img src="${s.file.data}" class="w-24 h-16 object-cover rounded-lg border mt-1">` : `<p class="text-[11px] text-sky-700">📎 附件：${s.file.name}</p>`) : ''}
+                    </div>
+                `).join('');
             }
 
-            renderPublicCarousel();
+            const bannerListEl = document.getElementById('banner-list');
+            if (bannerListEl) {
+                bannerListEl.innerHTML = state.banners.map((raw, i) => {
+                    const b = normalizeBanner(raw);
+                    return `<div class="bg-white border border-slate-200 rounded-xl p-3 text-sm flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${b.img ? `<img src="${b.img}" class="w-16 h-10 object-cover rounded-lg border shrink-0">` : ''}
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-800 truncate">${b.text}</p>
+                                ${(b.start || b.end) ? `<p class="text-[11px] text-slate-500">排程：${b.start || '即日起'} ~ ${b.end || '無期限'}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="editBanner(${i})" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200">修改</button>
+                            <button onclick="deleteBanner(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">刪除</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            const announceListEl = document.getElementById('announce-list');
+            if (announceListEl) {
+                announceListEl.innerHTML = state.announces.map((raw, i) => {
+                    const a = normalizeAnnounce(raw);
+                    return `<div class="bg-white border ${a.urgent ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'} rounded-xl p-3 text-sm flex items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-0.5">
+                            <p class="font-bold text-slate-800">${a.urgent ? '<span class="text-rose-600 mr-1">[緊急]</span>' : ''}${a.text}</p>
+                            ${a.content ? `<p class="text-xs text-slate-600 truncate">${a.content}</p>` : ''}
+                            ${a.link ? `<a href="${/^https?:\/\//i.test(a.link) ? a.link : 'https://' + a.link}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-600 hover:underline inline-block truncate max-w-full">🔗 ${a.link}</a>` : ''}
+                            ${(a.start || a.end) ? `<p class="text-[11px] text-slate-500">排程：${a.start || '即日起'} ~ ${a.end || '無期限'}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="editAnnounce(${i})" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200">修改</button>
+                            <button onclick="deleteAnnounce(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">刪除</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            if (typeof renderPublicCarousel === 'function') renderPublicCarousel();
             loadGeminiApiKey();
             if (window.lucide) lucide.createIcons();
         }
@@ -1962,8 +1601,94 @@ ${benefit}`;
             if (isAdmin) {
                 renderAll();
             } else {
-                startPublicCarousel();
+                renderPublicProgress();
+                if (typeof startPublicCarousel === 'function') startPublicCarousel();
             }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function togglePrivacyNotice() {
+            const detail = document.getElementById('privacy-notice-detail');
+            const icon = document.getElementById('privacy-toggle-icon');
+            const text = document.getElementById('privacy-toggle-text');
+            if (!detail) return;
+            const isHidden = detail.classList.toggle('hidden');
+            if (icon) icon.textContent = isHidden ? '▼' : '▲';
+            if (text) text.textContent = isHidden ? '展開完整告知事項' : '收合完整告知事項';
+        }
+
+        function switchPublicTab(tab) {
+            const isTrack = tab === 'track';
+            document.getElementById('pub-panel-track')?.classList.toggle('hidden', !isTrack);
+            document.getElementById('pub-panel-public-cases')?.classList.toggle('hidden', isTrack);
+            const navTrack = document.getElementById('pub-nav-track');
+            const navCases = document.getElementById('pub-nav-public-cases');
+            if (navTrack) navTrack.className = isTrack
+                ? 'w-full text-left bg-white rounded-2xl border-2 border-sky-600 p-3.5 flex items-center justify-between gap-3 shadow-sm transition'
+                : 'w-full text-left bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-3 shadow-sm transition';
+            if (navCases) navCases.className = !isTrack
+                ? 'w-full text-left bg-white rounded-2xl border-2 border-sky-600 p-3.5 flex items-center justify-between gap-3 shadow-sm transition'
+                : 'w-full text-left bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-3 shadow-sm transition';
+            if (!isTrack) renderPublicProgress();
+        }
+
+        function renderPublicProgress() {
+            const list = Array.isArray(state.petitions) ? state.petitions : [];
+            const total = list.length;
+            const closed = list.filter(p => p.status === '已結案').length;
+            const newCount = list.filter(p => p.status === '新進').length;
+            const active = total - closed - newCount;
+
+            const elTotal = document.getElementById('pub-stat-total');
+            const elNew = document.getElementById('pub-stat-new');
+            const elActive = document.getElementById('pub-stat-active');
+            const elClosed = document.getElementById('pub-stat-closed');
+            if (elTotal) elTotal.textContent = total;
+            if (elNew) elNew.textContent = newCount;
+            if (elActive) elActive.textContent = active;
+            if (elClosed) elClosed.textContent = closed;
+
+            const pubCasesList = document.getElementById('pub-cases-list');
+            if (pubCasesList) {
+                pubCasesList.innerHTML = list.length === 0
+                    ? '<p class="text-xs text-slate-400 text-center py-6">目前尚無公開案件紀錄</p>'
+                    : list.slice(0, 20).map(p => `
+                        <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-800 truncate">${p.title || '未命名案件'}</p>
+                                <p class="text-slate-500 mt-0.5">${p.district || ''} ｜ ${p.id || ''} ｜ 主責：${p.primaryUnit || '評估分派中'}</p>
+                            </div>
+                            <span class="shrink-0 font-bold px-2.5 py-1 rounded-full ${p.status === '已結案' ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700'}">${p.status || '新進'}</span>
+                        </div>
+                    `).join('');
+            }
+        }
+
+        function trackPublicCase() {
+            const kw = (document.getElementById('pub-track-input')?.value || '').trim().toLowerCase();
+            const resEl = document.getElementById('pub-track-result');
+            if (!resEl) return;
+            if (!kw) {
+                resEl.innerHTML = '<p class="text-xs text-amber-600 font-bold">請輸入案件編號或關鍵字後再查詢。</p>';
+                return;
+            }
+            const list = (Array.isArray(state.petitions) ? state.petitions : []).filter(p =>
+                String(p.id || '').toLowerCase().includes(kw) ||
+                String(p.title || '').toLowerCase().includes(kw)
+            );
+            resEl.innerHTML = list.length === 0
+                ? '<p class="text-xs text-slate-400 py-3">找不到符合的案件，請確認案號是否正確。</p>'
+                : list.map(p => `
+                    <div class="border border-sky-200 bg-sky-50/50 rounded-xl p-3 text-xs space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-sky-700">${p.id}</span>
+                            <span class="font-bold px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-700">${p.status || '新進'}</span>
+                        </div>
+                        <p class="font-bold text-slate-800 text-sm">${p.title || ''}</p>
+                        <p class="text-slate-600">里別：${p.district || ''} ｜ 主責單位：${p.primaryUnit || '評估分派中'}</p>
+                    </div>
+                `).join('');
+        }
             if (window.lucide) lucide.createIcons();
         }
 
